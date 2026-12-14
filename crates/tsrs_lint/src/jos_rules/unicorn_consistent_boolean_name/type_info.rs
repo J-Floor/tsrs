@@ -107,6 +107,9 @@ impl Runner<'_, '_> {
         if self.ctx.checker.get_properties_of_type(t).is_empty() {
             return BooleanState::Unknown;
         }
+        if !t.flags().intersects(TypeFlags::BooleanLike) {
+            return BooleanState::NonBoolean;
+        }
         let base = self.ctx.checker.get_base_type_of_literal_type(t);
         let widened = self.ctx.checker.get_widened_type(base);
         if self.ctx.checker.type_to_string_exported(widened) == "boolean" {
