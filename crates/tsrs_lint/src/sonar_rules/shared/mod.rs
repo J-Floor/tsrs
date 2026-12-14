@@ -4,10 +4,12 @@
 
 pub mod ancestor;
 pub mod ast;
+pub mod aws;
 pub mod cache;
 pub mod collection;
 pub mod dependencies;
 pub mod estree;
+pub mod jsx;
 pub mod location;
 pub mod module;
 pub mod module_ts;
@@ -19,6 +21,7 @@ pub mod regex;
 pub mod scope;
 pub mod scope_builder;
 pub mod scslre;
+pub mod secrets;
 pub mod type_helpers;
 pub mod type_origin;
 
