@@ -92,9 +92,11 @@ impl Rule for FunctionReturnType {
                     return;
                 };
                 let return_statements = scope.return_statements;
-                if return_statements.iter().any(|&ret_stmt| {
-                    return_argument(ret_stmt).is_some_and(|arg| arg.kind() == Kind::ThisKeyword)
-                }) {
+                if return_statements.len() <= 1
+                    || return_statements.iter().any(|&ret_stmt| {
+                        return_argument(ret_stmt).is_some_and(|arg| arg.kind() == Kind::ThisKeyword)
+                    })
+                {
                     return;
                 }
                 let signature = ctx.checker.get_signature_from_declaration_exported(node);
@@ -205,10 +207,6 @@ fn declaration_jsdoc_tags(declaration: P<Node>, file: P<SourceFile>) -> Vec<P<No
     tags
 }
 
-fn is_object_like_type(t: P<Type>) -> bool {
-    t.flags().intersects(TypeFlags::Object)
-}
-
 fn distinct(values: &[String]) -> Vec<String> {
     let mut result = Vec::with_capacity(values.len());
     for v in values {
@@ -225,15 +223,15 @@ fn pretty_print(t: P<Type>, checker: &mut Checker) -> String {
         let printed: Vec<String> = t.types().iter().map(|&tp| pretty_print(tp, checker)).collect();
         return distinct(&printed).join(delimiter);
     }
-    if let Some(type_node) = checker.type_to_type_node(t, None, NodeBuilderFlags::None, None) {
-        if type_node.kind() == Kind::FunctionType {
-            return "function".into();
+    if t.flags().intersects(TypeFlags::Object) {
+        if let Some(type_node) = checker.type_to_type_node(t, None, NodeBuilderFlags::None, None) {
+            if type_node.kind() == Kind::FunctionType {
+                return "function".into();
+            }
+            if type_node.kind() == Kind::ArrayType || is_typed_array(t, checker) {
+                return "array".into();
+            }
         }
-        if type_node.kind() == Kind::ArrayType || is_typed_array(t, checker) {
-            return "array".into();
-        }
-    }
-    if is_object_like_type(t) {
         return "object".into();
     }
     let base = checker.get_base_type_of_literal_type_exported(t);

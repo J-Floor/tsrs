@@ -2,7 +2,7 @@
 
 use tsrs_ast::{Kind, Node};
 use tsrs_checker::printer_types::Flags as NodeBuilderFlags;
-use tsrs_checker::Type;
+use tsrs_checker::{Type, TypeFlags};
 use tsrs_core::P;
 
 use crate::protocol::RuleMessage;
@@ -325,13 +325,15 @@ fn has_side_effect(ctx: &mut RuleContext<'_>, method_name: &str, object_type: P<
 }
 
 fn type_to_category(ctx: &mut RuleContext<'_>, tp: P<Type>) -> Option<&'static str> {
-    let base_type = ctx.checker.get_base_type_of_literal_type_exported(tp);
-    let type_as_string = ctx.checker.type_to_string_exported(base_type);
-    if type_as_string == "number" {
-        return Some("number");
-    }
-    if type_as_string == "string" {
-        return Some("string");
+    if tp.flags().intersects(TypeFlags::NumberLike | TypeFlags::StringLike) {
+        let base_type = ctx.checker.get_base_type_of_literal_type_exported(tp);
+        let type_as_string = ctx.checker.type_to_string_exported(base_type);
+        if type_as_string == "number" {
+            return Some("number");
+        }
+        if type_as_string == "string" {
+            return Some("string");
+        }
     }
     if let Some(symbol) = tp.symbol() {
         return match symbol.name() {

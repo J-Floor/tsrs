@@ -4,7 +4,7 @@
 
 use rustc_hash::FxHashSet;
 use tsrs_ast::{Kind, Node, NodeFlags, Symbol, SymbolFlags};
-use tsrs_checker::Type;
+use tsrs_checker::{Type, TypeFlags};
 use tsrs_core::P;
 
 use crate::jos_rules::shared::unicorn_shared;
@@ -360,7 +360,11 @@ impl Runner<'_, '_> {
         {
             return self.is_boolean_type_script_type(constraint);
         }
-        matches!(self.ctx.checker.type_to_string_exported(t).as_str(), "boolean" | "true" | "false")
+        t.flags().intersects(TypeFlags::BooleanLike)
+            && matches!(
+                self.ctx.checker.type_to_string_exported(t).as_str(),
+                "boolean" | "true" | "false"
+            )
     }
 
     /// Upstream `hasStrictNullChecks`, evaluated on the program's effective options.
