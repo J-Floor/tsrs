@@ -1,0 +1,16 @@
+{
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"lib": ["ESNext"],
+		"types": [],
+		"jsx": "preserve",
+		"strict": true,
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"skipLibCheck": true,
+		"paths": { "neverthrow": ["./neverthrow.d.ts"] }
+	},
+	"include": ["**/*.ts", "**/*.tsx"]
+}

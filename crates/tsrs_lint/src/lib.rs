@@ -2,9 +2,12 @@
 
 pub mod cli;
 mod go_quote;
+pub mod headless;
+pub mod jos_rules;
 pub mod payload;
 pub mod protocol;
 pub mod registry;
+pub mod sonar_rules;
 
 pub mod engine;
 
