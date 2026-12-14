@@ -1,0 +1,76 @@
+{
+  "match": {
+    "hostPatterns": {
+      "semantics": "find",
+      "caseInsensitive": true
+    },
+    "safeUrlPrefixes": {
+      "semantics": "prefix",
+      "caseInsensitive": true,
+      "target": "fullUrl"
+    }
+  },
+  "cleartextProtocols": [
+    "amqp://",
+    "ftp://",
+    "gopher://",
+    "http://",
+    "imap://",
+    "irc://",
+    "ldap://",
+    "mqtt://",
+    "nntp://",
+    "pop3://",
+    "rtmp://",
+    "sip://",
+    "smtp://",
+    "stomp://",
+    "telnet://",
+    "tftp://",
+    "ws://"
+  ],
+  "hostPatterns": {
+    "documentation": "(?:(?:^|\\.)example\\.(?:com|net|org)|\\.(?:example|test|localhost))(?=:|$)",
+    "internal": "(?:^localhost|^127(?:\\.\\d+){1,3}|^0x7f[0-9a-f]{6}|^\\[(?:0*:){7}:?0*1\\]|^\\[::1\\]|^169\\.254\\.\\d+\\.\\d+|^\\[fd00:ec2::254\\]|^168\\.63\\.129\\.16|^100\\.100\\.100\\.200|^10\\.0\\.2\\.(?:1[56]|[1-6])|^metadata\\.google\\.internal|^metadata\\.internal|^host\\.docker\\.internal|^gateway\\.docker\\.internal|\\.svc\\.cluster\\.local)(?=:|$)",
+    "namespace": "(?:^www\\.w3\\.org|^schemas\\.android\\.com|^schemas\\.microsoft\\.com|^schemas\\.xmlsoap\\.org|^www\\.sap\\.com|^www\\.opengis\\.net|^hl7\\.org|^unitsofmeasure\\.org|^purl\\.org|^docs\\.oasis-open\\.org|^xmlns\\.com|^json-ld\\.org|^schema\\.org|^www\\.springframework\\.org|^www\\.mulesoft\\.org|^maven\\.apache\\.org|^dublincore\\.org|^ogp\\.me|^xml\\.apache\\.org|^schemas\\.openxmlformats\\.org|^rdfs\\.org|^schemas\\.google\\.com|^a9\\.com|^ns\\.adobe\\.com|^ltsc\\.ieee\\.org|^docbook\\.org|^graphml\\.graphdrawing\\.org|^json-schema\\.org|^www\\.eclipse\\.org|^adlnet\\.gov|^etherx\\.jabber\\.org|^neverssl\\.com|^osmand\\.net)(?=:|$)"
+  },
+  "safeUrlPrefixes": [
+    "http://adnovum.ch/nevisidm/ws",
+    "http://apache.org/xml/features/",
+    "http://auth0.com/oauth/grant-type",
+    "http://bigcontent.io/cms/schema",
+    "http://cv.iptc.org/newscodes/digitalsourcetype",
+    "http://cyclonedx.org/schema/",
+    "http://dashif.org/guidelines",
+    "http://dashif.org/thumbnail_tile",
+    "http://data.europa.eu/esco",
+    "http://data.europa.eu/p27",
+    "http://dbpedia.org/ontology",
+    "http://dbpedia.org/property",
+    "http://dbpedia.org/resource",
+    "http://hapifhir.io/fhir",
+    "http://jabber.org/features/",
+    "http://jabber.org/protocol/",
+    "http://macedir.org/entity-category",
+    "http://metadatahub.bijnpo.nl/graph",
+    "http://pds.nasa.gov/pds4",
+    "http://powerbi.com/product/schema",
+    "http://purl.oclc.org/ooxml",
+    "http://snomed.info/id/",
+    "http://snomed.info/sct",
+    "http://terminology.hl7.org/codesystem",
+    "http://tizen.org/feature",
+    "http://tizen.org/system",
+    "http://www.ebu.ch/metadata/ontologies",
+    "http://www.garmin.com/xmlschemas",
+    "http://www.iab.com/vast",
+    "http://www.ifxforum.org/ifx_150",
+    "http://www.naxml.org/posbo",
+    "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "http://www.openarchives.org/oai",
+    "http://www.pcats.org/schema",
+    "http://www.sat.gob.gt/face2",
+    "http://www.sitemaps.org/schemas",
+    "http://www.topografix.com/gpx"
+  ]
+}
