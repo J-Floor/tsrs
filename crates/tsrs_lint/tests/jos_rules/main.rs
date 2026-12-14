@@ -1,5 +1,17 @@
+mod ambient_in_dts;
+mod boundaries_dependencies;
+mod boundaries_no_unknown_files;
+mod compat;
+mod disable_enable_pair;
+mod gated_endpoints;
 mod headless_compat;
 mod helpers;
 mod must_use_result;
+mod no_client_transactions;
+mod no_collect_in_mutation;
+mod no_domain_decisions;
 mod no_throw;
 mod no_try;
+mod require_disable_reason;
+mod restricted_syntax_corpus;
+mod shared_helpers;

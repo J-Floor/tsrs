@@ -10,7 +10,8 @@ Target crate: `oxc-project/tsrs` (`v7.1.0-rc.4`), `crates/tsrs_lint` (branch `jo
 - **Custom Sonar rules (`sonar_rules.go`):** 86 (20 TypeChecker, 66 AST-only, 23,798 Go LOC)
 - **Total custom rules to port:** **118** (30 TypeChecker, 88 AST-only, 47,419 rule Go LOC)
 - **Stage 1 ported (vertical slice):** 3 (`must-use-result`, `no-throw`, `no-try`)
-- **Remaining across 6 disjoint parallel batches:** 115
+- **Wave 1 Batch 1 ported:** 15 J-OS Core, Syntax, Boundaries & Compat rules + 3 shared helpers (`estree_shape`, `boundaries_shared`, `thin_view_scope`)
+- **Total custom rules ported:** 18 / 118 (remaining across 5 batches: 100)
 
 ## Shared Helper Packages & Ownership
 
@@ -38,7 +39,7 @@ Each shared helper module is owned by **exactly one batch** so parallel subagent
 
 | Batch | Wave | Rules | TypeChecker | AST-only | Rule Go LOC | Owned Shared Helpers |
 |---|---|---:|---:|---:|---:|---|
-| **Batch 1: J-OS Core, Syntax, Boundaries & Compat** | Wave 1 (parallel) | 15 | 1 | 14 | 9,023 | `jos_rules/shared/{estree_shape,boundaries_shared,thin_view_scope}` |
+| **Batch 1: J-OS Core, Syntax, Boundaries & Compat** | Wave 1 (COMPLETED) | 15 | 1 | 14 | 9,023 | `jos_rules/shared/{estree_shape,boundaries_shared,thin_view_scope}` |
 | **Batch 2: J-OS Solid & Unicorn** | Wave 1 (parallel) | 14 | 8 | 6 | 13,719 | `jos_rules/shared/{solid_shared,unicorn_shared}` |
 | **Batch 3: Sonar Core Shared Foundation + Core/Typed Rules A** | Wave 1 (parallel; unlocks Wave 2 sonar core helpers) | 22 | 12 | 10 | 5,900 | `sonar_rules/shared/{ast,ancestor,scope,module,type,location,numbers,collection,dependencies,reaching_definitions,type_origin}` |
 | **Batch 4: Sonar Regex & SCSLRE** | Wave 2 (parallel after Batch 3 core) | 15 | 1 | 14 | 2,265 | `sonar_rules/shared/{regex,scslre}` |
@@ -66,9 +67,9 @@ Each shared helper module is owned by **exactly one batch** so parallel subagent
 | `no-throw` | J-OS | `internal/rules/no_throw` | 20 | 100 corpus (1 fn) | AST-only | none | none |
 | `no-try` | J-OS | `internal/rules/no_try` | 20 | 100 corpus (1 fn) | AST-only | none | none |
 
-## Batch 1: J-OS Core, Syntax, Boundaries & Compat
+## Batch 1: J-OS Core, Syntax, Boundaries & Compat — COMPLETED
 
-- **Execution wave:** Wave 1 (parallel)
+- **Execution wave:** Wave 1 (parallel) — **Completed** (100% 1:1 Go vs Rust parity verified on `J-OS-showcase`: 34/34 real-config diagnostics and 4,091/4,091 stress-config diagnostics across 2,057 files)
 - **Owned shared helpers:** `jos_rules/shared/{estree_shape,boundaries_shared,thin_view_scope}`
 - **Rule count:** 15
 

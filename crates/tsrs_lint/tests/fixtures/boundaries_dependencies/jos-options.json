@@ -1,0 +1,109 @@
+{
+  "elements": [
+    { "type": "app", "pattern": "src/routing" },
+    { "type": "shell", "pattern": "src/shell" },
+    { "type": "module", "pattern": "src/modules/*", "capture": ["name"] },
+    { "type": "shared", "pattern": "src/shared" },
+    { "type": "lib", "pattern": "src/lib" },
+    { "type": "sw", "pattern": "src/sw" },
+    { "type": "convex", "pattern": "convex" }
+  ],
+  "files": [
+    { "category": "appEntry", "pattern": ["src/index.tsx", "src/app.tsx"] },
+    { "category": "entity", "pattern": "src/modules/*/entity.ts" }
+  ],
+  "ignore": ["src/**/*.test.{ts,tsx}"],
+  "include": ["convex/**/*", "src/**/*"],
+  "checkUnknownLocals": true,
+  "default": "disallow",
+  "policies": [
+    {
+      "from": [{ "element": { "type": ["app"] } }, { "file": { "categories": "appEntry" } }],
+      "allow": [{ "to": { "module": { "origin": "*" } } }]
+    },
+    {
+      "from": { "element": { "type": ["shell"] } },
+      "allow": [
+        { "to": { "module": { "origin": ["external", "core"] } } },
+        { "to": { "element": { "type": ["module", "shared", "lib", "convex"] } } }
+      ],
+      "disallow": [
+        { "to": { "element": { "type": ["app"] } } },
+        { "to": { "file": { "categories": "appEntry" } } },
+        { "to": { "element": { "type": ["sw"] } } }
+      ],
+      "message": "shell/ may not import the app layer (index, app, routing) or sw/. Move what both need into shared/ or lib/."
+    },
+    {
+      "from": { "element": { "type": ["module"] } },
+      "allow": [
+        { "to": { "module": { "origin": ["external", "core"] } } },
+        { "to": { "file": { "categories": "entity" } } },
+        { "to": { "element": { "type": ["shared", "lib", "convex"] } } }
+      ],
+      "disallow": [
+        { "to": { "element": { "type": "module", "captured": { "name": "!{{ from.element.captured.name }}" } }, "file": { "isUnknown": true } } },
+        { "to": { "element": { "type": ["app"] } } },
+        { "to": { "file": { "categories": "appEntry" } } },
+        { "to": { "element": { "type": ["shell", "sw"] } } }
+      ],
+      "message": "A module may import itself, another module's entity.ts, shared/, lib/ and convex/. Code several modules use belongs in shared/; code that composes modules belongs in shell/."
+    },
+    {
+      "from": { "element": { "type": ["shared"] } },
+      "allow": [
+        { "to": { "module": { "origin": ["external", "core"] } } },
+        { "to": { "element": { "type": ["lib", "convex"] } } }
+      ],
+      "disallow": [
+        { "to": { "element": { "type": ["app"] } } },
+        { "to": { "file": { "categories": "appEntry" } } },
+        { "to": { "element": { "type": ["shell", "module", "sw"] } } }
+      ],
+      "message": "shared/ may import only shared/, lib/ and convex/. Code that needs a module belongs in shell/ (it composes modules); code a module needs from another belongs in shared/."
+    },
+    {
+      "from": { "element": { "type": ["lib"] } },
+      "allow": [
+        { "to": { "module": { "origin": ["external", "core"] } } },
+        { "to": { "element": { "type": ["convex"] } } }
+      ],
+      "disallow": [
+        { "to": { "element": { "type": ["app"] } } },
+        { "to": { "file": { "categories": "appEntry" } } },
+        { "to": { "element": { "type": ["shell", "module", "shared", "sw"] } } }
+      ],
+      "message": "lib/ may import only lib/ and convex/. Code that needs shared/ or a module belongs in shared/."
+    },
+    {
+      "from": { "element": { "type": ["sw"] } },
+      "allow": [
+        { "to": { "module": { "origin": ["external", "core"] } } },
+        { "to": { "element": { "type": ["lib", "convex"] } } }
+      ],
+      "disallow": [
+        { "to": { "element": { "type": ["app"] } } },
+        { "to": { "file": { "categories": "appEntry" } } },
+        { "to": { "element": { "type": ["shell", "module", "shared"] } } }
+      ],
+      "message": "sw/ may import only sw/, lib/ and convex/: it runs outside the app."
+    },
+    {
+      "from": { "element": { "type": ["convex"] } },
+      "allow": [{ "to": { "module": { "origin": ["external", "core"] } } }],
+      "disallow": [
+        { "to": { "element": { "type": ["app"] } } },
+        { "to": { "file": { "categories": "appEntry" } } },
+        { "to": { "element": { "type": ["shell", "module", "shared", "lib", "sw"] } } }
+      ],
+      "message": "convex/ must not import src/: the backend cannot depend on the frontend."
+    },
+    {
+      "from": { "element": { "type": ["shell", "module", "shared", "lib", "sw", "convex"] } },
+      "disallow": [
+        { "to": { "module": { "origin": "local" }, "element": { "isUnknown": true }, "file": { "isUnknown": true } } }
+      ],
+      "message": "This file belongs to no layer. Place it in routing/, shell/, modules/<name>/, shared/, lib/, sw/ or convex/ (see src/AGENTS.md, Layers)."
+    }
+  ]
+}
