@@ -2,8 +2,6 @@
 //!
 //! Mirrors `tests/jos_rules/helpers.rs` and Go `tsgolint`'s `internal/rule_tester`.
 
-#![expect(dead_code, reason = "shared test harness helpers used across sonar rule test files")]
-
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
