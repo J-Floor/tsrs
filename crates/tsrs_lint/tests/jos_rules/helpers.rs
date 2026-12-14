@@ -37,6 +37,7 @@ pub struct ValidCase {
     pub file_name: String,
     pub options_json: Option<String>,
     pub preserve_filename: bool,
+    pub extra_files: BTreeMap<String, String>,
 }
 
 impl ValidCase {
@@ -46,6 +47,7 @@ impl ValidCase {
             file_name: file_name.into(),
             options_json: None,
             preserve_filename: false,
+            extra_files: BTreeMap::new(),
         }
     }
 
@@ -58,6 +60,11 @@ impl ValidCase {
         self.preserve_filename = true;
         self
     }
+
+    pub fn with_extra_files(mut self, files: BTreeMap<String, String>) -> Self {
+        self.extra_files = files;
+        self
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -66,6 +73,7 @@ pub struct InvalidCase {
     pub file_name: String,
     pub options_json: Option<String>,
     pub preserve_filename: bool,
+    pub extra_files: BTreeMap<String, String>,
     pub errors: Vec<ExpectedError>,
 }
 
@@ -80,6 +88,7 @@ impl InvalidCase {
             file_name: file_name.into(),
             options_json: None,
             preserve_filename: false,
+            extra_files: BTreeMap::new(),
             errors,
         }
     }
@@ -89,9 +98,13 @@ impl InvalidCase {
         self
     }
 
-    #[expect(dead_code, reason = "template helper used by filename-sensitive rules in Batches 1-6")]
     pub fn preserve_filename(mut self) -> Self {
         self.preserve_filename = true;
+        self
+    }
+
+    pub fn with_extra_files(mut self, files: BTreeMap<String, String>) -> Self {
+        self.extra_files = files;
         self
     }
 }
@@ -211,14 +224,26 @@ pub fn run_rule_tester(
     let mut batched_sources: BTreeMap<String, String> = BTreeMap::new();
     let mut expected_batched: BTreeMap<String, (String, Vec<ExpectedError>)> = BTreeMap::new();
 
-    // 2. Collect preserved-filename cases to run individually.
-    let mut isolated: Vec<(String, String, Option<String>, Vec<ExpectedError>)> = Vec::new();
+    // 2. Collect preserved-filename or extra-file cases to run individually.
+    let mut isolated: Vec<(
+        String,
+        String,
+        Option<String>,
+        BTreeMap<String, String>,
+        Vec<ExpectedError>,
+    )> = Vec::new();
 
     let mut next_id = 0usize;
     for case in valid {
-        if case.preserve_filename {
+        if case.preserve_filename || !case.extra_files.is_empty() {
             let path = make_virtual_path(fixture_dir, &case.file_name, next_id, true);
-            isolated.push((path, case.code.clone(), case.options_json.clone(), Vec::new()));
+            isolated.push((
+                path,
+                case.code.clone(),
+                case.options_json.clone(),
+                case.extra_files.clone(),
+                Vec::new(),
+            ));
         } else {
             let path = make_virtual_path(fixture_dir, &case.file_name, next_id, false);
             batched_overrides.insert(path.clone(), case.code.clone());
@@ -236,12 +261,13 @@ pub fn run_rule_tester(
     }
 
     for case in invalid {
-        if case.preserve_filename {
+        if case.preserve_filename || !case.extra_files.is_empty() {
             let path = make_virtual_path(fixture_dir, &case.file_name, next_id, true);
             isolated.push((
                 path,
                 case.code.clone(),
                 case.options_json.clone(),
+                case.extra_files.clone(),
                 case.errors.clone(),
             ));
         } else {
@@ -276,8 +302,12 @@ pub fn run_rule_tester(
         }
     }
 
-    for (path, code, options_json, expected) in isolated {
+    let base = cwd.trim_end_matches('/');
+    for (path, code, options_json, extra_files, expected) in isolated {
         let mut overrides = OrderedMap::default();
+        for (rel, content) in extra_files {
+            overrides.insert(format!("{base}/{rel}"), content);
+        }
         overrides.insert(path.clone(), code.clone());
         let mut sources = BTreeMap::new();
         sources.insert(path.clone(), code.clone());
