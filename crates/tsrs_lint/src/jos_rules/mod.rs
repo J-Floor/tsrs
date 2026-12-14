@@ -24,6 +24,20 @@ pub mod no_promise_reject;
 pub mod no_throw;
 pub mod no_try;
 pub mod require_disable_reason;
+pub mod solid_components_return_once;
+pub mod solid_no_destructure;
+pub mod solid_no_innerhtml;
+pub mod solid_prefer_for;
+pub mod solid_prefer_show;
+pub mod solid_reactivity;
+pub mod solid_validate_jsx_nesting;
+pub mod unicorn_consistent_boolean_name;
+pub mod unicorn_name_replacements;
+pub mod unicorn_no_break_in_nested_loop;
+pub mod unicorn_no_declarations_before_early_exit;
+pub mod unicorn_no_unreadable_for_of_expression;
+pub mod unicorn_prefer_combined_guards;
+pub mod unicorn_prefer_early_return;
 
 use crate::payload::ConfiguredRule;
 use crate::rule::Rule;
@@ -47,6 +61,20 @@ pub const JOS_RULES: &[&str] = &[
     "no-throw",
     "no-try",
     "require-disable-reason",
+    "solid-components-return-once",
+    "solid-no-destructure",
+    "solid-no-innerhtml",
+    "solid-prefer-for",
+    "solid-prefer-show",
+    "solid-reactivity",
+    "solid-validate-jsx-nesting",
+    "unicorn-consistent-boolean-name",
+    "unicorn-name-replacements",
+    "unicorn-no-break-in-nested-loop",
+    "unicorn-no-declarations-before-early-exit",
+    "unicorn-no-unreadable-for-of-expression",
+    "unicorn-prefer-combined-guards",
+    "unicorn-prefer-early-return",
 ];
 
 pub fn is_implemented(name: &str) -> bool {
@@ -70,6 +98,20 @@ pub fn is_implemented(name: &str) -> bool {
             | "no-throw"
             | "no-try"
             | "require-disable-reason"
+            | "solid-components-return-once"
+            | "solid-no-destructure"
+            | "solid-no-innerhtml"
+            | "solid-prefer-for"
+            | "solid-prefer-show"
+            | "solid-reactivity"
+            | "solid-validate-jsx-nesting"
+            | "unicorn-consistent-boolean-name"
+            | "unicorn-name-replacements"
+            | "unicorn-no-break-in-nested-loop"
+            | "unicorn-no-declarations-before-early-exit"
+            | "unicorn-no-unreadable-for-of-expression"
+            | "unicorn-prefer-combined-guards"
+            | "unicorn-prefer-early-return"
     )
 }
 
@@ -119,6 +161,57 @@ pub fn create_rule(config: &ConfiguredRule) -> Option<Result<Box<dyn Rule>, Stri
         "no-throw" => Some(Ok(Box::new(no_throw::NoThrow))),
         "no-try" => Some(Ok(Box::new(no_try::NoTry))),
         "require-disable-reason" => Some(Ok(Box::new(require_disable_reason::RequireDisableReason))),
+        "solid-components-return-once" => {
+            Some(Ok(Box::new(solid_components_return_once::SolidComponentsReturnOnce::default())))
+        }
+        "solid-no-destructure" => Some(
+            solid_no_destructure::SolidNoDestructure::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
+        "solid-no-innerhtml" => Some(
+            solid_no_innerhtml::SolidNoInnerhtml::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
+        "solid-prefer-for" => Some(
+            solid_prefer_for::SolidPreferFor::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
+        "solid-prefer-show" => {
+            Some(Ok(Box::new(solid_prefer_show::SolidPreferShow)))
+        }
+        "solid-reactivity" => Some(
+            solid_reactivity::SolidReactivity::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
+        "solid-validate-jsx-nesting" => {
+            Some(Ok(Box::new(solid_validate_jsx_nesting::SolidValidateJsxNesting)))
+        }
+        "unicorn-consistent-boolean-name" => Some(
+            unicorn_consistent_boolean_name::UnicornConsistentBooleanName::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
+        "unicorn-name-replacements" => Some(
+            unicorn_name_replacements::UnicornNameReplacements::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
+        "unicorn-no-break-in-nested-loop" => Some(
+            unicorn_no_break_in_nested_loop::UnicornNoBreakInNestedLoop::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
+        "unicorn-no-declarations-before-early-exit" => Some(Ok(Box::new(
+            unicorn_no_declarations_before_early_exit::UnicornNoDeclarationsBeforeEarlyExit,
+        ))),
+        "unicorn-no-unreadable-for-of-expression" => Some(Ok(Box::new(
+            unicorn_no_unreadable_for_of_expression::UnicornNoUnreadableForOfExpression,
+        ))),
+        "unicorn-prefer-combined-guards" => Some(
+            unicorn_prefer_combined_guards::UnicornPreferCombinedGuards::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
+        "unicorn-prefer-early-return" => Some(
+            unicorn_prefer_early_return::UnicornPreferEarlyReturn::new(&config.options)
+                .map(|rule| Box::new(rule) as Box<dyn Rule>),
+        ),
         _ => None,
     }
 }
