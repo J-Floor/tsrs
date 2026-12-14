@@ -11,7 +11,8 @@ Target crate: `oxc-project/tsrs` (`v7.1.0-rc.4`), `crates/tsrs_lint` (branch `jo
 - **Total custom rules to port:** **118** (30 TypeChecker, 88 AST-only, 47,419 rule Go LOC)
 - **Stage 1 ported (vertical slice):** 3 (`must-use-result`, `no-throw`, `no-try`)
 - **Wave 1 Batch 1 ported:** 15 J-OS Core, Syntax, Boundaries & Compat rules + 3 shared helpers (`estree_shape`, `boundaries_shared`, `thin_view_scope`)
-- **Total custom rules ported:** 18 / 118 (remaining across 5 batches: 100)
+- **Wave 1 Batch 3 ported:** 22 Sonar Core/Typed Rules A + 17-module Sonar core shared foundation (`sonar_rules/shared/`)
+- **Total custom rules ported:** 40 / 118 (remaining across 4 batches: 78)
 
 ## Shared Helper Packages & Ownership
 
@@ -41,7 +42,7 @@ Each shared helper module is owned by **exactly one batch** so parallel subagent
 |---|---|---:|---:|---:|---:|---|
 | **Batch 1: J-OS Core, Syntax, Boundaries & Compat** | Wave 1 (COMPLETED) | 15 | 1 | 14 | 9,023 | `jos_rules/shared/{estree_shape,boundaries_shared,thin_view_scope}` |
 | **Batch 2: J-OS Solid & Unicorn** | Wave 1 (parallel) | 14 | 8 | 6 | 13,719 | `jos_rules/shared/{solid_shared,unicorn_shared}` |
-| **Batch 3: Sonar Core Shared Foundation + Core/Typed Rules A** | Wave 1 (parallel; unlocks Wave 2 sonar core helpers) | 22 | 12 | 10 | 5,900 | `sonar_rules/shared/{ast,ancestor,scope,module,type,location,numbers,collection,dependencies,reaching_definitions,type_origin}` |
+| **Batch 3: Sonar Core Shared Foundation + Core/Typed Rules A** | Wave 1 (COMPLETED; unlocks Wave 2) | 22 | 12 | 10 | 5,900 | `sonar_rules/shared/{ast,ancestor,scope,module,type,location,numbers,collection,dependencies,reaching_definitions,type_origin}` |
 | **Batch 4: Sonar Regex & SCSLRE** | Wave 2 (parallel after Batch 3 core) | 15 | 1 | 14 | 2,265 | `sonar_rules/shared/{regex,scslre}` |
 | **Batch 5: Sonar Security, Secrets, AWS & JSX Accessibility** | Wave 2 (parallel after Batch 3 core) | 25 | 3 | 22 | 8,088 | `sonar_rules/shared/{secrets,aws,jsx}` |
 | **Batch 6: Sonar Testing, Equivalence & Core Rules B** | Wave 2 (parallel after Batch 3 core) | 24 | 4 | 20 | 7,545 | `sonar_rules/shared/{testing,testinglibrary,equivalence,calltodeclaration}` |
@@ -114,10 +115,10 @@ Each shared helper module is owned by **exactly one batch** so parallel subagent
 | `unicorn-prefer-combined-guards` | J-OS | `internal/rules/unicorn_prefer_combined_guards` | 345 | 1V+1I (1 fn) | TypeChecker | `UnicornPreferCombinedGuardsOptions(checkCompoundConditions,checkMultiStatementBodies)` | `unicorn_shared` |
 | `unicorn-prefer-early-return` | J-OS | `internal/rules/unicorn_prefer_early_return` | 535 | 1V+1I (1 fn) | TypeChecker | `UnicornPreferEarlyReturnOptions(maximumStatements,checkShortBodies)` | `unicorn_shared` |
 
-## Batch 3: Sonar Core Shared Foundation + Core/Typed Rules A
+## Batch 3: Sonar Core Shared Foundation + Core/Typed Rules A — COMPLETED
 
-- **Execution wave:** Wave 1 (parallel; unlocks Wave 2 sonar core helpers)
-- **Owned shared helpers:** `sonar_rules/shared/{ast,ancestor,scope,module,type,location,numbers,collection,dependencies,reaching_definitions,type_origin}`
+- **Execution wave:** Wave 1 (parallel; unlocks Wave 2 sonar core helpers) — **Completed** (100% 1:1 Go vs Rust parity verified on `J-OS-showcase`: 0/0 real-config diagnostics across 2,057 files, 13/13 strict `class-name` stress diagnostics across 2,057 files, and 54/54 synthetic 22-rule adversarial corpus diagnostics including exact ranges, labeled ranges, fixes, and suggestions)
+- **Owned shared helpers:** `sonar_rules/shared/{ast,ancestor,scope,scope_builder,cache,estree,module,module_ts,type_helpers,location,numbers,offsets,collection,dependencies,parser_services,reaching_definitions,type_origin}`
 - **Rule count:** 22
 
 | Rule Name | Family | Go Dir | Go LOC | Tests | Checker | Options Struct(s) | Shared Helpers |
