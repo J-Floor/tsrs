@@ -79,10 +79,17 @@ pub fn run(
                 );
                 return 0;
             }
-            _ => {
-                eprintln!("unknown option: {arg}");
-                return 1;
-            }
+            _ => match crate::headless::parse_compat_flag(&arg, &mut args, &mut options) {
+                crate::headless::CompatFlag::Handled => {}
+                crate::headless::CompatFlag::Error(error) => {
+                    eprintln!("{error}");
+                    return 1;
+                }
+                crate::headless::CompatFlag::Unknown => {
+                    eprintln!("unknown option: {arg}");
+                    return 1;
+                }
+            },
         }
     }
     if !headless {

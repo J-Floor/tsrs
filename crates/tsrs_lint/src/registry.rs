@@ -136,6 +136,9 @@ pub fn require_implemented(name: &str) -> Result<(), String> {
     ) {
         return Ok(());
     }
+    if crate::jos_rules::is_implemented(name) || crate::sonar_rules::is_implemented(name) {
+        return Ok(());
+    }
     if BASELINE_RULES.contains(&name) {
         Err(format!("rule not yet implemented: {name}"))
     } else {
@@ -257,6 +260,12 @@ pub fn create_rule(
             .map(|rule| Box::new(rule) as Box<dyn crate::rule::Rule>),
         "use-unknown-in-catch-callback-variable" => Ok(Box::new(crate::rules::use_unknown_in_catch_callback_variable::UseUnknownInCatchCallbackVariable)),
         name => {
+            if let Some(rule) = crate::jos_rules::create_rule(config) {
+                return rule;
+            }
+            if let Some(rule) = crate::sonar_rules::create_rule(config) {
+                return rule;
+            }
             require_implemented(name)?;
             unreachable!("registered rule factory")
         }
