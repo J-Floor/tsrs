@@ -15,8 +15,10 @@ pub mod numbers;
 pub mod offsets;
 pub mod parser_services;
 pub mod reaching_definitions;
+pub mod regex;
 pub mod scope;
 pub mod scope_builder;
+pub mod scslre;
 pub mod type_helpers;
 pub mod type_origin;
 
