@@ -1,0 +1,39 @@
+# J-Floor fork CI: checks Clippy and runs the full tsrs_lint test suite
+# (upstream + jos_rules + sonar_rules) on pull requests and pushes to jos.
+name: J-OS CI
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches: [jos]
+  push:
+    branches: [jos]
+  workflow_dispatch:
+
+concurrency:
+  group: jos-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oxc-project/setup-rust@3d6fb132fbe7cdcb66bf8ec193911c2945369d12 # v1.0.17
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy (tsrs_lint)
+        run: cargo clippy --locked -p tsrs_lint --all-targets -- -D warnings
+
+      - name: Test (tsrs_lint)
+        run: cargo test --locked -p tsrs_lint
