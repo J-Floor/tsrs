@@ -1,0 +1,48 @@
+# J-Floor fork: once a month (and on manual dispatch), checks if upstream
+# oxc-project/tsrs has a newer release tag than the base tag on jos, and
+# opens (or updates) a tracking issue when a rebase is available.
+name: J-OS upstream watch
+
+permissions: {}
+
+on:
+  schedule:
+    - cron: "0 6 1-7 * 1" # first Monday of the month, 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check upstream oxc-project/tsrs release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "unknown")
+          latest=$(gh api repos/oxc-project/tsrs/releases --jq '.[0].tag_name // ""')
+          echo "Current base tag: $current"
+          echo "Latest upstream tag: $latest"
+          if [ -z "$latest" ] || [ "$current" = "$latest" ]; then
+            echo "Up to date."
+            exit 0
+          fi
+          title="Upstream oxc-project/tsrs release available: $latest"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // ""')
+          if [ -n "$existing" ]; then
+            echo "Tracking issue #$existing already open."
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "$title" \
+            --body "A new upstream \`oxc-project/tsrs\` tag (\`$latest\`) is available (current \`jos\` base: \`$current\`).
+
+          Upstream release: https://github.com/oxc-project/tsrs/releases/tag/$latest"
