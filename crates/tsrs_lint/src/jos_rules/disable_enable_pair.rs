@@ -1,6 +1,6 @@
 //! Port of `J-Floor/tsgolint`'s `internal/rules/disable_enable_pair/disable_enable_pair.go`.
 //!
-//! Every block disable (`oxlint-disable`, `tsgolint-disable`, `eslint-disable`) needs a
+//! Every block disable (`oxlint-disable`, `eslint-disable`) needs a
 //! matching block enable of the same prefix in the same file.
 
 use std::sync::OnceLock;
@@ -19,7 +19,7 @@ const MISSING_RULE_PAIR_MESSAGE_ID: &str = "missingRulePair";
 fn directive_pattern() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
-        Regex::new(r"(?s)^\s*(oxlint|tsgolint|eslint)-(disable|enable)(?:\s|$)(.*)$")
+        Regex::new(r"(?s)^\s*(oxlint|eslint)-(disable|enable)(?:\s|$)(.*)$")
             .expect("directive pattern")
     })
 }

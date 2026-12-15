@@ -20,19 +20,13 @@ fn require_disable_reason_matches_go_tests() {
         ),
         ValidCase::new("/* oxlint-disable -- reason on\n\t\t  the next line */", "case.ts"),
         ValidCase::new("/* oxlint-enable */", "case.ts"),
-        ValidCase::new(
-            "/* tsgolint-disable-next-line must-use-result -- handled upstream */",
-            "case.ts",
-        ),
-        ValidCase::new(
-            "// tsgolint-disable-line must-use-result -- handled upstream",
-            "case.ts",
-        ),
+        
+        
         ValidCase::new("// we used to write eslint-disable here, but no more", "case.ts"),
         ValidCase::new("// see the oxlint-disable docs before you add one", "case.ts"),
         ValidCase::new("/* the oxlint-disable word mid-sentence is prose */", "case.ts"),
         ValidCase::new("// oxlint-enable", "case.ts"),
-        ValidCase::new("/* tsgolint-enable */", "case.ts"),
+        
         ValidCase::new("// oxlint-disable--x", "case.ts"),
         ValidCase::new("// oxlint-disable: no-console", "case.ts"),
         ValidCase::new("//oxlint-disabled-later", "case.ts"),
@@ -47,6 +41,21 @@ fn require_disable_reason_matches_go_tests() {
         ValidCase::new("const x = `a ${b /* plain */} c`;", "case.ts"),
     ];
     let invalid = vec![
+        InvalidCase::new(
+            "/* tsgolint-enable */",
+            "case.ts",
+            vec![ExpectedError::id("foreignDirective")],
+        ),
+        InvalidCase::new(
+            "// tsgolint-disable-line must-use-result -- handled upstream",
+            "case.ts",
+            vec![ExpectedError::id("foreignDirective")],
+        ),
+        InvalidCase::new(
+            "/* tsgolint-disable-next-line must-use-result -- handled upstream */",
+            "case.ts",
+            vec![ExpectedError::id("foreignDirective")],
+        ),
         InvalidCase::new(
             "// oxlint-disable-next-line no-console",
             "case.ts",
@@ -85,7 +94,7 @@ fn require_disable_reason_matches_go_tests() {
         InvalidCase::new(
             "/* tsgolint-disable-line */",
             "case.ts",
-            vec![ExpectedError::id("missingReason")],
+            vec![ExpectedError::id("foreignDirective")],
         ),
         InvalidCase::new(
             "/* oxlint-disable */",
@@ -105,12 +114,12 @@ fn require_disable_reason_matches_go_tests() {
         InvalidCase::new(
             "// tsgolint-disable must-use-result",
             "case.ts",
-            vec![ExpectedError::id("missingReason")],
+            vec![ExpectedError::id("foreignDirective")],
         ),
         InvalidCase::new(
             "// tsgolint-disable-next-line",
             "case.ts",
-            vec![ExpectedError::id("missingReason")],
+            vec![ExpectedError::id("foreignDirective")],
         ),
         InvalidCase::new(
             "/*\n oxlint-disable-next-line\n no-console\n*/\nconsole.log(1);",
@@ -120,27 +129,27 @@ fn require_disable_reason_matches_go_tests() {
         InvalidCase::new(
             "// eslint-disable-next-line no-console",
             "case.ts",
-            vec![ExpectedError::id("eslintDirective")],
+            vec![ExpectedError::id("foreignDirective")],
         ),
         InvalidCase::new(
             "/* eslint-disable */",
             "case.ts",
-            vec![ExpectedError::id("eslintDirective")],
+            vec![ExpectedError::id("foreignDirective")],
         ),
         InvalidCase::new(
             "/* eslint-disable-line no-console -- with a reason */",
             "case.ts",
-            vec![ExpectedError::id("eslintDirective")],
+            vec![ExpectedError::id("foreignDirective")],
         ),
         InvalidCase::new(
             "// eslint-disable-line",
             "case.ts",
-            vec![ExpectedError::id("eslintDirective")],
+            vec![ExpectedError::id("foreignDirective")],
         ),
         InvalidCase::new(
             "/* eslint-enable no-console */",
             "case.ts",
-            vec![ExpectedError::id("eslintDirective")],
+            vec![ExpectedError::id("foreignDirective")],
         ),
         InvalidCase::new(
             "const s = '// x'; // oxlint-disable-line no-console",

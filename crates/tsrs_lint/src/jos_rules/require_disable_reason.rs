@@ -1,7 +1,7 @@
 //! Port of `J-Floor/tsgolint`'s `internal/rules/require_disable_reason/require_disable_reason.go`.
 //!
-//! Every `oxlint` or `tsgolint` disable directive needs a reason after ` -- `, and
-//! `eslint-disable` directives are refused outright.
+//! Every `oxlint` disable directive needs a reason after ` -- `. J-OS has one
+//! directive syntax, so `eslint-` and `tsgolint-` directives are refused outright.
 
 use std::sync::OnceLock;
 
@@ -15,25 +15,25 @@ use crate::rule::{Listener, Rule, RuleContext};
 
 const MISSING_REASON_MESSAGE: &str =
     "Give a reason after ` -- `: why this rule does not apply here.";
-const ESLINT_DIRECTIVE_MESSAGE: &str =
-    "Use oxlint-disable (or tsgolint-disable for type-aware J-OS rules), with a reason.";
+const FOREIGN_DIRECTIVE_MESSAGE: &str =
+    "Use oxlint-disable, with a reason after ` -- `: it covers every J-OS rule.";
 
 const DIRECTIVE_KEYWORDS: &[&str] = &[
     "oxlint-disable-next-line",
     "oxlint-disable-line",
     "oxlint-disable",
     "oxlint-enable",
-    "tsgolint-disable-next-line",
-    "tsgolint-disable-line",
-    "tsgolint-disable",
-    "tsgolint-enable",
 ];
 
-const ESLINT_DIRECTIVE_NAMES: &[&str] = &[
+const FOREIGN_DIRECTIVE_NAMES: &[&str] = &[
     "eslint-disable-next-line",
     "eslint-disable-line",
     "eslint-disable",
     "eslint-enable",
+    "tsgolint-disable-next-line",
+    "tsgolint-disable-line",
+    "tsgolint-disable",
+    "tsgolint-enable",
 ];
 
 fn reason_pattern() -> &'static Regex {
@@ -69,12 +69,12 @@ fn check_comment(context: &mut RuleContext<'_>, text: &str, comment: Range) {
     };
     let body = body.trim_start();
 
-    if is_eslint_directive(body) {
+    if is_foreign_directive(body) {
         context.report_range(
             comment,
             RuleMessage {
-                id: "eslintDirective".into(),
-                description: ESLINT_DIRECTIVE_MESSAGE.into(),
+                id: "foreignDirective".into(),
+                description: FOREIGN_DIRECTIVE_MESSAGE.into(),
                 help: String::new(),
             },
         );
@@ -103,8 +103,8 @@ fn check_comment(context: &mut RuleContext<'_>, text: &str, comment: Range) {
     }
 }
 
-fn is_eslint_directive(body: &str) -> bool {
-    for &name in ESLINT_DIRECTIVE_NAMES {
+fn is_foreign_directive(body: &str) -> bool {
+    for &name in FOREIGN_DIRECTIVE_NAMES {
         if let Some(rest) = body.strip_prefix(name)
             && (rest.is_empty() || starts_with_space(rest))
         {

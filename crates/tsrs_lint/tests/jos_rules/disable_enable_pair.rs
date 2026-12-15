@@ -129,7 +129,7 @@ fn shift_column(column: usize, shift: isize) -> usize {
 #[test]
 fn disable_enable_pair_upstream_cases() {
     let fixture_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/minimal");
-    for prefix in ["oxlint", "tsgolint", "eslint"] {
+    for prefix in ["oxlint", "eslint"] {
         let shift =
             isize::try_from(prefix.len()).unwrap() - isize::try_from("eslint".len()).unwrap();
         let mut valid = Vec::new();
@@ -162,7 +162,9 @@ fn disable_enable_pair_upstream_cases() {
 fn disable_enable_pair_prefixes() {
     let fixture_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/minimal");
     let valid = vec![
-        ValidCase::new("/*tsgolint-disable no-undef*/\n/*tsgolint-enable no-undef*/", "case.ts"),
+        ValidCase::new("/*eslint-disable no-undef*/\n/*eslint-enable no-undef*/", "case.ts"),
+        // tsgolint- is no longer a directive prefix: require-disable-reason refuses it.
+        ValidCase::new("/*tsgolint-disable*/", "case.ts"),
         ValidCase::new("/*oxlint-disable*/ /*oxlint-enable*/", "case.ts"),
         ValidCase::new(
             "/*oxlint-disable*/ /*oxlint-enable*/ /*eslint-disable*/ /*eslint-enable*/",
@@ -173,10 +175,10 @@ fn disable_enable_pair_prefixes() {
             "case.ts",
         ),
         ValidCase::new("/*oxlint-disable no-undef*/ /*oxlint-enable no-undef*/", "case.ts"),
-        ValidCase::new("// oxlint-disable\n// tsgolint-disable no-undef", "case.ts"),
-        ValidCase::new("/* oxlint-disable-line */ /* tsgolint-disable-next-line */", "case.ts"),
+        ValidCase::new("// oxlint-disable\n// eslint-disable no-undef", "case.ts"),
+        ValidCase::new("/* oxlint-disable-line */ /* eslint-disable-next-line */", "case.ts"),
         ValidCase::new(r#"const s = "/*oxlint-disable*/";"#, "case.ts"),
-        ValidCase::new("const t = `/*tsgolint-disable*/`;", "case.ts"),
+        ValidCase::new("const t = `/*eslint-disable*/`;", "case.ts"),
     ];
     let invalid = vec![
         InvalidCase::new(
@@ -185,7 +187,7 @@ fn disable_enable_pair_prefixes() {
             vec![ExpectedError::at("missingPair", 1, 1)],
         ),
         InvalidCase::new(
-            "/*tsgolint-disable*/ /*oxlint-enable*/",
+            "/*eslint-disable*/ /*oxlint-enable*/",
             "case.ts",
             vec![ExpectedError::at("missingPair", 1, 1)],
         ),
@@ -195,9 +197,9 @@ fn disable_enable_pair_prefixes() {
             vec![ExpectedError::at("missingRulePair", 1, 18)],
         ),
         InvalidCase::new(
-            "/*tsgolint-disable no-undef*/\n/*oxlint-enable no-undef*/",
+            "/*eslint-disable no-undef*/\n/*oxlint-enable no-undef*/",
             "case.ts",
-            vec![ExpectedError::at("missingRulePair", 1, 20)],
+            vec![ExpectedError::at("missingRulePair", 1, 18)],
         ),
         InvalidCase::new(
             "/*oxlint-disable*/ /*oxlint-enable no-alert*/",
