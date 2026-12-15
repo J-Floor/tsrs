@@ -26,14 +26,23 @@ jobs:
         include:
           - target: linux-amd64
             os: ubuntu-latest
+          # GitHub often cannot place macOS arm64 jobs ("not acquired by
+          # Runner"), so an Intel runner cross-compiles the arm64 binary.
           - target: darwin-arm64
-            os: macos-15
+            os: macos-15-intel
+            rust-target: aarch64-apple-darwin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - uses: oxc-project/setup-rust@3d6fb132fbe7cdcb66bf8ec193911c2945369d12 # v1.0.17
+
+      - name: Add the cross-compile target
+        if: matrix.rust-target
+        env:
+          RUST_TARGET: ${{ matrix.rust-target }}
+        run: rustup target add "$RUST_TARGET"
 
       - uses: Swatinem/rust-cache@v2
 
@@ -55,12 +64,21 @@ jobs:
         env:
           TSRS_TS_VERSION: ${{ steps.ts.outputs.version }}
           TARGET: ${{ matrix.target }}
+          RUST_TARGET: ${{ matrix.rust-target }}
         run: |
-          cargo build --release --locked -p tsrs_lint --bin tsrs-lint
+          if [ -n "$RUST_TARGET" ]; then
+            cargo build --release --locked -p tsrs_lint --bin tsrs-lint --target "$RUST_TARGET"
+            built="target/$RUST_TARGET/release/tsrs-lint"
+          else
+            cargo build --release --locked -p tsrs_lint --bin tsrs-lint
+            built=target/release/tsrs-lint
+          fi
           mkdir -p dist
-          cp target/release/tsrs-lint "dist/tsrs-lint-$TARGET"
+          cp "$built" "dist/tsrs-lint-$TARGET"
           chmod +x "dist/tsrs-lint-$TARGET"
-          "dist/tsrs-lint-$TARGET" --help
+          file "dist/tsrs-lint-$TARGET"
+          # A cross-compiled binary cannot run on the build host.
+          if [ -z "$RUST_TARGET" ]; then "dist/tsrs-lint-$TARGET" --help; fi
           ls -lh "dist/tsrs-lint-$TARGET"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
