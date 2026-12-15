@@ -26,11 +26,21 @@ jobs:
         include:
           - target: linux-amd64
             os: ubuntu-latest
+          - target: linux-arm64
+            os: ubuntu-22.04-arm
           # GitHub often cannot place macOS arm64 jobs ("not acquired by
           # Runner"), so an Intel runner cross-compiles the arm64 binary.
           - target: darwin-arm64
             os: macos-15-intel
             rust-target: aarch64-apple-darwin
+          - target: darwin-amd64
+            os: macos-15-intel
+          - target: windows-amd64
+            os: windows-latest
+            exe: .exe
+          - target: windows-arm64
+            os: windows-11-arm
+            exe: .exe
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,21 +75,23 @@ jobs:
           TSRS_TS_VERSION: ${{ steps.ts.outputs.version }}
           TARGET: ${{ matrix.target }}
           RUST_TARGET: ${{ matrix.rust-target }}
+          EXE: ${{ matrix.exe }}
         run: |
           if [ -n "$RUST_TARGET" ]; then
             cargo build --release --locked -p tsrs_lint --bin tsrs-lint --target "$RUST_TARGET"
-            built="target/$RUST_TARGET/release/tsrs-lint"
+            built="target/$RUST_TARGET/release/tsrs-lint$EXE"
           else
             cargo build --release --locked -p tsrs_lint --bin tsrs-lint
-            built=target/release/tsrs-lint
+            built="target/release/tsrs-lint$EXE"
           fi
+          asset="dist/tsrs-lint-$TARGET$EXE"
           mkdir -p dist
-          cp "$built" "dist/tsrs-lint-$TARGET"
-          chmod +x "dist/tsrs-lint-$TARGET"
-          file "dist/tsrs-lint-$TARGET"
+          cp "$built" "$asset"
+          chmod +x "$asset"
+          if command -v file >/dev/null; then file "$asset"; fi
           # A cross-compiled binary cannot run on the build host.
-          if [ -z "$RUST_TARGET" ]; then "dist/tsrs-lint-$TARGET" --help; fi
-          ls -lh "dist/tsrs-lint-$TARGET"
+          if [ -z "$RUST_TARGET" ]; then "$asset" --help; fi
+          ls -lh "$asset"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -113,36 +125,40 @@ jobs:
           cd dist
           sha256sum tsrs-lint-* > SHA256SUMS
           cat SHA256SUMS
-          LINUX_SHA=$(awk '$2 == "tsrs-lint-linux-amd64" {print $1}' SHA256SUMS)
-          DARWIN_SHA=$(awk '$2 == "tsrs-lint-darwin-arm64" {print $1}' SHA256SUMS)
           TS_VER=$(python3 -c '
           import tomllib
           with open("../Cargo.toml", "rb") as f:
               data = tomllib.load(f)
           print(data["workspace"]["metadata"]["typescript"]["nightly"])
           ')
-          cat > ../release-notes.md <<EOF
-          Built from \`$SHA\` (TypeScript \`$TS_VER\`).
-
-          Drop-in \`packages/lint-typed/src/pin.json\`:
-          \`\`\`json
-          {
-            "repo": "$REPO",
-            "tag": "$TAG",
-            "typescript": "$TS_VER",
-            "platforms": {
-              "linux-x64": {
-                "asset": "tsrs-lint-linux-amd64",
-                "sha256": "$LINUX_SHA"
-              },
-              "darwin-arm64": {
-                "asset": "tsrs-lint-darwin-arm64",
-                "sha256": "$DARWIN_SHA"
-              }
-            }
+          # The pin is keyed by Node's `${process.platform}-${process.arch}`.
+          PIN=$(TS_VER="$TS_VER" python3 -c '
+          import json, os
+          keys = {
+              "tsrs-lint-linux-amd64": "linux-x64",
+              "tsrs-lint-linux-arm64": "linux-arm64",
+              "tsrs-lint-darwin-arm64": "darwin-arm64",
+              "tsrs-lint-darwin-amd64": "darwin-x64",
+              "tsrs-lint-windows-amd64.exe": "win32-x64",
+              "tsrs-lint-windows-arm64.exe": "win32-arm64",
           }
-          \`\`\`
-          EOF
+          sums = dict(reversed(line.split()) for line in open("SHA256SUMS"))
+          missing = sorted(set(keys) - set(sums))
+          if missing:
+              raise SystemExit(f"missing assets: {missing}")
+          platforms = {keys[a]: {"asset": a, "sha256": sums[a]} for a in keys}
+          print(json.dumps({"repo": os.environ["REPO"], "tag": os.environ["TAG"],
+                            "typescript": os.environ["TS_VER"], "platforms": platforms}, indent="\t"))
+          ')
+          {
+            echo "Built from \`$SHA\` (TypeScript \`$TS_VER\`)."
+            echo
+            echo "Drop-in \`packages/lint-typed/src/pin.json\`:"
+            echo '```json'
+            echo "$PIN"
+            echo '```'
+          } > ../release-notes.md
+          cat ../release-notes.md
 
       - name: Create release
         env:
