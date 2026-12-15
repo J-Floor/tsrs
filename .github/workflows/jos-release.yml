@@ -27,7 +27,7 @@ jobs:
           - target: linux-amd64
             os: ubuntu-latest
           - target: linux-arm64
-            os: ubuntu-22.04-arm
+            os: ubuntu-24.04-arm
           # GitHub often cannot place macOS arm64 jobs ("not acquired by
           # Runner"), so an Intel runner cross-compiles the arm64 binary.
           - target: darwin-arm64
