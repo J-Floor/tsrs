@@ -1,4 +1,6 @@
-//! The globs J-OS writes in `lint-typed.config.ts`, matched and scanned as `Bun.Glob` does: `*` and `?` stay inside a
+//! The globs J-OS writes in `lint-typed.config.ts`, matched and scanned as `Bun.Glob` does.
+//!
+//! `*` and `?` stay inside a
 //! path segment, `**` spans segments (a trailing `**` needs at least one), `[...]` and `[!...]` (or `[^...]`) classes,
 //! nested `{a,b}` alternatives, `\` escapes and a leading `!` that negates. A scan, like `Bun.Glob.scan` with
 //! `onlyFiles` and no `dot`, lists regular files only and enters no hidden entry and no symbolic link.
@@ -44,7 +46,11 @@ impl Glob {
                 alternative
                     .split('/')
                     .map(|segment| {
-                        if segment == "**" { Segment::Globstar } else { Segment::Chars(segment.chars().collect()) }
+                        if segment == "**" {
+                            Segment::Globstar
+                        } else {
+                            Segment::Chars(segment.chars().collect())
+                        }
                     })
                     .collect()
             })
@@ -101,10 +107,11 @@ fn walk(directory: &Path, relative: &str, visit: &mut dyn FnMut(&str)) {
         let Ok(kind) = entry.file_type() else {
             continue;
         };
-        let child = if relative.is_empty() { name.to_owned() } else { format!("{relative}/{name}") };
+        let child =
+            if relative.is_empty() { name.to_owned() } else { format!("{relative}/{name}") };
         if kind.is_dir() {
             walk(&entry.path(), &child, visit);
-        } else if kind.is_file() {
+        } else if !kind.is_symlink() && !kind.is_dir() && entry.path().is_file() {
             visit(&child);
         }
     }
@@ -121,7 +128,9 @@ fn match_segments(pattern: &[Segment], path: &[Vec<char>]) -> bool {
             (least..=path.len()).any(|skip| match_segments(rest, &path[skip..]))
         }
         Segment::Chars(chars) => match path.split_first() {
-            Some((segment, others)) => match_segment(chars, segment) && match_segments(rest, others),
+            Some((segment, others)) => {
+                match_segment(chars, segment) && match_segments(rest, others)
+            }
             None => false,
         },
     }
@@ -145,7 +154,9 @@ fn match_segment(pattern: &[char], text: &[char]) -> bool {
             None => text.first() == Some(&'[') && match_segment(rest, &text[1..]),
         },
         '\\' => match rest.split_first() {
-            Some((&escaped, after)) => text.first() == Some(&escaped) && match_segment(after, &text[1..]),
+            Some((&escaped, after)) => {
+                text.first() == Some(&escaped) && match_segment(after, &text[1..])
+            }
             None => text.first() == Some(&'\\') && text.len() == 1,
         },
         literal => text.first() == Some(&literal) && match_segment(rest, &text[1..]),
@@ -182,7 +193,8 @@ fn parse_class(pattern: &[char]) -> Option<(Class, &[char])> {
             return Some((Class { negated, ranges }, after));
         }
         first = false;
-        let (low, after) = if c == '\\' { after.split_first().map(|(&e, a)| (e, a))? } else { (c, after) };
+        let (low, after) =
+            if c == '\\' { after.split_first().map(|(&e, a)| (e, a))? } else { (c, after) };
         match after {
             ['-', high, tail @ ..] if *high != ']' => {
                 let (high, tail) = if *high == '\\' {

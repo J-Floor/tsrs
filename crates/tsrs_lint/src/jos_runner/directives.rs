@@ -1,5 +1,6 @@
-//! The oxlint disable comments in a file, honoured for the typed rules the way ESLint reads its own:
-//! `oxlint-disable-next-line <rule>`, `oxlint-disable-line <rule>`, and the block pair `oxlint-disable` /
+//! The oxlint disable comments in a file, honoured for the typed rules.
+//!
+//! They are read the way `ESLint` reads its own: `oxlint-disable-next-line <rule>`, `oxlint-disable-line <rule>`, and the block pair `oxlint-disable` /
 //! `oxlint-enable`. oxlint reads the same comments for its own rules, so a directive is read here only when every rule
 //! it names is typed. Rule names are bare rule names. `eslint-` comments are not directives here.
 //!
@@ -11,7 +12,7 @@
 //! finding, not a silent no-op. A bare `oxlint-enable` line comment has no rules, so it is oxlint's and is ignored. A
 //! block comment counts as every form, and may span lines.
 //!
-//! A disable that suppresses no diagnostic is reported as unused, as ESLint reports unused disable directives.
+//! A disable that suppresses no diagnostic is reported as unused, as `ESLint` reports unused disable directives.
 
 use rustc_hash::FxHashSet;
 use tsrs_ast::{ExternalModuleIndicatorOptions, SourceFileParseOptions};
@@ -32,20 +33,14 @@ pub const UNUSED_RULE: &str = "unused-disable-directive";
 pub fn is_js_space(c: char) -> bool {
     matches!(
         c,
-        '\t' | '\n'
-            | '\u{b}'
-            | '\u{c}'
-            | '\r'
-            | ' '
-            | '\u{a0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200a}'
-            | '\u{2028}'
-            | '\u{2029}'
-            | '\u{202f}'
-            | '\u{205f}'
-            | '\u{3000}'
-            | '\u{feff}'
+        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200a}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202f}'
+                | '\u{205f}'
+                | '\u{3000}'
+                | '\u{feff}'
     )
 }
 
@@ -57,11 +52,17 @@ pub enum Owner {
     Mixed,
 }
 
-/// The rule names in a directive's body (the text after the directive keyword). The reason after the separator (two
-/// or more dashes with white space before, and white space or the end after) is not read as rules.
+/// The rule names in a directive's body, the text after the directive keyword.
+///
+/// The reason after the separator (two or more dashes with white space before, and white space or the end after) is
+/// not read as rules.
 pub fn rules_of(body: &str) -> Vec<String> {
     let list = &body[..reason_start(body).unwrap_or(body.len())];
-    list.split(',').map(|name| name.trim_matches(is_js_space)).filter(|name| !name.is_empty()).map(str::to_owned).collect()
+    list.split(',')
+        .map(|name| name.trim_matches(is_js_space))
+        .filter(|name| !name.is_empty())
+        .map(str::to_owned)
+        .collect()
 }
 
 /// Where `\s-{2,}(?:\s|$)` first matches in `body`.
@@ -84,10 +85,27 @@ fn reason_start(body: &str) -> Option<usize> {
     None
 }
 
-/// Who owns a directive's rules. An empty list counts as typed (a bare `oxlint-enable`); callers that need a named
-/// rule check the length first.
-pub fn owner_of(rules: &[String], typed: &FxHashSet<String>) -> Owner {
-    let typed_count = rules.iter().filter(|rule| typed.contains(*rule)).count();
+/// The rule names lint:typed runs: an `oxlint-` directive naming one of them is read here.
+#[derive(Debug, Default)]
+pub struct TypedRules(FxHashSet<String>);
+
+impl TypedRules {
+    pub fn contains(&self, rule: &str) -> bool {
+        self.0.contains(rule)
+    }
+}
+
+impl FromIterator<String> for TypedRules {
+    fn from_iter<I: IntoIterator<Item = String>>(names: I) -> Self {
+        Self(names.into_iter().collect())
+    }
+}
+
+/// Who owns a directive's rules.
+///
+/// An empty list counts as typed (a bare `oxlint-enable`); callers that need a named rule check the length first.
+pub fn owner_of(rules: &[String], typed: &TypedRules) -> Owner {
+    let typed_count = rules.iter().filter(|rule| typed.contains(rule)).count();
     if typed_count == rules.len() {
         Owner::Typed
     } else if typed_count == 0 {
@@ -108,7 +126,9 @@ pub struct Comment {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Kind {
     /// A line or next-line directive, taking effect on `line`.
-    Scoped { line: u32 },
+    Scoped {
+        line: u32,
+    },
     Disable,
     Enable,
 }
@@ -168,7 +188,7 @@ fn parse_head(inner: &str) -> Option<(&str, &str, &str)> {
     None
 }
 
-fn read_comment(comment: &Comment, locator: &Locator, typed: &FxHashSet<String>) -> Read {
+fn read_comment(comment: &Comment, locator: &Locator, typed: &TypedRules) -> Read {
     let Some((action, scope, body)) = parse_head(&comment.inner) else {
         return Read::Nothing;
     };
@@ -239,20 +259,22 @@ pub fn comments_of(file_name: &str, text: &str) -> Vec<Comment> {
         .into_iter()
         .map(|range| {
             let raw = &text[range.pos as usize..range.end as usize];
-            let (block, inner) = match raw.strip_prefix("//") {
-                Some(line) => (false, line),
-                None => {
+            let (block, inner) = raw.strip_prefix("//").map_or_else(
+                || {
                     let open = raw.strip_prefix("/*").unwrap_or(raw);
                     (true, open.strip_suffix("*/").unwrap_or(open))
-                }
-            };
+                },
+                |line| (false, line),
+            );
             Comment { block, inner: inner.to_owned(), start: range.pos, end: range.end }
         })
         .collect()
 }
 
-/// The lookup one file's directives answer with: whether a rule is disabled at a 1-based line and column, recording
-/// which directives were used, then the directives no lookup used and the ones in the wrong form.
+/// The lookup one file's directives answer with.
+///
+/// It says whether a rule is disabled at a 1-based line and column, recording which directives were used, then lists
+/// the directives no lookup used and the ones in the wrong form.
 pub struct DisableIndex {
     scoped: Vec<Directive>,
     blocks: Vec<Directive>,
@@ -263,10 +285,11 @@ pub struct DisableIndex {
 }
 
 impl DisableIndex {
-    /// The index for a file. A file without the `oxlint-` prefix is not parsed at all. `typed` is the set of rule
-    /// names lint:typed runs.
+    /// The index for a file.
+    ///
+    /// A file without the `oxlint-` prefix is not parsed at all. `typed` is the set of rule names lint:typed runs.
     /// `file_name` is the absolute path the parser names the file by.
-    pub fn new(file_name: &str, text: &str, locator: &Locator, typed: &FxHashSet<String>) -> Self {
+    pub fn new(file_name: &str, text: &str, locator: &Locator, typed: &TypedRules) -> Self {
         let mut index = Self {
             scoped: Vec::new(),
             blocks: Vec::new(),
@@ -333,8 +356,11 @@ impl DisableIndex {
     pub fn problems(self) -> Vec<Problem> {
         let mut problems = self.form_problems;
         for (scoped, i) in self.order {
-            let (directive, used) =
-                if scoped { (&self.scoped[i], self.used_scoped[i]) } else { (&self.blocks[i], self.used_blocks[i]) };
+            let (directive, used) = if scoped {
+                (&self.scoped[i], self.used_scoped[i])
+            } else {
+                (&self.blocks[i], self.used_blocks[i])
+            };
             if used || directive.kind == Kind::Enable {
                 continue;
             }
@@ -342,15 +368,20 @@ impl DisableIndex {
                 line: directive.at.line,
                 column: directive.at.column,
                 rule: UNUSED_RULE.into(),
-                message: format!("{} {} suppresses nothing; remove it", directive.keyword, directive.rules.join(", ")),
+                message: format!(
+                    "{} {} suppresses nothing; remove it",
+                    directive.keyword,
+                    directive.rules.join(", ")
+                ),
             });
         }
         problems
     }
 }
 
-/// Whether a directive's rule list covers `rule`. Only a bare `oxlint-enable` has an empty list, and it ends every
-/// block disable.
+/// Whether a directive's rule list covers `rule`.
+///
+/// Only a bare `oxlint-enable` has an empty list, and it ends every block disable.
 fn covers(rules: &[String], rule: &str) -> bool {
     rules.is_empty() || rules.iter().any(|name| name == rule)
 }

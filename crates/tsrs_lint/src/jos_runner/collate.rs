@@ -1,5 +1,6 @@
-//! The order JavaScript's `a.localeCompare(b)` gives, which the J-OS runner sorted its files and rules with: the ICU
-//! root collation. ASCII follows it exactly: control characters are ignored, then strings compare by their primary
+//! The order JavaScript's `a.localeCompare(b)` gives, which the J-OS runner sorted its files and rules with.
+//!
+//! That is the ICU root collation. ASCII follows it exactly: control characters are ignored, then strings compare by their primary
 //! weights (whitespace, punctuation and symbols, digits, then letters with case folded), then by case (lowercase
 //! first). Other characters sort after ASCII by code point, which the root collation does not do; J-OS paths and rule
 //! names are ASCII.
@@ -7,8 +8,7 @@
 use std::cmp::Ordering;
 
 /// ASCII 0x20..0x7F in ICU root primary order. Letters appear once each, lowercase first.
-const PRIMARY_ORDER: &str =
-    " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789aAbBcCdDeEfFgGhHiIjJkKlLmMnNoOpPqQrRsStTuUvVwWxXyYzZ";
+const PRIMARY_ORDER: &str = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789aAbBcCdDeEfFgGhHiIjJkKlLmMnNoOpPqQrRsStTuUvVwWxXyYzZ";
 
 /// A character's primary weight and whether it is uppercase, or `None` when the collation ignores it.
 fn weight(c: char) -> Option<(u32, bool)> {
@@ -27,7 +27,11 @@ fn weight(c: char) -> Option<(u32, bool)> {
 pub fn locale_compare(left: &str, right: &str) -> Ordering {
     let weights = |text: &str| text.chars().filter_map(weight).collect::<Vec<_>>();
     // Fast path for the usual case: the first differing primary weight decides.
-    let primary = left.chars().filter_map(weight).map(|w| w.0).cmp(right.chars().filter_map(weight).map(|w| w.0));
+    let primary = left
+        .chars()
+        .filter_map(weight)
+        .map(|w| w.0)
+        .cmp(right.chars().filter_map(weight).map(|w| w.0));
     if primary != Ordering::Equal {
         return primary;
     }

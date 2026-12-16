@@ -19,13 +19,16 @@ pub mod position;
 pub mod resolve;
 pub mod scope;
 
+use std::fmt::Write as _;
 use std::io::{Read, Write};
 use std::path::Path;
 use std::time::Instant;
 
 use rustc_hash::FxHashMap;
 
-use self::findings::{Finding, findings_from, findings_json, format_finding, run_payload, sort_findings};
+use self::findings::{
+    Finding, findings_from, findings_json, format_finding, run_payload, sort_findings,
+};
 use self::scope::{Document, Scope, load_scope, parse_document, typed_rule_names};
 
 pub const CLEAN_EXIT: i32 = 0;
@@ -73,7 +76,10 @@ pub fn main(args: &[String], cwd: &str, io: &mut Io<'_>) -> i32 {
     let (root, rest) = match rest {
         [flag, root, rest @ ..] if flag == "--root" => (paths::resolve(cwd, root), rest),
         _ => {
-            let _ = writeln!(io.stderr, "{prefix}: usage: tsrs-lint jos lint|oxlint|resolve --root <repo> ...");
+            let _ = writeln!(
+                io.stderr,
+                "{prefix}: usage: tsrs-lint jos lint|oxlint|resolve --root <repo> ..."
+            );
             return TOOL_ERROR_EXIT;
         }
     };
@@ -94,7 +100,9 @@ pub fn main(args: &[String], cwd: &str, io: &mut Io<'_>) -> i32 {
 
 fn read_document(io: &mut Io<'_>) -> Result<Document, String> {
     let mut text = String::new();
-    io.stdin.read_to_string(&mut text).map_err(|error| format!("could not read the scope document: {error}"))?;
+    io.stdin
+        .read_to_string(&mut text)
+        .map_err(|error| format!("could not read the scope document: {error}"))?;
     parse_document(&text)
 }
 
@@ -116,7 +124,8 @@ fn lint(root: &str, cwd: &str, paths: &[String], scope: &Scope) -> Result<Report
         .map_err(|path| format!("no linted files under {path}"))?;
     let entries = resolve::resolve_entries(&files, &scope.groups, root);
     let checked = entries.iter().map(|entry| entry.file_paths.len()).sum();
-    let diagnostics = if checked == 0 { Vec::new() } else { run_payload(&resolve::payload_of(&entries), root)? };
+    let diagnostics =
+        if checked == 0 { Vec::new() } else { run_payload(&resolve::payload_of(&entries), root)? };
     let mut found = findings_from(root, &diagnostics, &files, &typed_rule_names(&scope.groups))?;
     sort_findings(&mut found);
     Ok(Report { findings: found, checked })
@@ -152,15 +161,17 @@ fn text_report(report: &Report, seconds: f64) -> String {
     }
     collate::sort_locale(&mut rules);
     for rule in &rules {
-        out.push_str(&format!("  {rule}: {}\n", per_rule[rule.as_str()]));
+        let _ = writeln!(out, "  {rule}: {}", per_rule[rule.as_str()]);
     }
-    let files: rustc_hash::FxHashSet<&str> = report.findings.iter().map(|f| f.file.as_str()).collect();
-    out.push_str(&format!(
-        "{} finding(s) in {} file(s); {} file(s) checked in {seconds:.1}s\n",
+    let files: rustc_hash::FxHashSet<&str> =
+        report.findings.iter().map(|f| f.file.as_str()).collect();
+    let _ = writeln!(
+        out,
+        "{} finding(s) in {} file(s); {} file(s) checked in {seconds:.1}s",
         report.findings.len(),
         files.len(),
         report.checked
-    ));
+    );
     out
 }
 
@@ -174,7 +185,7 @@ fn oxlint_command(root: &str, cwd: &str, args: &[String], io: &mut Io<'_>) -> Re
         out.push_str(&format_finding(finding));
         out.push('\n');
     }
-    out.push_str(&format!("{} finding(s)\n", found.len()));
+    let _ = writeln!(out, "{} finding(s)", found.len());
     io.stdout.write_all(out.as_bytes()).map_err(|error| error.to_string())?;
     Ok(if found.is_empty() { CLEAN_EXIT } else { FINDINGS_EXIT })
 }
