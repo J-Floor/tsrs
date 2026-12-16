@@ -43,14 +43,13 @@ pub fn main(args: Vec<String>) -> i32 {
     }
 }
 
-/// `tsrs-lint jos ...` (crate::jos_runner) on stdin, stdout and stderr, from the current directory.
+/// `tsrs-lint jos ...` (`crate::jos_runner`) on stdin, stdout and stderr, from the current directory.
 fn run_jos(args: &[String]) -> i32 {
-    let cwd = match std::env::current_dir() {
-        Ok(cwd) => cwd.to_string_lossy().into_owned(),
-        Err(error) => {
-            eprintln!("could not read the current directory: {error}");
-            return crate::jos_runner::TOOL_ERROR_EXIT;
-        }
+    let cwd = std::env::current_dir()
+        .map(|cwd| cwd.to_string_lossy().into_owned())
+        .map_err(|error| eprintln!("could not read the current directory: {error}"));
+    let Ok(cwd) = cwd else {
+        return crate::jos_runner::TOOL_ERROR_EXIT;
     };
     let mut stdout = io::BufWriter::new(tsrs_core::stdout::StdoutWriter::new());
     let code = crate::jos_runner::main(

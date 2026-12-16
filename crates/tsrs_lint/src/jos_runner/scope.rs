@@ -240,6 +240,6 @@ pub fn load_scope(root: &Path, document: &Document) -> Result<Scope, String> {
 }
 
 /// Every rule key that any group sets: the rules lint:typed runs, so the `oxlint-` directives naming them are its own.
-pub fn typed_rule_names(groups: &[RuleGroup]) -> rustc_hash::FxHashSet<String> {
+pub fn typed_rule_names(groups: &[RuleGroup]) -> super::directives::TypedRules {
     groups.iter().flat_map(|group| group.rules.iter().map(|(name, _)| name.clone())).collect()
 }

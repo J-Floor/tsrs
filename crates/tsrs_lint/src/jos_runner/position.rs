@@ -1,5 +1,6 @@
-//! Line and column positions as ESLint and editors show them: 1-based, the column counted in UTF-16 code units. A line
-//! starts after LF, U+2028, U+2029, or a CR not followed by LF (a CRLF pair breaks after its LF).
+//! Line and column positions as `ESLint` and editors show them.
+//!
+//! They are 1-based, the column counted in UTF-16 code units. A line starts after LF, U+2028, U+2029, or a CR not followed by LF (a CRLF pair breaks after its LF).
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LineColumn {

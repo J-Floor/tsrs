@@ -1,5 +1,7 @@
-//! Which files a run lints, and which rules run on each: the command-line selection, then the rule groups resolved the
-//! way ESLint resolves them, into the headless payload the engine runs.
+//! Which files a run lints, and which rules run on each.
+//!
+//! The command-line selection, then the rule groups resolved the way `ESLint` resolves them, into the headless payload
+//! the engine runs.
 
 use tsrs_core::collections::OrderedMap;
 use tsrs_core::json::Value;
@@ -11,9 +13,10 @@ use crate::payload::{Config, ConfiguredRule, Payload};
 
 const OFF: &str = "off";
 
-/// The files the command-line paths select, from the scope's repo-relative `files`. No path selects every file. Each
-/// path is read relative to `cwd`, so `./x`, an absolute path and a trailing slash mean the same. A path that selects
-/// no file is an error naming it as typed.
+/// The files the command-line paths select, from the scope's repo-relative `files`.
+///
+/// No path selects every file. Each path is read relative to `cwd`, so `./x`, an absolute path and a trailing slash
+/// mean the same. A path that selects no file is an error naming it as typed.
 pub fn select_files(
     files: &[String],
     given: &[String],
@@ -122,7 +125,8 @@ pub fn resolve_entries(files: &[String], groups: &[RuleGroup], root: &str) -> Ve
     let mut sorted = files.to_vec();
     sort_locale(&mut sorted);
     // A file's rules depend only on which groups match it, so each distinct set of groups is resolved once.
-    let mut by_groups: rustc_hash::FxHashMap<Vec<bool>, Option<String>> = rustc_hash::FxHashMap::default();
+    let mut by_groups: rustc_hash::FxHashMap<Vec<bool>, Option<String>> =
+        rustc_hash::FxHashMap::default();
     let mut by_rules: OrderedMap<String, Entry> = OrderedMap::default();
     for file in sorted {
         let matched: Vec<bool> = groups.iter().map(|group| matches_group(&file, group)).collect();
@@ -134,7 +138,9 @@ pub fn resolve_entries(files: &[String], groups: &[RuleGroup], root: &str) -> Ve
                     return None;
                 }
                 let key = rules_key(&rules);
-                by_rules.entry(key.clone()).or_insert_with(|| Entry { file_paths: Vec::new(), rules });
+                by_rules
+                    .entry(key.clone())
+                    .or_insert_with(|| Entry { file_paths: Vec::new(), rules });
                 Some(key)
             })
             .clone();
@@ -193,6 +199,8 @@ pub fn payload_json(entries: &[Entry]) -> String {
         }
         out.push_str("]}");
     }
-    out.push_str("],\"source_overrides\":null,\"report_syntactic\":false,\"report_semantic\":false}");
+    out.push_str(
+        "],\"source_overrides\":null,\"report_syntactic\":false,\"report_semantic\":false}",
+    );
     out
 }

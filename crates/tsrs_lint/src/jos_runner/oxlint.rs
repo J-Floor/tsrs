@@ -1,4 +1,6 @@
-//! Runs oxlint and prints each finding as `path:line:col  rule  message`, as lint:typed does. oxlint cannot run the
+//! Runs oxlint and prints each finding as `path:line:col  rule  message`, as lint:typed does.
+//!
+//! oxlint cannot run the
 //! typed rules, so an `oxlint-disable` comment that names only typed rules looks unused to it. Those unused-directive
 //! reports are dropped here, because lint:typed is what reads those comments. Every other report stays.
 
@@ -7,14 +9,14 @@ use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
 use regex::Regex;
-use rustc_hash::FxHashSet;
 use tsrs_core::json::{self, JsonMap, Value};
 
-use super::directives::{Owner, UNUSED_RULE, owner_of, rules_of};
+use super::directives::{Owner, TypedRules, UNUSED_RULE, owner_of, rules_of};
 use super::findings::Finding;
 use super::{STDERR_TAIL_CHARS, paths};
 
-const OXLINT_FLAGS: &[&str] = &["-f", "json", "--deny-warnings", "--report-unused-disable-directives"];
+const OXLINT_FLAGS: &[&str] =
+    &["-f", "json", "--deny-warnings", "--report-unused-disable-directives"];
 const UNKNOWN_RULE: &str = "unknown";
 
 fn regex(cell: &'static OnceLock<Regex>, pattern: &str) -> &'static Regex {
@@ -97,13 +99,15 @@ fn tail(run: &OxlintRun) -> String {
     text.chars().skip(skip).collect()
 }
 
-/// The findings from one oxlint run's exit code and output. oxlint exits 1 when it reports findings (with
-/// `--deny-warnings`); any other non-zero exit, or a non-zero exit with no diagnostics, means it did not lint.
+/// The findings from one oxlint run's exit code and output.
+///
+/// oxlint exits 1 when it reports findings (with `--deny-warnings`); any other non-zero exit, or a non-zero exit with
+/// no diagnostics, means it did not lint.
 pub fn findings_from_run(
     run: &OxlintRun,
     root: &str,
     cwd: &str,
-    typed: &FxHashSet<String>,
+    typed: &TypedRules,
 ) -> Result<Vec<Finding>, String> {
     if run.exit_code != 0 && run.exit_code != 1 {
         return Err(format!("oxlint exited {}: {}", run.exit_code, tail(run)));
@@ -129,7 +133,7 @@ pub fn findings_from_output(
     output: &Value,
     root: &str,
     cwd: &str,
-    typed: &FxHashSet<String>,
+    typed: &TypedRules,
 ) -> Result<Vec<Finding>, String> {
     let Value::Object(fields) = output else {
         return Err("oxlint output has no diagnostics array".into());
@@ -174,7 +178,12 @@ fn span_of(diagnostic: &JsonMap) -> Option<Span> {
         Some(Value::Integer(n)) => Some(*n as f64),
         _ => None,
     };
-    Some(Span { offset: number("offset")?, length: number("length")?, line: number("line")?, column: number("column")? })
+    Some(Span {
+        offset: number("offset")?,
+        length: number("length")?,
+        line: number("line")?,
+        column: number("column")?,
+    })
 }
 
 fn message_of(diagnostic: &JsonMap) -> Option<&str> {
@@ -186,7 +195,7 @@ fn message_of(diagnostic: &JsonMap) -> Option<&str> {
 
 /// True when the diagnostic is an unused-directive report whose directive names only typed rules. Anything it cannot
 /// prove is kept.
-fn is_typed_only_unused(diagnostic: &JsonMap, typed: &FxHashSet<String>, cwd: &str) -> bool {
+fn is_typed_only_unused(diagnostic: &JsonMap, typed: &TypedRules, cwd: &str) -> bool {
     if diagnostic.get("code").is_some() {
         return false;
     }
@@ -203,8 +212,9 @@ fn is_typed_only_unused(diagnostic: &JsonMap, typed: &FxHashSet<String>, cwd: &s
 }
 
 /// True when the comment under the span is a directive naming only typed rules.
-fn directive_is_typed_only(diagnostic: &JsonMap, typed: &FxHashSet<String>, cwd: &str) -> bool {
-    let (Some(span), Some(Value::String(file))) = (span_of(diagnostic), diagnostic.get("filename")) else {
+fn directive_is_typed_only(diagnostic: &JsonMap, typed: &TypedRules, cwd: &str) -> bool {
+    let (Some(span), Some(Value::String(file))) = (span_of(diagnostic), diagnostic.get("filename"))
+    else {
         return false;
     };
     let Ok(bytes) = std::fs::read(paths::resolve(cwd, file)) else {

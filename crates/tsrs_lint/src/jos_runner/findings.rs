@@ -1,12 +1,13 @@
 //! Runs the payload in-process and turns its diagnostics into the findings a run prints: each diagnostic a disable
 //! comment does not cover, then each directive problem.
 
-use rustc_hash::FxHashSet;
+use std::fmt::Write;
+
 use tsrs_core::collections::OrderedMap;
 use tsrs_core::json::Value;
 
 use super::collate::locale_compare;
-use super::directives::DisableIndex;
+use super::directives::{DisableIndex, TypedRules};
 use super::position::Locator;
 use super::{jsjson, paths};
 use crate::engine;
@@ -38,7 +39,8 @@ pub fn engine_options() -> engine::Options {
             "OXLINT_TSGOLINT_DANGEROUSLY_SUPPRESS_PROGRAM_DIAGNOSTICS",
         )
         .is_ok_and(|value| value == "true"),
-        run_external_code: std::env::var("TSRS_LINT_RUN_EXTERNAL_CODE").is_ok_and(|value| value == "1"),
+        run_external_code: std::env::var("TSRS_LINT_RUN_EXTERNAL_CODE")
+            .is_ok_and(|value| value == "1"),
         ..Default::default()
     }
 }
@@ -59,7 +61,10 @@ pub fn run_payload(payload: &Payload, cwd: &str) -> Result<Vec<Diagnostic>, Stri
     decoded
         .iter()
         .filter(|(kind, _)| *kind == MessageType::Diagnostic)
-        .map(|(_, body)| diagnostic_of(body).ok_or_else(|| "tsrs-lint sent a diagnostic in an unknown shape".to_owned()))
+        .map(|(_, body)| {
+            diagnostic_of(body)
+                .ok_or_else(|| "tsrs-lint sent a diagnostic in an unknown shape".to_owned())
+        })
         .collect()
 }
 
@@ -87,7 +92,12 @@ fn diagnostic_of(body: &Value) -> Option<Diagnostic> {
     let Some(Value::String(description)) = message.get("description") else {
         return None;
     };
-    Some(Diagnostic { file_path: file_path.clone(), rule: rule.clone(), pos, description: description.clone() })
+    Some(Diagnostic {
+        file_path: file_path.clone(),
+        rule: rule.clone(),
+        pos,
+        description: description.clone(),
+    })
 }
 
 /// The findings in one file (`file` is repo-relative, `path` absolute): its diagnostics a disable comment does not cover, then each
@@ -97,7 +107,7 @@ pub fn file_findings(
     path: &str,
     text: &str,
     diagnostics: &[&Diagnostic],
-    typed: &FxHashSet<String>,
+    typed: &TypedRules,
 ) -> Vec<Finding> {
     let locator = Locator::new(text);
     let mut disables = DisableIndex::new(path, text, &locator, typed);
@@ -132,7 +142,7 @@ pub fn findings_from(
     root: &str,
     diagnostics: &[Diagnostic],
     files: &[String],
-    typed: &FxHashSet<String>,
+    typed: &TypedRules,
 ) -> Result<Vec<Finding>, String> {
     let mut by_file: OrderedMap<String, Vec<&Diagnostic>> = OrderedMap::default();
     for diagnostic in diagnostics {
@@ -167,7 +177,10 @@ pub fn sort_findings(findings: &mut [Finding]) {
 
 /// One finding as a report line: `path:line:column  rule  message`.
 pub fn format_finding(finding: &Finding) -> String {
-    format!("{}:{}:{}  {}  {}", finding.file, finding.line, finding.column, finding.rule, finding.message)
+    format!(
+        "{}:{}:{}  {}  {}",
+        finding.file, finding.line, finding.column, finding.rule, finding.message
+    )
 }
 
 /// The findings as one JSON array, as `JSON.stringify` writes it.
@@ -179,7 +192,7 @@ pub fn findings_json(findings: &[Finding]) -> String {
         }
         out.push_str("{\"file\":");
         jsjson::write_string(&mut out, &finding.file);
-        out.push_str(&format!(",\"line\":{},\"column\":{},\"rule\":", finding.line, finding.column));
+        let _ = write!(out, ",\"line\":{},\"column\":{},\"rule\":", finding.line, finding.column);
         jsjson::write_string(&mut out, &finding.rule);
         out.push_str(",\"message\":");
         jsjson::write_string(&mut out, &finding.message);
