@@ -10,6 +10,8 @@ pub mod declscompiler;
 mod declstypeacquisition;
 pub mod diagnostics;
 pub mod enummaps;
+#[cfg(feature = "typescript-7-0")]
+mod enummaps_7_0;
 pub mod errors;
 pub mod filematcher;
 pub mod namemap;

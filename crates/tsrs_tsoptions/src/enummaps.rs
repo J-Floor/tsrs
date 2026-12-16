@@ -18,6 +18,20 @@ fn new_map(
     m
 }
 
+// `typescript-7-0`: TypeScript 7.0's lib names, for projects that pin that release.
+#[cfg(feature = "typescript-7-0")]
+pub(crate) static LIB_MAP: LazyLock<OrderedMap<&'static str, CompilerOptionsValue>> =
+    LazyLock::new(|| {
+        let mut m = OrderedMap::default();
+        m.extend(
+            crate::enummaps_7_0::LIB_ENTRIES
+                .iter()
+                .map(|&(name, file)| (name, CompilerOptionsValue::String(file.to_string()))),
+        );
+        m
+    });
+
+#[cfg(not(feature = "typescript-7-0"))]
 pub(crate) static LIB_MAP: LazyLock<OrderedMap<&'static str, CompilerOptionsValue>> =
     LazyLock::new(|| {
         new_map(&[
@@ -280,7 +294,7 @@ pub(crate) static MODULE_RESOLUTION_OPTION_MAP: LazyLock<
 
 pub(crate) static TARGET_OPTION_MAP: LazyLock<OrderedMap<&'static str, CompilerOptionsValue>> =
     LazyLock::new(|| {
-        new_map(&[
+        let m = new_map(&[
             ("es5", CompilerOptionsValue::ScriptTarget(ScriptTarget::ES5)),
             ("es6", CompilerOptionsValue::ScriptTarget(ScriptTarget::ES2015)),
             ("es2015", CompilerOptionsValue::ScriptTarget(ScriptTarget::ES2015)),
@@ -296,7 +310,19 @@ pub(crate) static TARGET_OPTION_MAP: LazyLock<OrderedMap<&'static str, CompilerO
             ("es2025", CompilerOptionsValue::ScriptTarget(ScriptTarget::ES2025)),
             ("es2026", CompilerOptionsValue::ScriptTarget(ScriptTarget::ES2026)),
             ("esnext", CompilerOptionsValue::ScriptTarget(ScriptTarget::ES_NEXT)),
-        ])
+        ]);
+        // `typescript-7-0`: only the targets TypeScript 7.0 knows.
+        #[cfg(feature = "typescript-7-0")]
+        let m = {
+            let mut known = OrderedMap::default();
+            known.extend(
+                m.iter()
+                    .filter(|(name, _)| crate::enummaps_7_0::TARGET_NAMES.contains(*name))
+                    .map(|(name, value)| (*name, value.clone())),
+            );
+            known
+        };
+        m
     });
 
 pub(crate) static MODULE_OPTION_MAP: LazyLock<OrderedMap<&'static str, CompilerOptionsValue>> =
@@ -348,6 +374,11 @@ pub(crate) static NEW_LINE_OPTION_MAP: LazyLock<OrderedMap<&'static str, Compile
         ])
     });
 
+#[cfg(feature = "typescript-7-0")]
+static TARGET_TO_LIB_MAP: LazyLock<FxHashMap<ScriptTarget, &'static str>> =
+    LazyLock::new(|| crate::enummaps_7_0::TARGET_DEFAULT_LIBS.iter().copied().collect());
+
+#[cfg(not(feature = "typescript-7-0"))]
 static TARGET_TO_LIB_MAP: LazyLock<FxHashMap<ScriptTarget, &'static str>> = LazyLock::new(|| {
     let mut m = FxHashMap::default();
     m.insert(ScriptTarget::ES_NEXT, "lib.esnext.full.d.ts");
