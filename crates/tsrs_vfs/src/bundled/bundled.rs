@@ -40,5 +40,10 @@ pub fn embedded_file(path: &str) -> Option<&'static str> {
 // TestingLibPath returns the path to the source bundled libs directory.
 // It's only valid to use where the source code is available.
 pub fn testing_lib_path() -> String {
-    tspath::normalize_slashes(concat!(env!("CARGO_MANIFEST_DIR"), "/libs"))
+    #[cfg(not(feature = "typescript-7-0"))]
+    let libs = concat!(env!("CARGO_MANIFEST_DIR"), "/libs");
+    // The libraries the typescript-7-0 feature embeds.
+    #[cfg(feature = "typescript-7-0")]
+    let libs = concat!(env!("CARGO_MANIFEST_DIR"), "/libs-7.0");
+    tspath::normalize_slashes(libs)
 }
