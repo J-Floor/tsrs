@@ -1363,6 +1363,7 @@ dependencies = [
  "tsrs_core",
  "tsrs_diagnostics",
  "tsrs_module",
+ "tsrs_parser",
  "tsrs_scanner",
  "tsrs_spanmap",
  "tsrs_tsoptions",

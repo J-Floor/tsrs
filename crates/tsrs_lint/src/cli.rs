@@ -12,10 +12,14 @@ use crate::{engine, payload, protocol};
 pub fn main(args: Vec<String>) -> i32 {
     tsrs_core::allocator::huge_pages_for_lint();
     tsrs_core::fast::set_enabled(std::env::var_os("TSRS_FAST").is_none_or(|value| value != "0"));
+    let jos = args.first().is_some_and(|arg| arg == "jos");
     let result = std::thread::Builder::new()
         .name("tsrs-lint".into())
         .stack_size(512 * 1024 * 1024)
         .spawn(move || {
+            if jos {
+                return run_jos(&args[1..]);
+            }
             run(
                 args,
                 &mut io::stdin().lock(),
@@ -28,7 +32,8 @@ pub fn main(args: Vec<String>) -> i32 {
                 code
             } else {
                 eprintln!("tsrs-lint panicked");
-                1
+                // `jos` keeps exit 1 for findings: a crash is a tool error.
+                if jos { crate::jos_runner::TOOL_ERROR_EXIT } else { 1 }
             }
         }
         Err(error) => {
@@ -36,6 +41,32 @@ pub fn main(args: Vec<String>) -> i32 {
             1
         }
     }
+}
+
+/// `tsrs-lint jos ...` (crate::jos_runner) on stdin, stdout and stderr, from the current directory.
+fn run_jos(args: &[String]) -> i32 {
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd.to_string_lossy().into_owned(),
+        Err(error) => {
+            eprintln!("could not read the current directory: {error}");
+            return crate::jos_runner::TOOL_ERROR_EXIT;
+        }
+    };
+    let mut stdout = io::BufWriter::new(tsrs_core::stdout::StdoutWriter::new());
+    let code = crate::jos_runner::main(
+        args,
+        &cwd,
+        &mut crate::jos_runner::Io {
+            stdin: &mut io::stdin().lock(),
+            stdout: &mut stdout,
+            stderr: &mut io::stderr(),
+        },
+    );
+    if let Err(error) = stdout.flush() {
+        eprintln!("could not flush output: {error}");
+        return crate::jos_runner::TOOL_ERROR_EXIT;
+    }
+    code
 }
 
 /// Parses `headless [--fix] [--fix-suggestions] [--runExternalCode] [--debug timings]`.

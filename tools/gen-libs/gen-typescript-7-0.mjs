@@ -58,11 +58,11 @@ main(() => {
     write(
         path.join(ROOT, "crates/tsrs_tsoptions/src/enummaps_7_0.rs"),
         header +
-            "// TypeScript 7.0's `--lib` names and the file each names, in its order.\npub(crate) static LIB_ENTRIES: &[(&str, &str)] = &[\n" +
+            "// TypeScript 7.0's `--lib` names and the file each names, in its order.\npub static LIB_ENTRIES: &[(&str, &str)] = &[\n" +
             libEntries.map(([key, file]) => `    ("${key}", "${file}"),`).join("\n") +
-            "\n];\n\n// TypeScript 7.0's `--target` names.\npub(crate) static TARGET_NAMES: &[&str] = &[\n" +
+            "\n];\n\n// TypeScript 7.0's `--target` names.\npub static TARGET_NAMES: &[&str] = &[\n" +
             targets.map((key) => `    "${key}",`).join("\n") +
-            "\n];\n\n// TypeScript 7.0's default lib file for each target.\npub(crate) static TARGET_DEFAULT_LIBS: &[(tsrs_core::ScriptTarget, &str)] = &[\n" +
+            "\n];\n\n// TypeScript 7.0's default lib file for each target.\npub static TARGET_DEFAULT_LIBS: &[(tsrs_core::ScriptTarget, &str)] = &[\n" +
             defaultLibs.map(([t, file]) => `    (tsrs_core::ScriptTarget::${targetName(t)}, "${file}"),`).join("\n") +
             "\n];\n",
     );
