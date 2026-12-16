@@ -25,6 +25,7 @@ pub struct Finding {
 }
 
 /// A diagnostic as the engine reports it. `pos` is a UTF-8 byte offset.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Diagnostic {
     pub file_path: String,
     pub rule: String,
@@ -53,7 +54,13 @@ pub fn run_payload(payload: &Payload, cwd: &str) -> Result<Vec<Diagnostic>, Stri
         protocol::write_error(&mut frames, &format!("error running linter: {error}"))
             .map_err(|error| error.to_string())?;
     }
-    let decoded = crate::headless::decode_frames(&frames)
+    diagnostics_from_frames(&frames)
+}
+
+/// The diagnostics in the engine's framed output, or the error that stopped it: frames that do not decode, an error
+/// frame, or a diagnostic in an unknown shape.
+pub fn diagnostics_from_frames(frames: &[u8]) -> Result<Vec<Diagnostic>, String> {
+    let decoded = crate::headless::decode_frames(frames)
         .map_err(|error| format!("tsrs-lint output is not frames: {error}"))?;
     if let Some((_, body)) = decoded.iter().find(|(kind, _)| *kind == MessageType::Error) {
         return Err(format!("tsrs-lint reported an error: {}", jsjson::value(body)));

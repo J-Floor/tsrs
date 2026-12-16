@@ -6,7 +6,8 @@
 //!   cover, and every directive problem. Exit 0 clean, 1 findings, 2 tool error or bad usage.
 //! - `jos oxlint --root <repo> [oxlint args ...]`: oxlint (the document's `oxlint` command) in the current directory,
 //!   without the unused-directive reports of comments that name only typed rules. Same exits.
-//! - `jos resolve --root <repo> [file ...]`: the scope's files and the payload the repo-relative files get, as JSON.
+//! - `jos resolve --root <repo> [file ...]`: the scope's files, the typed rule names and the payload the repo-relative
+//!   files get, as JSON.
 
 pub mod collate;
 pub mod directives;
@@ -198,6 +199,20 @@ fn resolve_command(root: &str, files: &[String], io: &mut Io<'_>) -> Result<i32,
             out.push(',');
         }
         jsjson::write_string(&mut out, file);
+    }
+    out.push_str("],\"typed\":[");
+    let mut typed: Vec<String> = scope
+        .groups
+        .iter()
+        .flat_map(|group| group.rules.iter().map(|(name, _)| name.clone()))
+        .collect();
+    collate::sort_locale(&mut typed);
+    typed.dedup();
+    for (index, name) in typed.iter().enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        jsjson::write_string(&mut out, name);
     }
     out.push_str("],\"payload\":");
     out.push_str(&resolve::payload_json(&resolve::resolve_entries(files, &scope.groups, root)));
