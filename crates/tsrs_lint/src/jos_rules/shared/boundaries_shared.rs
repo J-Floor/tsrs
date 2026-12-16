@@ -241,7 +241,9 @@ fn parse_selector(value: &Value, rule_name: &str) -> Result<Selector, String> {
                     Some(out)
                 }
                 _ => {
-                    return Err(format!("{rule_name}: selector.element.captured must be an object"));
+                    return Err(format!(
+                        "{rule_name}: selector.element.captured must be an object"
+                    ));
                 }
             };
             Some(ElementSelector {
