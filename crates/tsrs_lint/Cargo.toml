@@ -33,6 +33,10 @@ rustc-hash.workspace = true
 regex = "1"
 regress = "0.12.0"
 
+[features]
+# Lint with the TypeScript 7.0 standard libraries, lib names, targets and version (tsrs_cli's feature of the name).
+typescript-7-0 = ["tsrs_tsoptions/typescript-7-0"]
+
 # Only the `tsrs-lint` binary uses mimalloc, and its C sources do not build for WebAssembly.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 mimalloc-safe.workspace = true

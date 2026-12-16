@@ -26,6 +26,10 @@ tsrs_module.workspace = true
 rustc-hash.workspace = true
 xxhash-rust.workspace = true
 
+[features]
+# TypeScript 7.0's lib names and targets, with its standard libraries.
+typescript-7-0 = ["tsrs_vfs/typescript-7-0", "tsrs_core/typescript-7-0"]
+
 [lib]
 test = false
 doctest = false

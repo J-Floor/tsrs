@@ -9,7 +9,7 @@ categories.workspace = true
 keywords.workspace = true
 repository.workspace = true
 readme.workspace = true
-include = ["/src", "/build.rs", "/LICENSE", "/NOTICE", "/libs"]
+include = ["/src", "/build.rs", "/LICENSE", "/NOTICE", "/libs", "/libs-7.0"]
 description = "Virtual filesystem and bundled TypeScript libraries for tsrs"
 
 [lints]
@@ -18,6 +18,8 @@ workspace = true
 [features]
 # Read standard libraries beside the executable, as in upstream npm builds.
 noembed = []
+# Embed the standard libraries of TypeScript 7.0 (libs-7.0) instead of the pinned release's.
+typescript-7-0 = []
 
 [dependencies]
 tsrs_core.workspace = true

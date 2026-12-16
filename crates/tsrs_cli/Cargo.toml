@@ -42,6 +42,8 @@ noembed = ["tsrs_vfs/noembed"]
 # The system allocator instead of mimalloc, for sanitizer builds (AddressSanitizer and ThreadSanitizer track only its
 # blocks; mimalloc's memory looks like one long-lived region to them).
 system-alloc = []
+# Check as the pinned TypeScript 7.0 release does: its standard libraries, lib names, targets and version.
+typescript-7-0 = ["tsrs_lint/typescript-7-0"]
 
 [lib]
 test = false

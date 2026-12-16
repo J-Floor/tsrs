@@ -23,6 +23,8 @@ plain-ptrs = []
 # The shared type graph (src/sharedgraph.rs, on with TSRS_SHARED_GRAPH=1). Without it every frozen-object test is a
 # constant false and its read and write paths fold away.
 shared-graph = []
+# Report TypeScript 7.0.2 as the version (`--version`, tsbuildinfo, `typesVersions`), for projects that pin it.
+typescript-7-0 = []
 
 [dependencies]
 rustc-hash.workspace = true
