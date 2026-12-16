@@ -221,10 +221,7 @@ fn match_conditional(parent: P<Node>, child: P<Node>) -> Vec<ConditionalMatch> {
     {
         return find_early_return_guards(parent, child)
             .into_iter()
-            .map(|guard| ConditionalMatch {
-                root: guard,
-                branch: ConditionalBranch::AfterGuard,
-            })
+            .map(|guard| ConditionalMatch { root: guard, branch: ConditionalBranch::AfterGuard })
             .collect();
     }
     Vec::new()
@@ -238,9 +235,7 @@ fn is_scope_boundary(node: P<Node>) -> bool {
         | Kind::GetAccessor
         | Kind::SetAccessor
         | Kind::Constructor => true,
-        Kind::FunctionExpression | Kind::ArrowFunction => {
-            !jsx::is_argument_of_rendering_call(node)
-        }
+        Kind::FunctionExpression | Kind::ArrowFunction => !jsx::is_argument_of_rendering_call(node),
         _ => false,
     }
 }

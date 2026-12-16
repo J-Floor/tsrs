@@ -238,11 +238,7 @@ impl Runner<'_, '_> {
             return variable.name.to_owned();
         }
         let hook_name = &variable.name[3..];
-        if is_screaming_case(hook_name) {
-            hook_name.to_owned()
-        } else {
-            lower_first(hook_name)
-        }
+        if is_screaming_case(hook_name) { hook_name.to_owned() } else { lower_first(hook_name) }
     }
 
     /// Upstream `isBooleanReactReferenceVariable`.
@@ -286,14 +282,13 @@ impl Runner<'_, '_> {
                 return false;
             };
             if import_declaration.kind() != Kind::ImportDeclaration
-                || import_declaration
-                    .module_specifier()
-                    .is_none_or(|spec| spec.text() != "vue")
+                || import_declaration.module_specifier().is_none_or(|spec| spec.text() != "vue")
             {
                 return false;
             }
             let imported = declaration.property_name().or_else(|| declaration.name());
-            if imported.is_none_or(|imp| imp.kind() != Kind::Identifier || imp.text() != node.text())
+            if imported
+                .is_none_or(|imp| imp.kind() != Kind::Identifier || imp.text() != node.text())
             {
                 return false;
             }
@@ -330,9 +325,7 @@ impl Runner<'_, '_> {
         let getter = unwrap_vue_computed_getter(argument);
         callee.text() == "computed"
             && (getter.is_some_and(|g| {
-                is_function_value(Some(g))
-                    && !has_async_modifier(g)
-                    && generator_token(g).is_none()
+                is_function_value(Some(g)) && !has_async_modifier(g) && generator_token(g).is_none()
             }) || self.is_boolean_function_reference(getter, &mut FxHashSet::default()))
             && self.get_getter_boolean_state(getter) == BooleanState::Boolean
             && self.get_expression_boolean_state(argument, &mut FxHashSet::default(), true)
@@ -375,7 +368,10 @@ impl Runner<'_, '_> {
     }
 
     /// Upstream `isBooleanReturningFunctionReference`.
-    pub(super) fn is_boolean_returning_function_reference(&mut self, node: Option<P<Node>>) -> bool {
+    pub(super) fn is_boolean_returning_function_reference(
+        &mut self,
+        node: Option<P<Node>>,
+    ) -> bool {
         let Some(node) = node else {
             return false;
         };
@@ -412,16 +408,14 @@ impl Runner<'_, '_> {
                 .is_some_and(|n| generator_token(n).is_none() && self.has_boolean_return_type(n));
         }
         definition.kind == DefKind::Variable
-            && definition
-                .node
-                .is_some_and(|decl| {
-                    decl.parent().is_some_and(|list| list.flags().intersects(NodeFlags::Const))
-                        && init_of(decl).is_some_and(|init| {
-                            is_function_value(Some(init))
-                                && generator_token(init).is_none()
-                                && self.has_boolean_return_type(init)
-                        })
-                })
+            && definition.node.is_some_and(|decl| {
+                decl.parent().is_some_and(|list| list.flags().intersects(NodeFlags::Const))
+                    && init_of(decl).is_some_and(|init| {
+                        is_function_value(Some(init))
+                            && generator_token(init).is_none()
+                            && self.has_boolean_return_type(init)
+                    })
+            })
     }
 
     /// Upstream `isAutofixableVariable` for a declaration.

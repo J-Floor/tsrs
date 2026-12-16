@@ -54,10 +54,7 @@ pub struct AnalysisOptions {
 }
 
 /// Runs `scslre.analyse(literal, options)` on a parsed [`RegexAst`].
-pub fn analyse(
-    ast: &RegexAst,
-    options: AnalysisOptions,
-) -> Result<AnalysisResult, ScslreError> {
+pub fn analyse(ast: &RegexAst, options: AnalysisOptions) -> Result<AnalysisResult, ScslreError> {
     if has_unsupported_strings(ast) {
         return Err(ScslreError::unsupported("scslre: v-flag string sets are not supported"));
     }
@@ -126,7 +123,10 @@ impl Analyser<'_> {
         Ok(val)
     }
 
-    fn get_crc_after_element(&mut self, after: NodeId) -> Result<ConsumedRepeatedChar, ScslreError> {
+    fn get_crc_after_element(
+        &mut self,
+        after: NodeId,
+    ) -> Result<ConsumedRepeatedChar, ScslreError> {
         let init = ConsumedRepeatedChar {
             consume: raa::chars_empty(self.flags),
             assert: raa::chars_all(self.flags),
@@ -196,8 +196,22 @@ impl Analyser<'_> {
                 });
             }
         } else if let (Some(q), Some(p)) = (quant, parent)
-            && can_reach_child(self.ast, p, q, &vulnerable_char, MatchingDirection::Ltr, self.flags)?
-            && can_reach_child(self.ast, p, q, &vulnerable_char, MatchingDirection::Rtl, self.flags)?
+            && can_reach_child(
+                self.ast,
+                p,
+                q,
+                &vulnerable_char,
+                MatchingDirection::Ltr,
+                self.flags,
+            )?
+            && can_reach_child(
+                self.ast,
+                p,
+                q,
+                &vulnerable_char,
+                MatchingDirection::Rtl,
+                self.flags,
+            )?
         {
             if self.self_reports.insert((q, p)) {
                 self.reports.push(Report {

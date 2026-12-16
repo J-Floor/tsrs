@@ -60,9 +60,7 @@ impl Rule for SolidComponentsReturnOnce {
 
     fn visit(&mut self, listener: Listener, node: P<Node>, context: &mut RuleContext<'_>) {
         match listener {
-            Listener::Enter(
-                Kind::JsxElement | Kind::JsxSelfClosingElement | Kind::JsxFragment,
-            ) => {
+            Listener::Enter(Kind::JsxElement | Kind::JsxSelfClosingElement | Kind::JsxFragment) => {
                 if let Some(state) = self.stack.last_mut() {
                     state.is_component = true;
                 }
@@ -210,7 +208,8 @@ fn is_argument(call: P<Node>, node: P<Node>) -> bool {
 /// The number of lines a node spans, counted as `ESTree`'s `loc` does.
 fn line_length(file: P<SourceFile>, node: P<Node>) -> usize {
     let node = solid_shared::unparen(node);
-    let start_line = tsrs_scanner::get_ecma_line_of_position(&*file, solid_shared::range(file, node).pos);
+    let start_line =
+        tsrs_scanner::get_ecma_line_of_position(&*file, solid_shared::range(file, node).pos);
     let end_line = tsrs_scanner::get_ecma_line_of_position(
         &*file,
         node.end().expect_source("parsed lint node"),
@@ -279,7 +278,11 @@ fn conditional_fix(file: P<SourceFile>, argument: P<Node>) -> Fix {
         return replace_unparen(
             file,
             argument,
-            format!("<Show when={{!({})}}>{}</Show>", unparen_text(file, test), put_into_jsx(file, alternate)),
+            format!(
+                "<Show when={{!({})}}>{}</Show>",
+                unparen_text(file, test),
+                put_into_jsx(file, alternate)
+            ),
         );
     }
     if is_nothing(fallback) || line_length(file, consequent) * 2 >= line_length(file, alternate) * 3
@@ -338,8 +341,5 @@ fn report_return(context: &mut RuleContext<'_>, argument: P<Node>) {
 
 /// The operators `ESTree` gives `LogicalExpression`.
 fn is_logical(kind: Kind) -> bool {
-    matches!(
-        kind,
-        Kind::AmpersandAmpersandToken | Kind::BarBarToken | Kind::QuestionQuestionToken
-    )
+    matches!(kind, Kind::AmpersandAmpersandToken | Kind::BarBarToken | Kind::QuestionQuestionToken)
 }

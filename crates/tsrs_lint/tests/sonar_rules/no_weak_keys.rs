@@ -68,11 +68,9 @@ fn test_no_weak_keys() {
           privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
         }); // Noncompliant: 1024 bits is too short for a RSA key pair
       ",
-                vec![
-                    ExpectedError::at("modulusLength", 3, 11).with_description(
-                        "Use a modulus length of at least 2048 bits for rsa cipher algorithm.",
-                    ),
-                ],
+                vec![ExpectedError::at("modulusLength", 3, 11).with_description(
+                    "Use a modulus length of at least 2048 bits for rsa cipher algorithm.",
+                )],
             ),
             InvalidCase::ts(
                 r"
@@ -83,11 +81,9 @@ fn test_no_weak_keys() {
           privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
         }); // Noncompliant: 1024 bits is too short for a RSA key pair
       ",
-                vec![
-                    ExpectedError::at("modulusLength", 4, 11).with_description(
-                        "Use a modulus length of at least 2048 bits for rsa cipher algorithm.",
-                    ),
-                ],
+                vec![ExpectedError::at("modulusLength", 4, 11).with_description(
+                    "Use a modulus length of at least 2048 bits for rsa cipher algorithm.",
+                )],
             ),
             InvalidCase::ts(
                 r"
@@ -99,11 +95,9 @@ fn test_no_weak_keys() {
 
         var { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', options); // Noncompliant
       ",
-                vec![
-                    ExpectedError::at("modulusLength", 3, 11).with_description(
-                        "Use a modulus length of at least 2048 bits for rsa cipher algorithm.",
-                    ),
-                ],
+                vec![ExpectedError::at("modulusLength", 3, 11).with_description(
+                    "Use a modulus length of at least 2048 bits for rsa cipher algorithm.",
+                )],
             ),
             InvalidCase::ts(
                 r"
@@ -113,11 +107,9 @@ fn test_no_weak_keys() {
           privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
         }); // Noncompliant: 1024 bits is too short for a RSA key pair
       ",
-                vec![
-                    ExpectedError::at("modulusLength", 3, 11).with_description(
-                        "Use a modulus length of at least 2048 bits for dsa cipher algorithm.",
-                    ),
-                ],
+                vec![ExpectedError::at("modulusLength", 3, 11).with_description(
+                    "Use a modulus length of at least 2048 bits for dsa cipher algorithm.",
+                )],
             ),
             InvalidCase::ts(
                 r"
@@ -128,11 +120,9 @@ fn test_no_weak_keys() {
           privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
         }, callback); // Noncompliant
       ",
-                vec![
-                    ExpectedError::at("divisorLength", 4, 11).with_description(
-                        "Use a divisor length of at least 224 bits for dsa cipher algorithm.",
-                    ),
-                ],
+                vec![ExpectedError::at("divisorLength", 4, 11).with_description(
+                    "Use a divisor length of at least 224 bits for dsa cipher algorithm.",
+                )],
             ),
             InvalidCase::ts(
                 r"
@@ -143,11 +133,9 @@ fn test_no_weak_keys() {
           privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
         }, callback); // Noncompliant: secp112r2 curve doesn't provide enough security
       ",
-                vec![
-                    ExpectedError::at("strongerCurve", 4, 11).with_description(
-                        "secp112r2 doesn't provide enough security. Use a stronger curve.",
-                    ),
-                ],
+                vec![ExpectedError::at("strongerCurve", 4, 11).with_description(
+                    "secp112r2 doesn't provide enough security. Use a stronger curve.",
+                )],
             ),
         ],
     );

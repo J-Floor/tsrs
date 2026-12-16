@@ -10,7 +10,10 @@ use super::ancestor::is_ts_ancestor;
 use super::module::remove_node_prefix_if_exists;
 
 /// `getFullyQualifiedNameTS(services, rootNode)`.
-pub fn get_fully_qualified_name_ts(ctx: &mut RuleContext<'_>, root_node: P<Node>) -> Option<String> {
+pub fn get_fully_qualified_name_ts(
+    ctx: &mut RuleContext<'_>,
+    root_node: P<Node>,
+) -> Option<String> {
     let mut result: Vec<String> = Vec::new();
     let mut current: Option<P<Node>> = Some(root_node);
     let mut visited = FxHashSet::default();
@@ -94,8 +97,8 @@ pub fn get_fully_qualified_name_ts(ctx: &mut RuleContext<'_>, root_node: P<Node>
             }
             Kind::Identifier => {
                 let identifier_symbol = ctx.checker.get_symbol_at_location_exported(node);
-                let declaration = identifier_symbol
-                    .and_then(|sym| sym.declarations().first().copied());
+                let declaration =
+                    identifier_symbol.and_then(|sym| sym.declarations().first().copied());
                 if is_compiler_module(identifier_symbol)
                     || declaration.is_none()
                     || declaration == Some(node)

@@ -46,10 +46,8 @@ impl Rule for ExistingGroups {
         };
         let groups = extract_groups(&parsed);
         let references = regex::extract_references(substr);
-        let invalid: Vec<GroupReference> = references
-            .into_iter()
-            .filter(|r| !is_referencing_existing_group(r, &groups))
-            .collect();
+        let invalid: Vec<GroupReference> =
+            references.into_iter().filter(|r| !is_referencing_existing_group(r, &groups)).collect();
         if !invalid.is_empty() {
             let raws: Vec<&str> = invalid.iter().map(|r| r.raw.as_str()).collect();
             let plural = if invalid.len() > 1 { "s" } else { "" };

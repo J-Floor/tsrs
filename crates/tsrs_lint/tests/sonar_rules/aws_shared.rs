@@ -657,10 +657,7 @@ fn test_template_call_expressions() {
         ),
         (
             "methods",
-            Consumer {
-                methods: Some(vec!["x".to_owned(), "y".to_owned()]),
-                ..Default::default()
-            },
+            Consumer { methods: Some(vec!["x".to_owned(), "y".to_owned()]), ..Default::default() },
             "ab.Foo();\nab.Foo.x();\nab.Foo.x.y();\nab.Foo.z();",
             vec!["a_b.Foo@2:ab.Foo()", "a_b.Foo.x@3:ab.Foo.x()", "a_b.Foo.x.y@4:ab.Foo.x.y()"],
         ),
@@ -773,7 +770,10 @@ fn test_new_expression_reaches_call_expression() {
     )]);
     let code = format!("{LIB_IMPORT}new Foo();\nnew Foo.add();\nFoo.add();\nnew Foo.other();");
     let got = run_rule(&code, &mut rule);
-    assert_eq!(got, vec!["new@2:new Foo()", "lib.Foo.add@3:new Foo.add()", "lib.Foo.add@4:Foo.add()"]);
+    assert_eq!(
+        got,
+        vec!["new@2:new Foo()", "lib.Foo.add@3:new Foo.add()", "lib.Foo.add@4:Foo.add()"]
+    );
 }
 
 #[test]
@@ -913,6 +913,7 @@ fn test_merge_rules_with_template() {
         ctx.report_node(node, msg_id("library"));
     });
     let mut merged = merge_two_rules(library, found_rule());
-    let got = run_rule("import { Class } from 'aws-cdk-lib/aws-module';\nnew Class();", &mut merged);
+    let got =
+        run_rule("import { Class } from 'aws-cdk-lib/aws-module';\nnew Class();", &mut merged);
     assert_eq!(got, vec!["library@2:new Class()", "found@2:new Class()"]);
 }

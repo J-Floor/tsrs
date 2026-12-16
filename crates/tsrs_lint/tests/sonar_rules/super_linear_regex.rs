@@ -53,7 +53,10 @@ fn test_super_linear_regex() {
                     ExpectedError::line("message", 12),
                 ],
             ),
-            InvalidCase::ts(r"new RegExp('[\x09\x0A]*$');", vec![ExpectedError::line("message", 1)]),
+            InvalidCase::ts(
+                r"new RegExp('[\x09\x0A]*$');",
+                vec![ExpectedError::line("message", 1)],
+            ),
         ],
     );
 }

@@ -390,8 +390,10 @@ impl AwsCdkTemplate {
             if entry.consumer.call_expression.is_some() {
                 self.has_call_expression_consumers = true;
             }
-            self.consumers
-                .push(NormalizedConsumer { fqn: normalize_fqn(&entry.fqn), consumer: entry.consumer });
+            self.consumers.push(NormalizedConsumer {
+                fqn: normalize_fqn(&entry.fqn),
+                consumer: entry.consumer,
+            });
         }
     }
 }
@@ -496,8 +498,8 @@ fn traverse_properties(
         children.push(NodeAndReport { node: obj_expr, node_to_report: node.node_to_report });
     } else {
         let array_expr = get_value_of_expression(ctx, node.node, &is_array_expression, true);
-        let elements = array_expr
-            .map_or_default(|arr| arr.as_array_literal_expression().elements.nodes());
+        let elements =
+            array_expr.map_or_default(|arr| arr.as_array_literal_expression().elements.nodes());
 
         if elements.is_empty() {
             if needs_prop {
@@ -592,7 +594,10 @@ fn primitive_equals(
             }
         }
         (PrimitiveValue::Number(c), PrimitiveValue::Number(n)) => {
-            #[expect(clippy::float_cmp, reason = "exact JS === comparison on numeric literal value")]
+            #[expect(
+                clippy::float_cmp,
+                reason = "exact JS === comparison on numeric literal value"
+            )]
             let eq = *c == *n;
             eq
         }
@@ -609,14 +614,20 @@ fn disallowed_value(ctx: &mut RuleContext<'_>, node: P<Node>, values: &Primitive
     let value = literal_value(literal);
     if !values.valid.is_empty() {
         let found = value.as_ref().is_some_and(|v| {
-            values.valid.iter().any(|candidate| primitive_equals(candidate, v, values.case_insensitive))
+            values
+                .valid
+                .iter()
+                .any(|candidate| primitive_equals(candidate, v, values.case_insensitive))
         });
         if !found {
             return true;
         }
     }
     value.as_ref().is_some_and(|v| {
-        values.invalid.iter().any(|candidate| primitive_equals(candidate, v, values.case_insensitive))
+        values
+            .invalid
+            .iter()
+            .any(|candidate| primitive_equals(candidate, v, values.case_insensitive))
     })
 }
 

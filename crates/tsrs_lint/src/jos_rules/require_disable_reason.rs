@@ -18,12 +18,8 @@ const MISSING_REASON_MESSAGE: &str =
 const FOREIGN_DIRECTIVE_MESSAGE: &str =
     "Use oxlint-disable, with a reason after ` -- `: it covers every J-OS rule.";
 
-const DIRECTIVE_KEYWORDS: &[&str] = &[
-    "oxlint-disable-next-line",
-    "oxlint-disable-line",
-    "oxlint-disable",
-    "oxlint-enable",
-];
+const DIRECTIVE_KEYWORDS: &[&str] =
+    &["oxlint-disable-next-line", "oxlint-disable-line", "oxlint-disable", "oxlint-enable"];
 
 const FOREIGN_DIRECTIVE_NAMES: &[&str] = &[
     "eslint-disable-next-line",

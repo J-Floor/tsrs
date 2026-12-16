@@ -13,7 +13,9 @@ fn test_prefer_single_boolean_return() {
             ValidCase::ts(
                 "function f(a: boolean, b: boolean) { if (a) return true; if (b) return true; return false; }",
             ),
-            ValidCase::ts("function f(a: boolean) { if (a) { console.log(1); return true; } return false; }"),
+            ValidCase::ts(
+                "function f(a: boolean) { if (a) { console.log(1); return true; } return false; }",
+            ),
         ],
         &[
             InvalidCase::ts(

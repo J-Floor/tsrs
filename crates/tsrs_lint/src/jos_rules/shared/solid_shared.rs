@@ -279,8 +279,7 @@ fn unescape_attribute(text: &str) -> String {
             let reference = &caps[0];
             let item = &reference[1..reference.len() - 1];
             if let Some(rest) = item.strip_prefix('#') {
-                let (digits, base) =
-                    rest.strip_prefix('x').map_or((rest, 10), |hex| (hex, 16));
+                let (digits, base) = rest.strip_prefix('x').map_or((rest, 10), |hex| (hex, 16));
                 if let Ok(code_point) = u64::from_str_radix(digits, base)
                     && code_point <= 0x0010_FFFF
                 {

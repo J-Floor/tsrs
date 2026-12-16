@@ -102,10 +102,7 @@ fn get_suggestion(file: P<SourceFile>, if_stmt: P<Node>, parent: P<Node>) -> Vec
             },
         ]
     } else {
-        vec![Suggestion {
-            message: build_suggest_message(),
-            fixes: make_fix(test_text.to_owned()),
-        }]
+        vec![Suggestion { message: build_suggest_message(), fixes: make_fix(test_text.to_owned()) }]
     }
 }
 
@@ -118,11 +115,7 @@ fn block_body(node: P<Node>) -> &'static [P<Node>] {
     node.as_block().statements.nodes()
 }
 
-fn get_replacement_range(
-    file: P<SourceFile>,
-    if_stmt: P<Node>,
-    parent: P<Node>,
-) -> Option<Range> {
+fn get_replacement_range(file: P<SourceFile>, if_stmt: P<Node>, parent: P<Node>) -> Option<Range> {
     let if_stmt_range = trim_node_range(file, if_stmt);
     if if_stmt.as_if_statement().else_statement.is_some() || !is_block_statement(parent) {
         return Some(if_stmt_range);
@@ -146,10 +139,7 @@ fn has_comments_in_range(
             found = true;
         }
     });
-    if !found
-        && if_stmt.as_if_statement().else_statement.is_none()
-        && is_block_statement(parent)
-    {
+    if !found && if_stmt.as_if_statement().else_statement.is_none() && is_block_statement(parent) {
         let body = block_body(parent);
         if let Some(i) = body.iter().position(|&n| n == if_stmt)
             && let Some(&next) = body.get(i + 1)
@@ -302,8 +292,9 @@ fn is_boolean_expression(expr: P<Node>) -> bool {
 }
 
 fn returns_boolean(statement: Option<P<Node>>) -> bool {
-    statement
-        .is_some_and(|s| is_block_returning_boolean_literal(s) || is_simple_return_boolean_literal(s))
+    statement.is_some_and(|s| {
+        is_block_returning_boolean_literal(s) || is_simple_return_boolean_literal(s)
+    })
 }
 
 fn alternate_returns_boolean(node: P<Node>) -> bool {
@@ -316,7 +307,9 @@ fn alternate_returns_boolean(node: P<Node>) -> bool {
         let body = block_body(parent);
         for (index, &stmt) in body.iter().enumerate() {
             if stmt == node {
-                return body.get(index + 1).is_some_and(|&next| is_simple_return_boolean_literal(next));
+                return body
+                    .get(index + 1)
+                    .is_some_and(|&next| is_simple_return_boolean_literal(next));
             } else if stmt.kind() == Kind::IfStatement
                 && returns_boolean(Some(stmt.as_if_statement().then_statement))
             {

@@ -185,10 +185,7 @@ fn is_logical(node: P<Node>) -> bool {
 
 /// A wrapper that compiles away, leaving the element where it was.
 fn is_transparent(node: P<Node>) -> bool {
-    matches!(
-        node.kind(),
-        Kind::AsExpression | Kind::NonNullExpression | Kind::SatisfiesExpression
-    )
+    matches!(node.kind(), Kind::AsExpression | Kind::NonNullExpression | Kind::SatisfiesExpression)
 }
 
 /// Reports whether the child reaches its parent through an expression
@@ -238,8 +235,8 @@ fn parsing_namespace(node: P<Node>) -> Namespace {
     let mut ns = Namespace::Html;
     let mut parent_idx: Option<usize> = None;
     for i in (0..chain.len()).rev() {
-        let outer =
-            parent_idx.and_then(|pi| (chain[i].node.parent() == Some(chain[pi].node)).then_some(pi));
+        let outer = parent_idx
+            .and_then(|pi| (chain[i].node.parent() == Some(chain[pi].node)).then_some(pi));
         let mut own = ns;
         if let Some(oi) = outer
             && chain[oi].own == Namespace::Math
@@ -595,7 +592,14 @@ fn is_foreign_content_exit(tag: &str) -> bool {
 fn is_raw_text_element(tag: &str) -> bool {
     matches!(
         tag,
-        "textarea" | "title" | "style" | "script" | "xmp" | "iframe" | "noembed" | "noframes"
+        "textarea"
+            | "title"
+            | "style"
+            | "script"
+            | "xmp"
+            | "iframe"
+            | "noembed"
+            | "noframes"
             | "noscript"
     )
 }
@@ -698,7 +702,14 @@ fn is_p_closer(tag: &str) -> bool {
 fn is_table_child(tag: &str) -> bool {
     matches!(
         tag,
-        "caption" | "colgroup" | "tbody" | "thead" | "tfoot" | "script" | "style" | "template"
+        "caption"
+            | "colgroup"
+            | "tbody"
+            | "thead"
+            | "tfoot"
+            | "script"
+            | "style"
+            | "template"
             | "form"
     )
 }
@@ -737,10 +748,7 @@ fn is_select_child(tag: &str) -> bool {
 }
 
 fn is_cell_closer(tag: &str) -> bool {
-    matches!(
-        tag,
-        "caption" | "col" | "colgroup" | "tbody" | "td" | "tfoot" | "th" | "thead" | "tr"
-    )
+    matches!(tag, "caption" | "col" | "colgroup" | "tbody" | "td" | "tfoot" | "th" | "thead" | "tr")
 }
 
 /// Reports whether the HTML parser moves or drops a child that sits directly in an HTML parent.

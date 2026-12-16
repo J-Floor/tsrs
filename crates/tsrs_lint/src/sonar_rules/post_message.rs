@@ -263,11 +263,7 @@ fn has_verified_origin(ctx: &mut RuleContext<'_>, listener: P<Node>, event: P<No
     let event_identifiers: Option<Vec<P<Node>>> = {
         let mut sm = sm_rc.borrow_mut();
         sm.find_variable(scope_id, event.text(), ctx.checker).map(|var_id| {
-            sm.var(var_id)
-                .references
-                .iter()
-                .map(|&rid| sm.reference(rid).identifier)
-                .collect()
+            sm.var(var_id).references.iter().map(|&rid| sm.reference(rid).identifier).collect()
         })
     };
     let Some(event_identifiers) = event_identifiers else {
@@ -310,7 +306,8 @@ fn find_union_event(event: P<Node>, event_identifiers: &[P<Node>]) -> Option<P<N
 
 fn find_union_origin(event_ref: P<Node>, event_identifiers: &[P<Node>]) -> Option<P<Node>> {
     let member_expr = sonar::estree_parent(event_ref)?;
-    if !sonar::is_member_expression(member_expr) || sonar::has_chain_expression_parent(member_expr) {
+    if !sonar::is_member_expression(member_expr) || sonar::has_chain_expression_parent(member_expr)
+    {
         return None;
     }
     let logical_expr = sonar::estree_parent(member_expr)?;
@@ -380,11 +377,7 @@ fn check_reference(
     let ref_identifiers: Option<Vec<P<Node>>> = {
         let mut sm = sm_rc.borrow_mut();
         sm.find_variable(scope_id, identifier.text(), ctx.checker).map(|var_id| {
-            sm.var(var_id)
-                .references
-                .iter()
-                .map(|&rid| sm.reference(rid).identifier)
-                .collect()
+            sm.var(var_id).references.iter().map(|&rid| sm.reference(rid).identifier).collect()
         })
     };
     let Some(ref_identifiers) = ref_identifiers else {
@@ -394,7 +387,8 @@ fn check_reference(
 }
 
 fn is_event_original_event(member_expr: P<Node>, event_identifiers: &[P<Node>]) -> bool {
-    if !sonar::is_member_expression(member_expr) || sonar::has_chain_expression_parent(member_expr) {
+    if !sonar::is_member_expression(member_expr) || sonar::has_chain_expression_parent(member_expr)
+    {
         return false;
     }
     let Some(object) = sonar::member_object(member_expr) else {

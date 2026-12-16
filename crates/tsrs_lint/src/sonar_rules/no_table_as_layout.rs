@@ -11,10 +11,7 @@ pub struct NoTableAsLayout;
 
 impl Rule for NoTableAsLayout {
     fn listens_to(&self, listener: Listener) -> bool {
-        matches!(
-            listener,
-            Listener::Enter(Kind::JsxOpeningElement | Kind::JsxSelfClosingElement)
-        )
+        matches!(listener, Listener::Enter(Kind::JsxOpeningElement | Kind::JsxSelfClosingElement))
     }
 
     fn visit(&mut self, listener: Listener, node: P<Node>, ctx: &mut RuleContext<'_>) {

@@ -29,8 +29,9 @@ pub(super) struct TypeSpec {
     pub(super) non_targets: &'static [&'static str],
     pub(super) target_calls: &'static [&'static str],
     pub(super) target_ctors: &'static [&'static str],
-    pub(super) is_target_node:
-        Option<fn(&mut Runner<'_, '_>, P<Node>, &'static TypeSpec, &mut FxHashSet<P<Symbol>>) -> bool>,
+    pub(super) is_target_node: Option<
+        fn(&mut Runner<'_, '_>, P<Node>, &'static TypeSpec, &mut FxHashSet<P<Symbol>>) -> bool,
+    >,
     pub(super) is_non_target: Option<fn(P<Node>) -> bool>,
     pub(super) static_type: Option<fn(&StaticValue, P<Node>) -> JsMatch>,
     pub(super) target_annotation: Option<fn(P<Node>) -> bool>,
@@ -694,11 +695,7 @@ impl Runner<'_, '_> {
         let Some(symbol) = t.symbol() else {
             return JsMatch::Unknown;
         };
-        if spec.targets.contains(&symbol.name()) {
-            JsMatch::Target
-        } else {
-            JsMatch::NonTarget
-        }
+        if spec.targets.contains(&symbol.name()) { JsMatch::Target } else { JsMatch::NonTarget }
     }
 
     /// Upstream `is-string.js` `isString`.

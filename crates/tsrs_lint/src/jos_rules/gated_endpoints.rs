@@ -94,10 +94,7 @@ impl Rule for GatedEndpoints {
 
     fn listens_to(&self, listener: Listener) -> bool {
         !self.skip
-            && matches!(
-                listener,
-                Listener::Enter(Kind::VariableStatement | Kind::ExportAssignment)
-            )
+            && matches!(listener, Listener::Enter(Kind::VariableStatement | Kind::ExportAssignment))
     }
 
     fn visit(&mut self, listener: Listener, node: P<Node>, context: &mut RuleContext<'_>) {

@@ -133,11 +133,7 @@ fn is_call_expression_node(node: P<Node>) -> bool {
         && !sonar::has_chain_expression_parent(node)
 }
 
-fn is_intentional_skip_ahead(
-    file: P<SourceFile>,
-    id: P<Node>,
-    outer_loop_body: P<Node>,
-) -> bool {
+fn is_intentional_skip_ahead(file: P<SourceFile>, id: P<Node>, outer_loop_body: P<Node>) -> bool {
     if is_in_nested_for_loop_update(file, id, outer_loop_body) {
         return false;
     }

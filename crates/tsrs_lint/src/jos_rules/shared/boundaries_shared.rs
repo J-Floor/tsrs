@@ -240,7 +240,9 @@ fn parse_selector(value: &Value, rule_name: &str) -> Result<Selector, String> {
                     }
                     Some(out)
                 }
-                _ => return Err(format!("{rule_name}: selector.element.captured must be an object")),
+                _ => {
+                    return Err(format!("{rule_name}: selector.element.captured must be an object"));
+                }
             };
             Some(ElementSelector {
                 element_type: parse_string_list(
@@ -1098,14 +1100,11 @@ fn matched_policy_message(
     from: &Entity,
     to: &Entity,
 ) -> String {
-    let from_part = result
-        .from
-        .map_or_else(String::new, |sel| selector_entity_message(from, sel, true));
+    let from_part =
+        result.from.map_or_else(String::new, |sel| selector_entity_message(from, sel, true));
     let to_part = result.to.map_or_else(String::new, |sel| {
         let part = selector_entity_message(to, sel, false);
-        if part.is_empty()
-            && sel.module.as_ref().is_some_and(|m| !m.origin.is_empty())
-        {
+        if part.is_empty() && sel.module.as_ref().is_some_and(|m| !m.origin.is_empty()) {
             format!("entities of module with origin {}", quote(&to.origin))
         } else {
             part
@@ -1153,10 +1152,7 @@ fn selector_entity_message(entity: &Entity, selector: &Selector, include_module:
     }
 }
 
-fn selector_element_message(
-    element: &ElementDesc,
-    selector: Option<&ElementSelector>,
-) -> String {
+fn selector_element_message(element: &ElementDesc, selector: Option<&ElementSelector>) -> String {
     let Some(selector) = selector else {
         return String::new();
     };
@@ -1181,7 +1177,10 @@ fn selector_element_message(
         }
     }
     if selector.is_unknown.is_some() {
-        fragments.push(format!("isUnknown {}", quote(if element.is_unknown { "true" } else { "false" })));
+        fragments.push(format!(
+            "isUnknown {}",
+            quote(if element.is_unknown { "true" } else { "false" })
+        ));
     }
     if fragments.is_empty() {
         return String::new();
@@ -1202,7 +1201,8 @@ fn selector_file_message(file: &FileDesc, selector: Option<&FileSelector>) -> St
         }
     }
     if selector.is_unknown.is_some() {
-        fragments.push(format!("isUnknown {}", quote(if file.is_unknown { "true" } else { "false" })));
+        fragments
+            .push(format!("isUnknown {}", quote(if file.is_unknown { "true" } else { "false" })));
     }
     if fragments.is_empty() {
         return String::new();

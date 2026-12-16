@@ -119,11 +119,7 @@ const UPSTREAM_INVALID: &[(UpstreamCase, &[UpstreamError])] = &[
 ];
 
 fn shift_column(column: usize, shift: isize) -> usize {
-    if column == 1 {
-        1
-    } else {
-        usize::try_from(isize::try_from(column).unwrap() + shift).unwrap()
-    }
+    if column == 1 { 1 } else { usize::try_from(isize::try_from(column).unwrap() + shift).unwrap() }
 }
 
 #[test]

@@ -78,8 +78,7 @@ pub fn parse_compat_flag(
                 CompatFlag::Error(format!("flag needs an argument: -{profile_flag}"))
             };
         }
-        if flag.starts_with(profile_flag)
-            && flag.as_bytes().get(profile_flag.len()) == Some(&b'=')
+        if flag.starts_with(profile_flag) && flag.as_bytes().get(profile_flag.len()) == Some(&b'=')
         {
             return CompatFlag::Handled;
         }

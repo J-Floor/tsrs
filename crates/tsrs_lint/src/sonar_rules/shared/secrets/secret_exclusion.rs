@@ -51,7 +51,8 @@ const JS_DOT_CLASS: &str = r"[^\n\r\u{2028}\u{2029}]";
 
 // JS WhiteSpace and LineTerminator code points other than plain ASCII space.
 // JS `\s` = space + JS_SPACE_CHARS.
-const JS_SPACE_CHARS: &str = r"\t\n\v\f\r\u{00A0}\u{1680}\u{2000}-\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}\u{FEFF}";
+const JS_SPACE_CHARS: &str =
+    r"\t\n\v\f\r\u{00A0}\u{1680}\u{2000}-\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}\u{FEFF}";
 
 /// An upstream secret-exclusion pattern and its compiled matcher (find semantics, ignore case).
 #[derive(Debug)]

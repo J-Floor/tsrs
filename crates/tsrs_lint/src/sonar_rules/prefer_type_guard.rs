@@ -112,7 +112,8 @@ fn check_casted_type(node: P<Node>, expression: P<Node>, ctx: &mut RuleContext<'
         let casted_expr_text = file.text()[expr_r.pos as usize..expr_r.end as usize].to_owned();
         let casted_type_text = file.text()[type_r.pos as usize..type_r.end as usize].to_owned();
         let predicate = format!(": {casted_expr_text} is {casted_type_text}");
-        let Some(loc) = sonar::get_main_function_token_location(file, node, sonar::get_parent(node))
+        let Some(loc) =
+            sonar::get_main_function_token_location(file, node, sonar::get_parent(node))
         else {
             return;
         };

@@ -15,13 +15,16 @@ const REQUIRED_PATH_PREFIXES: &[&str] = &["./", ".\\", "..", "..\\", "/", "\\", 
 fn build_message() -> RuleMessage {
     RuleMessage {
         id: "issue".into(),
-        description: r#"Make sure the "PATH" variable only contains fixed, unwriteable directories."#
-            .into(),
+        description:
+            r#"Make sure the "PATH" variable only contains fixed, unwriteable directories."#.into(),
         help: String::new(),
     }
 }
 
-fn find_sensitive_argument(ctx: &mut RuleContext<'_>, function_args: &[P<Node>]) -> Option<P<Node>> {
+fn find_sensitive_argument(
+    ctx: &mut RuleContext<'_>,
+    function_args: &[P<Node>],
+) -> Option<P<Node>> {
     let &first_arg = function_args.first()?;
     let path_arg = sonar::unparen(first_arg);
     let literal = sonar::get_value_of_expression(ctx, path_arg, &sonar::is_literal, false)?;

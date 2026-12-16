@@ -238,10 +238,8 @@ fn find_value_suspect(node: P<Node>) -> bool {
     }
     if sonar::is_logical_expression(node) {
         let logical = node.as_binary_expression();
-        if matches!(
-            logical.operator_token.kind(),
-            Kind::QuestionQuestionToken | Kind::BarBarToken
-        ) {
+        if matches!(logical.operator_token.kind(), Kind::QuestionQuestionToken | Kind::BarBarToken)
+        {
             return find_value_suspect(logical.right());
         }
     }

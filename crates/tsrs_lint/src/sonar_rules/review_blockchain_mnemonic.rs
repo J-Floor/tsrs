@@ -21,9 +21,10 @@ fn build_review_blockchain_seed_phrase_message() -> RuleMessage {
 }
 
 fn is_mnemonic_function(callee: P<Node>) -> bool {
-    MNEMONIC_FUNCTIONS
-        .iter()
-        .any(|&fn_name| sonar::is_member_with_property(callee, &[fn_name]) || sonar::is_identifier(Some(callee), &[fn_name]))
+    MNEMONIC_FUNCTIONS.iter().any(|&fn_name| {
+        sonar::is_member_with_property(callee, &[fn_name])
+            || sonar::is_identifier(Some(callee), &[fn_name])
+    })
 }
 
 #[derive(Default)]
@@ -82,7 +83,10 @@ impl Rule for ReviewBlockchainMnemonic {
                     && let Some(name) = node.name()
                     && name.kind() == Kind::Identifier
                     && let Some(init) = sonar::init(node)
-                    && matches!(init.kind(), Kind::StringLiteral | Kind::NoSubstitutionTemplateLiteral)
+                    && matches!(
+                        init.kind(),
+                        Kind::StringLiteral | Kind::NoSubstitutionTemplateLiteral
+                    )
                 {
                     self.hardcoded_variables.insert(name.text().to_owned(), init);
                 }

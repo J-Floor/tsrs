@@ -213,7 +213,10 @@ fn get_incompatibility(
         }
     }
 
-    Some((checker.type_to_string_exported(actual_type), checker.type_to_string_exported(expected_type)))
+    Some((
+        checker.type_to_string_exported(actual_type),
+        checker.type_to_string_exported(expected_type),
+    ))
 }
 
 fn is_conservative_category(category: PrimitiveCategory) -> bool {
@@ -234,10 +237,8 @@ fn get_primitive_categories(t: P<Type>) -> Option<Vec<PrimitiveCategory>> {
 
 fn get_primitive_category(t: P<Type>) -> Option<PrimitiveCategory> {
     let flags = t.flags();
-    let indeterminate_flags = TypeFlags::Any
-        | TypeFlags::Unknown
-        | TypeFlags::TypeParameter
-        | TypeFlags::IndexedAccess;
+    let indeterminate_flags =
+        TypeFlags::Any | TypeFlags::Unknown | TypeFlags::TypeParameter | TypeFlags::IndexedAccess;
     if flags.intersects(indeterminate_flags) {
         return None;
     }

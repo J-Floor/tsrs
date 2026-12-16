@@ -272,8 +272,7 @@ fn xhtml_entities_map() -> &'static FxHashMap<&'static str, char> {
 fn entity_pattern() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
-        Regex::new(r"&(?:#[0-9]+|#x[0-9a-fA-F]+|[0-9a-zA-Z]+);")
-            .expect("valid XHTML entity regex")
+        Regex::new(r"&(?:#[0-9]+|#x[0-9a-fA-F]+|[0-9a-zA-Z]+);").expect("valid XHTML entity regex")
     })
 }
 

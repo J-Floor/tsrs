@@ -123,9 +123,8 @@ pub fn follow_paths<S, O: FollowOps<S>>(
                 elements[elements.len() - 1]
             };
         } else {
-            let parent = ast
-                .parent(start)
-                .ok_or_else(|| ScslreError::new("alternative has no parent"))?;
+            let parent =
+                ast.parent(start).ok_or_else(|| ScslreError::new("alternative has no parent"))?;
             match ast.kind(parent) {
                 RegexNodeKind::Pattern { .. } => {
                     return ops.end_path(initial_state, direction, FollowEndReason::Pattern);
@@ -266,9 +265,7 @@ fn get_next_element<S, O: FollowOps<S>>(
     direction: MatchingDirection,
     ops: &mut O,
 ) -> Result<NextElement, ScslreError> {
-    let parent = ast
-        .parent(element)
-        .ok_or_else(|| ScslreError::new("element has no parent"))?;
+    let parent = ast.parent(element).ok_or_else(|| ScslreError::new("element has no parent"))?;
     match ast.kind(parent) {
         RegexNodeKind::CharacterClass { .. }
         | RegexNodeKind::CharacterClassRange { .. }
@@ -305,9 +302,8 @@ fn get_next_element<S, O: FollowOps<S>>(
             if let Some(el) = next_el {
                 return Ok(NextElement { quants: Vec::new(), kind: NextKind::Element(el) });
             }
-            let parent_parent = ast
-                .parent(parent)
-                .ok_or_else(|| ScslreError::new("alternative has no parent"))?;
+            let parent_parent =
+                ast.parent(parent).ok_or_else(|| ScslreError::new("alternative has no parent"))?;
             match ast.kind(parent_parent) {
                 RegexNodeKind::Pattern { .. } => {
                     Ok(NextElement { quants: Vec::new(), kind: NextKind::Pattern })

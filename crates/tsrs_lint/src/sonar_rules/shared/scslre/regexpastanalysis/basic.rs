@@ -86,22 +86,22 @@ pub fn has_some_descendant(
             Ok(false)
         }
         RegexNodeKind::ClassIntersection { left, right }
-        | RegexNodeKind::ClassSubtraction { left, right } => Ok(
-            has_some_descendant(ast, *left, condition)?
-                || has_some_descendant(ast, *right, condition)?,
-        ),
+        | RegexNodeKind::ClassSubtraction { left, right } => {
+            Ok(has_some_descendant(ast, *left, condition)?
+                || has_some_descendant(ast, *right, condition)?)
+        }
         RegexNodeKind::ExpressionCharacterClass { expression, .. } => {
             has_some_descendant(ast, *expression, condition)
         }
-        RegexNodeKind::CharacterClassRange { min, max } => Ok(
-            has_some_descendant(ast, *min, condition)?
-                || has_some_descendant(ast, *max, condition)?,
-        ),
+        RegexNodeKind::CharacterClassRange { min, max } => {
+            Ok(has_some_descendant(ast, *min, condition)?
+                || has_some_descendant(ast, *max, condition)?)
+        }
         RegexNodeKind::Quantifier { element, .. } => has_some_descendant(ast, *element, condition),
-        RegexNodeKind::RegExpLiteral { pattern, flags } => Ok(
-            has_some_descendant(ast, *pattern, condition)?
-                || has_some_descendant(ast, *flags, condition)?,
-        ),
+        RegexNodeKind::RegExpLiteral { pattern, flags } => {
+            Ok(has_some_descendant(ast, *pattern, condition)?
+                || has_some_descendant(ast, *flags, condition)?)
+        }
         RegexNodeKind::Backreference { .. }
         | RegexNodeKind::Character { .. }
         | RegexNodeKind::CharacterSet { .. }
@@ -133,11 +133,7 @@ pub fn get_matching_direction_from_assertion_kind(kind: AssertionKind) -> Matchi
     }
 }
 
-fn character_is_empty(
-    ast: &RegexAst,
-    element: NodeId,
-    flags: Flags,
-) -> Result<bool, ScslreError> {
+fn character_is_empty(ast: &RegexAst, element: NodeId, flags: Flags) -> Result<bool, ScslreError> {
     match ast.kind(element) {
         RegexNodeKind::Character { .. }
         | RegexNodeKind::CharacterSet { .. }
@@ -173,11 +169,7 @@ fn character_is_empty(
     }
 }
 
-pub fn is_zero_length(
-    ast: &RegexAst,
-    element: NodeId,
-    flags: Flags,
-) -> Result<bool, ScslreError> {
+pub fn is_zero_length(ast: &RegexAst, element: NodeId, flags: Flags) -> Result<bool, ScslreError> {
     match ast.kind(element) {
         RegexNodeKind::Alternative { elements } => {
             for &c in elements {
@@ -310,10 +302,7 @@ fn find_backreference_empty(
     }
 }
 
-pub fn is_strict_backreference(
-    ast: &RegexAst,
-    backreference: NodeId,
-) -> Result<bool, ScslreError> {
+pub fn is_strict_backreference(ast: &RegexAst, backreference: NodeId) -> Result<bool, ScslreError> {
     let group = resolved_group(ast, backreference)?;
     let closest_ancestor = get_closest_ancestor(ast, backreference, group)?;
     if closest_ancestor == group {
@@ -503,11 +492,7 @@ fn get_length_range_element(
     }
 }
 
-pub fn get_closest_ancestor(
-    ast: &RegexAst,
-    a: NodeId,
-    b: NodeId,
-) -> Result<NodeId, ScslreError> {
+pub fn get_closest_ancestor(ast: &RegexAst, a: NodeId, b: NodeId) -> Result<NodeId, ScslreError> {
     if a == b {
         return Ok(a);
     }

@@ -335,13 +335,9 @@ fn js_upper_first(c: i32) -> i32 {
     if let Ok(idx) = JS_UPPER_FIRST_OVERRIDES.binary_search_by_key(&c, |&(k, _)| k) {
         return JS_UPPER_FIRST_OVERRIDES[idx].1;
     }
-    char::from_u32(c as u32)
-        .and_then(|ch| ch.to_uppercase().next())
-        .map_or(c, |ch| ch as i32)
+    char::from_u32(c as u32).and_then(|ch| ch.to_uppercase().next()).map_or(c, |ch| ch as i32)
 }
 
 fn js_lower_first(c: i32) -> i32 {
-    char::from_u32(c as u32)
-        .and_then(|ch| ch.to_lowercase().next())
-        .map_or(c, |ch| ch as i32)
+    char::from_u32(c as u32).and_then(|ch| ch.to_lowercase().next()).map_or(c, |ch| ch as i32)
 }

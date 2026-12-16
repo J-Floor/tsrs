@@ -448,9 +448,8 @@ fn get_async_callback_suggestion(
         return None;
     }
 
-    let target = assertion
-        .not
-        .or_else(|| sonar::callee(assertion.call).and_then(sonar::member_property))?;
+    let target =
+        assertion.not.or_else(|| sonar::callee(assertion.call).and_then(sonar::member_property))?;
     let source_file = ctx.source_file;
     Some(vec![Suggestion {
         message: build_use_rejection_assertion_message(),

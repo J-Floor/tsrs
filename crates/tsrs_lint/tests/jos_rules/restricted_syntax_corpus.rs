@@ -303,11 +303,7 @@ const CORPUS: &[CorpusCase] = &[
         hits: &[Hit { family: CAST_TO_OBJECT, line: 1, column: 35 }],
     },
     CorpusCase { file_name: "case.tsx", code: "export const k5 = a satisfies object;", hits: &[] },
-    CorpusCase {
-        file_name: "case.tsx",
-        code: "export const k6 = a as object | null;",
-        hits: &[],
-    },
+    CorpusCase { file_name: "case.tsx", code: "export const k6 = a as object | null;", hits: &[] },
     CorpusCase { file_name: "case.tsx", code: "export const k7 = a as Object;", hits: &[] },
     CorpusCase {
         file_name: "case.tsx",

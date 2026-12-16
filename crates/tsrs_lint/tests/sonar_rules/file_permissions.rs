@@ -107,7 +107,9 @@ fn test_file_permissions() {
             ValidCase::ts("fs.chmodSync('/tmp/fs', 0);"),
             ValidCase::ts("fs.chmodSync('/tmp/fs', true);"),
             ValidCase::ts("fs.chmodSync('/tmp/fs', (0o770));"),
-            ValidCase::ts("fs.chmodSync('/tmp/fs', fs.constants.S_IRWXU | (fs.constants.S_IRWXG));"),
+            ValidCase::ts(
+                "fs.chmodSync('/tmp/fs', fs.constants.S_IRWXU | (fs.constants.S_IRWXG));",
+            ),
             ValidCase::ts("fs?.chmodSync('/tmp/fs', fs.constants.S_IRUSR);"),
             ValidCase::ts("fs.chmodSync('/tmp/fs', fs?.constants.S_IROTH);"),
             ValidCase::ts("(fs?.chmodSync)('/tmp/fs', 0o777);"),

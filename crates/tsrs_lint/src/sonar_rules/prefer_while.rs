@@ -40,8 +40,7 @@ fn get_fix(file: P<SourceFile>, for_loop: P<Node>) -> Vec<Fix> {
         return Vec::new();
     };
     let condition_range = trim_node_range(file, sonar::unparen(condition));
-    let condition_text =
-        &file.text()[condition_range.pos as usize..condition_range.end as usize];
+    let condition_text = &file.text()[condition_range.pos as usize..condition_range.end as usize];
     vec![Fix {
         range: Range { pos: for_loop_range.pos, end: closing_paren.end },
         text: format!("while ({condition_text})"),

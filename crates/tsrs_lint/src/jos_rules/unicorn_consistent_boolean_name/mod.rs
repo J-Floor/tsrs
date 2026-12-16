@@ -793,10 +793,7 @@ fn rename_fixes(file: P<SourceFile>, identifiers: &[P<Node>], name: &str) -> Vec
 /// The declared name is exported, so a rename would break importers.
 pub(super) fn is_exported_declaration(declaration: P<Node>) -> bool {
     if declaration.kind() == Kind::VariableDeclaration {
-        return declaration
-            .parent()
-            .and_then(|p| p.parent())
-            .is_some_and(has_export_modifier);
+        return declaration.parent().and_then(|p| p.parent()).is_some_and(has_export_modifier);
     }
     has_export_modifier(declaration)
 }
@@ -809,11 +806,15 @@ pub(super) fn name_range(file: P<SourceFile>, identifier: P<Node>) -> Range {
         && parent.name() == Some(identifier)
     {
         if let Some(annotation) = parent.type_node() {
-            text_range =
-                Range { pos: text_range.pos, end: unicorn_shared::trimmed_range(file, annotation).end };
+            text_range = Range {
+                pos: text_range.pos,
+                end: unicorn_shared::trimmed_range(file, annotation).end,
+            };
         } else if let Some(question) = parent.question_token() {
-            text_range =
-                Range { pos: text_range.pos, end: unicorn_shared::trimmed_range(file, question).end };
+            text_range = Range {
+                pos: text_range.pos,
+                end: unicorn_shared::trimmed_range(file, question).end,
+            };
         }
     }
     text_range

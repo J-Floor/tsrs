@@ -32,10 +32,7 @@ fn run_rule_raw(code: &str, file_name: &str) -> Vec<Value> {
         cwd,
     )
     .expect("engine failed");
-    frames
-        .into_iter()
-        .filter_map(|(mt, v)| (mt == MessageType::Diagnostic).then_some(v))
-        .collect()
+    frames.into_iter().filter_map(|(mt, v)| (mt == MessageType::Diagnostic).then_some(v)).collect()
 }
 
 fn apply_diag_fixes(code: &str, diag: &Value) -> String {
@@ -57,13 +54,21 @@ fn apply_diag_fixes(code: &str, diag: &Value) -> String {
             let Some(Value::Object(range)) = fo.get("range") else {
                 panic!("expected fix range");
             };
-            #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "JSON byte offset")]
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "JSON byte offset"
+            )]
             let pos = match range.get("pos") {
                 Some(Value::Integer(n)) => *n as usize,
                 Some(Value::Number(n)) => *n as usize,
                 _ => panic!("expected range.pos"),
             };
-            #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "JSON byte offset")]
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "JSON byte offset"
+            )]
             let end = match range.get("end") {
                 Some(Value::Integer(n)) => *n as usize,
                 Some(Value::Number(n)) => *n as usize,

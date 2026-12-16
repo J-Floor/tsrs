@@ -131,11 +131,8 @@ impl ParserState {
                     .collect(),
             };
             let ambiguous = groups.len() != 1;
-            if let RegexNodeKind::Backreference {
-                ambiguous: amb,
-                resolved: res,
-                ..
-            } = &mut self.nodes[reference.0].kind
+            if let RegexNodeKind::Backreference { ambiguous: amb, resolved: res, .. } =
+                &mut self.nodes[reference.0].kind
             {
                 *amb = ambiguous;
                 res.clone_from(&groups);
@@ -529,10 +526,7 @@ impl ParserState {
         Ok(())
     }
 
-    fn append_to_alternative_or_class(
-        &mut self,
-        element: NodeId,
-    ) -> Result<(), RegExpSyntaxError> {
+    fn append_to_alternative_or_class(&mut self, element: NodeId) -> Result<(), RegExpSyntaxError> {
         let parent = self.current.ok_or_else(Self::unknown_error)?;
         self.set_parent(element, Some(parent));
         match &mut self.nodes[parent.0].kind {

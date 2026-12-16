@@ -233,12 +233,10 @@ fn check_invariant_return_statements(
     if has_different_return_types(node, function_context) {
         return;
     }
-    let returned_values: Vec<P<Node>> = function_context
-        .return_statements
-        .iter()
-        .filter_map(|&rs| return_argument(rs))
-        .collect();
-    if returned_values.len() != function_context.return_statements.len() || returned_values.is_empty()
+    let returned_values: Vec<P<Node>> =
+        function_context.return_statements.iter().filter_map(|&rs| return_argument(rs)).collect();
+    if returned_values.len() != function_context.return_statements.len()
+        || returned_values.is_empty()
     {
         return;
     }
@@ -247,8 +245,8 @@ fn check_invariant_return_statements(
     let (all_same, has_first_value) = {
         let mut sm = sm_rc.borrow_mut();
         let all_same = are_all_same_value(&mut sm, &returned_values, scope_id, ctx.checker);
-        let has_first =
-            all_same && get_literal_value(&mut sm, returned_values[0], scope_id, ctx.checker).is_some();
+        let has_first = all_same
+            && get_literal_value(&mut sm, returned_values[0], scope_id, ctx.checker).is_some();
         (all_same, has_first)
     };
     if all_same {
@@ -314,7 +312,8 @@ fn are_all_same_value(
         return true;
     }
     if first_returned.kind() == Kind::Identifier
-        && let Some(single_write) = get_single_write_definition(sm, first_returned.text(), scope_id, checker)
+        && let Some(single_write) =
+            get_single_write_definition(sm, first_returned.text(), scope_id, checker)
     {
         let mut read_ref_idents = FxHashSet::default();
         for &ref_id in references_after_first(sm, single_write.variable) {
@@ -347,13 +346,12 @@ fn get_single_write_definition(
         }
     }
     let var = sm.var(var_id);
-    let init_expression = if var.defs.len() == 1
-        && var.defs[0].def_type == sonar::DefinitionType::Variable
-    {
-        sonar::init(var.defs[0].node)
-    } else {
-        None
-    };
+    let init_expression =
+        if var.defs.len() == 1 && var.defs[0].def_type == sonar::DefinitionType::Variable {
+            sonar::init(var.defs[0].node)
+        } else {
+            None
+        };
     Some(SingleWriteVariable { variable: var_id, init_expression })
 }
 
@@ -436,13 +434,8 @@ fn get_literal_value_rec(
             if !resolving.insert(single_write.variable) {
                 return None;
             }
-            let res = get_literal_value_rec(
-                Some(sm_ref),
-                init_expr,
-                Some(sid),
-                Some(chk_ref),
-                resolving,
-            );
+            let res =
+                get_literal_value_rec(Some(sm_ref), init_expr, Some(sid), Some(chk_ref), resolving);
             resolving.remove(&single_write.variable);
             res
         }
@@ -873,8 +866,7 @@ impl FlowWalker {
                     let ctx_mut = self.tries.last_mut().expect("try context");
                     ctx_mut.position = TryPosition::Catch;
                     ctx_mut.thrown = false;
-                    catch_end =
-                        self.stmt(Some(catch_clause.as_catch_clause().block), catch_reach);
+                    catch_end = self.stmt(Some(catch_clause.as_catch_clause().block), catch_reach);
                 }
                 let normal_end = try_end || catch_end;
                 if let Some(finally_block) = ts.finally_block {

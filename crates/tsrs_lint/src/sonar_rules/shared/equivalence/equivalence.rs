@@ -45,7 +45,11 @@ where
         return first == second;
     };
     estree_type(first) == estree_type(second)
-        && compare_tokens(&get_tokens(file, first), &get_tokens(file, second), &mut token_comparator)
+        && compare_tokens(
+            &get_tokens(file, first),
+            &get_tokens(file, second),
+            &mut token_comparator,
+        )
 }
 
 /// Compares two AST nodes using the default `same_token_value` comparator.
@@ -159,7 +163,9 @@ pub fn get_tokens(file: P<SourceFile>, node: P<Node>) -> Vec<Token> {
         while next < specials.len() && specials[next].start < start {
             next += 1;
         }
-        if next < specials.len() && specials[next].start < end && specials[next].start <= token_start
+        if next < specials.len()
+            && specials[next].start < end
+            && specials[next].start <= token_start
         {
             let span = specials[next];
             tokens.push(Token {
@@ -213,7 +219,12 @@ pub fn get_tokens(file: P<SourceFile>, node: P<Node>) -> Vec<Token> {
         } else {
             raw_val.to_owned()
         };
-        tokens.push(Token { token_type: token_type(s.token()), value, start: token_start, end: tok_end });
+        tokens.push(Token {
+            token_type: token_type(s.token()),
+            value,
+            start: token_start,
+            end: tok_end,
+        });
         start = tok_end;
         s.scan();
     }
@@ -410,7 +421,11 @@ impl TokenCache {
         compare_tokens(first_tokens, second_tokens, &mut token_comparator)
     }
 
-    pub fn are_equivalent_default(&mut self, first: Option<P<Node>>, second: Option<P<Node>>) -> bool {
+    pub fn are_equivalent_default(
+        &mut self,
+        first: Option<P<Node>>,
+        second: Option<P<Node>>,
+    ) -> bool {
         self.are_equivalent(first, second, same_token_value)
     }
 

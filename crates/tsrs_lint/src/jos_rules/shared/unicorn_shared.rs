@@ -295,7 +295,12 @@ pub fn is_method_call(node: P<Node>, o: &MethodCall<'_>) -> bool {
     if !o.computed.matches(is_computed) {
         return false;
     }
-    arguments_match(call.arguments.nodes(), o.arguments_length, o.minimum_arguments, o.maximum_arguments)
+    arguments_match(
+        call.arguments.nodes(),
+        o.arguments_length,
+        o.minimum_arguments,
+        o.maximum_arguments,
+    )
 }
 
 fn arguments_match(
@@ -337,10 +342,7 @@ pub fn is_iterator_expression(checker: &mut Checker, expression: P<Node>) -> boo
 }
 
 /// `iterator.map(fn)` and the other lazy helpers.
-#[expect(
-    clippy::implicit_hasher,
-    reason = "workspace disallows std::collections::HashSet"
-)]
+#[expect(clippy::implicit_hasher, reason = "workspace disallows std::collections::HashSet")]
 pub fn is_lazy_iterator_helper_call(
     checker: &mut Checker,
     node: P<Node>,

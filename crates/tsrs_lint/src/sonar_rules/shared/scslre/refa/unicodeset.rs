@@ -136,11 +136,7 @@ fn compile_element(
         }
         RegexNodeKind::CharacterClass { negate, elements, .. } => {
             let chars = compile_class_element(ast, elements, flags)?;
-            if *negate {
-                Ok(UnicodeSet::from_chars(chars.chars.negate()))
-            } else {
-                Ok(chars)
-            }
+            if *negate { Ok(UnicodeSet::from_chars(chars.chars.negate())) } else { Ok(chars) }
         }
         RegexNodeKind::ClassIntersection { left, right } => {
             let l = compile_element(ast, *left, flags)?;
@@ -154,11 +150,7 @@ fn compile_element(
         }
         RegexNodeKind::ExpressionCharacterClass { negate, expression } => {
             let expr = compile_element(ast, *expression, flags)?;
-            if *negate {
-                Ok(UnicodeSet::from_chars(expr.chars.negate()))
-            } else {
-                Ok(expr)
-            }
+            if *negate { Ok(UnicodeSet::from_chars(expr.chars.negate())) } else { Ok(expr) }
         }
         RegexNodeKind::ClassStringDisjunction { alternatives } => {
             let env = get_char_env(flags);
@@ -175,11 +167,8 @@ fn compile_element(
                 let val = ast.character_value(elements[0]).unwrap_or(0);
                 chars.push(CharSetItem::Char(val));
             }
-            let mut char_set = if chars.is_empty() {
-                env.empty.clone()
-            } else {
-                create_char_set(&chars, flags)?
-            };
+            let mut char_set =
+                if chars.is_empty() { env.empty.clone() } else { create_char_set(&chars, flags)? };
             if env.ignore_case {
                 char_set = env.with_case_varying_characters(&char_set)?;
             }
@@ -260,10 +249,7 @@ pub fn parse_char_set(
         RegexNodeKind::CharacterClassRange { min, max } => {
             let min_val = ast.character_value(*min).unwrap_or(0);
             let max_val = ast.character_value(*max).unwrap_or(0);
-            create_char_set(
-                &[CharSetItem::Range(CharRange { min: min_val, max: max_val })],
-                flags,
-            )
+            create_char_set(&[CharSetItem::Range(CharRange { min: min_val, max: max_val })], flags)
         }
         RegexNodeKind::CharacterSet { kind, negate, strings, key, value } => create_char_set(
             &[CharSetItem::Set(PredefinedCharacterSet {

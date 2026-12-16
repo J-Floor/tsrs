@@ -9,7 +9,9 @@ fn test_no_nested_template_literals() {
         &[
             ValidCase::ts("let nestedMessage = `${count} ${color}`;"),
             ValidCase::ts("let message = `I have ${color ? nestedMessage : count} apples`;"),
-            ValidCase::ts("let message = `I have \n${color ? `${count} ${color}` : count} \napples`;"),
+            ValidCase::ts(
+                "let message = `I have \n${color ? `${count} ${color}` : count} \napples`;",
+            ),
         ],
         &[
             InvalidCase::ts(

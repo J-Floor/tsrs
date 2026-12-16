@@ -1,5 +1,5 @@
-# J-Floor fork CI: checks Clippy and runs the full tsrs_lint test suite
-# (upstream + jos_rules + sonar_rules) on pull requests and pushes to jos.
+# J-Floor fork CI: checks formatting and Clippy, and runs the full tsrs_lint test suite
+# (upstream + jos_rules + sonar_rules + jos_runner) on pull requests and pushes to jos.
 name: J-OS CI
 
 permissions:
@@ -30,10 +30,16 @@ jobs:
 
       - uses: oxc-project/setup-rust@3d6fb132fbe7cdcb66bf8ec193911c2945369d12 # v1.0.17
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Clippy (tsrs_lint)
-        run: cargo clippy --locked -p tsrs_lint --all-targets -- -D warnings
+      - name: Format
+        run: cargo fmt --all -- --check
 
-      - name: Test (tsrs_lint)
-        run: cargo test --locked -p tsrs_lint
+      # The release builds with typescript-7-0; check both configurations.
+      - name: Clippy (tsrs_lint, tsrs_cli and the crates the feature touches)
+        run: |
+          cargo clippy --locked -p tsrs_lint -p tsrs_cli -p tsrs_execute -p tsrs_tsoptions -p tsrs_vfs -p tsrs_core --all-targets -- -D warnings
+          cargo clippy --locked -p tsrs_lint -p tsrs_cli -p tsrs_execute -p tsrs_tsoptions -p tsrs_vfs -p tsrs_core --all-targets --features tsrs_cli/typescript-7-0 -- -D warnings
+
+      - name: Test (tsrs_lint, with the J-OS runner)
+        run: cargo test --locked -p tsrs_lint --features typescript-7-0

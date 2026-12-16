@@ -9,8 +9,7 @@ use crate::rule::{Listener, Rule, RuleContext, trim_node_range};
 use crate::sonar_rules::shared as sonar;
 use crate::sonar_rules::shared::equivalence::{self, TokenCache};
 
-const MESSAGE: &str =
-    "Merge this {{type}} with the identical one on line {{line}}, or update it if it should differ.";
+const MESSAGE: &str = "Merge this {{type}} with the identical one on line {{line}}, or update it if it should differ.";
 
 fn report_issue(ctx: &mut RuleContext<'_>, node: P<Node>, equivalent_node: P<Node>, typ: &str) {
     let equivalent_range = trim_node_range(ctx.source_file, equivalent_node);

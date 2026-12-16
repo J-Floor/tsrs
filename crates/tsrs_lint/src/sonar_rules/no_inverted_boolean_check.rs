@@ -86,11 +86,19 @@ impl Rule for NoInvertedBooleanCheck {
         } else {
             ("", "")
         };
-        ctx.report_node_with_suggestions(node, build_use_opposite_operator_message(inverted), || {
-            vec![Suggestion {
-                message: build_suggest_operation_inversion_message(),
-                fixes: vec![replace_node(file, node, format!("{start}{left} {inverted} {right}{end}"))],
-            }]
-        });
+        ctx.report_node_with_suggestions(
+            node,
+            build_use_opposite_operator_message(inverted),
+            || {
+                vec![Suggestion {
+                    message: build_suggest_operation_inversion_message(),
+                    fixes: vec![replace_node(
+                        file,
+                        node,
+                        format!("{start}{left} {inverted} {right}{end}"),
+                    )],
+                }]
+            },
+        );
     }
 }

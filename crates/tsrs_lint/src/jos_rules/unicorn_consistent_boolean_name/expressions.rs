@@ -16,9 +16,7 @@ use super::is_boolean::{
     is_logical_operator, type_annotation_of, typed_array_name,
 };
 use super::jsdoc::{JsAnnotation, JsMatch};
-use super::jsdoc_type::{
-    JS_PROMISE_TARGETS, JsTypeOptions, js_boolean_state, js_document_type,
-};
+use super::jsdoc_type::{JS_PROMISE_TARGETS, JsTypeOptions, js_boolean_state, js_document_type};
 use super::type_info::combine_boolean_states;
 use super::type_state::{TypeState, expr_of, init_of};
 use super::variables::{
@@ -50,9 +48,7 @@ fn is_non_boolean_expression_kind(node: P<Node>) -> bool {
         | Kind::PostfixUnaryExpression => true,
         Kind::BinaryExpression => {
             let kind = node.as_binary_expression().operator_token.kind();
-            !is_logical_operator(kind)
-                && !is_assignment_operator(kind)
-                && kind != Kind::CommaToken
+            !is_logical_operator(kind) && !is_assignment_operator(kind) && kind != Kind::CommaToken
         }
         _ => false,
     }
@@ -304,9 +300,9 @@ pub(super) fn get_function_definitions(variable: &ScopeVariable) -> Option<Vec<D
 
 /// Upstream `hasGeneratorFunctionImplementation`.
 pub(super) fn has_generator_function_implementation(definitions: &[Definition]) -> bool {
-    definitions.iter().any(|d| {
-        d.node.is_some_and(|n| is_function_value(Some(n)) && generator_token(n).is_some())
-    })
+    definitions
+        .iter()
+        .any(|d| d.node.is_some_and(|n| is_function_value(Some(n)) && generator_token(n).is_some()))
 }
 
 impl Runner<'_, '_> {
@@ -491,7 +487,8 @@ impl Runner<'_, '_> {
             false,
         ) {
             if function_values_are_boolean {
-                let state = self.get_function_return_type_information_boolean_state(Some(node), false);
+                let state =
+                    self.get_function_return_type_information_boolean_state(Some(node), false);
                 if state != BooleanState::Unknown {
                     return state;
                 }
@@ -640,7 +637,10 @@ impl Runner<'_, '_> {
     }
 
     /// Upstream `getPromisedReturnTypeBooleanState`.
-    fn get_promised_return_type_boolean_state(&mut self, type_node: Option<P<Node>>) -> BooleanState {
+    fn get_promised_return_type_boolean_state(
+        &mut self,
+        type_node: Option<P<Node>>,
+    ) -> BooleanState {
         let default_state = TypeState::new();
         if self.has_unresolved_type_parameter_reference(type_node, &default_state, type_node, false)
         {
@@ -742,9 +742,7 @@ impl Runner<'_, '_> {
             }
             DefKind::FunctionName | DefKind::Type | DefKind::Other => {}
         }
-        if function_values_are_boolean
-            && let Some(decl_node) = definition.node
-        {
+        if function_values_are_boolean && let Some(decl_node) = definition.node {
             return self.get_function_boolean_state(decl_node, visited);
         }
         BooleanState::NonBoolean
@@ -806,11 +804,8 @@ impl Runner<'_, '_> {
         if !visited.insert(variable.symbol) {
             return BooleanState::Unknown;
         }
-        let result = self.get_variable_boolean_state_inner(
-            variable,
-            visited,
-            function_values_are_boolean,
-        );
+        let result =
+            self.get_variable_boolean_state_inner(variable, visited, function_values_are_boolean);
         visited.remove(&variable.symbol);
         result
     }
@@ -852,9 +847,10 @@ impl Runner<'_, '_> {
 
         let mut write_states = Vec::new();
         for &reference in &variable.refs {
-            let parent_is_write_special = reference.identifier.parent().is_some_and(|p| {
-                p.kind() == Kind::ForInStatement || is_update_operator(p)
-            });
+            let parent_is_write_special = reference
+                .identifier
+                .parent()
+                .is_some_and(|p| p.kind() == Kind::ForInStatement || is_update_operator(p));
             if reference.write_expr.is_some() || parent_is_write_special {
                 write_states.push(self.get_reference_write_boolean_state(
                     reference,

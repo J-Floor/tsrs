@@ -156,7 +156,8 @@ impl MustUseResult {
         };
         let mut signatures = Vec::new();
         for &member in union_type_parts(&contextual) {
-            signatures.extend_from_slice(checker.get_signatures_of_type(member, SignatureKind::Call));
+            signatures
+                .extend_from_slice(checker.get_signatures_of_type(member, SignatureKind::Call));
         }
         if signatures.is_empty() {
             return false;
@@ -351,7 +352,12 @@ impl MustUseResult {
 
     /// Returns `true` when the Result at `node` is dropped. A reference (`is_ref`) is only asked,
     /// never reported.
-    fn process_selector(&mut self, node: P<Node>, is_ref: bool, context: &mut RuleContext<'_>) -> bool {
+    fn process_selector(
+        &mut self,
+        node: P<Node>,
+        is_ref: bool,
+        context: &mut RuleContext<'_>,
+    ) -> bool {
         let parent = es_parent(node);
         if parent.is_some_and(is_type_wrapper) {
             return false;
@@ -622,9 +628,7 @@ fn rule_message() -> RuleMessage {
 }
 
 fn ends_with_path_suffix(file_name: &str, suffix: &str) -> bool {
-    file_name
-        .strip_suffix(suffix)
-        .is_some_and(|prefix| prefix.ends_with('/'))
+    file_name.strip_suffix(suffix).is_some_and(|prefix| prefix.ends_with('/'))
 }
 
 fn unparen(node: P<Node>) -> P<Node> {
@@ -708,9 +712,7 @@ fn scope_owner(node: P<Node>, hoist_var: bool) -> Option<P<Node>> {
 }
 
 fn is_var_hoisted(declaration: P<Node>) -> bool {
-    declaration
-        .parent()
-        .is_none_or(|list| !list.flags().intersects(NodeFlags::BlockScoped))
+    declaration.parent().is_none_or(|list| !list.flags().intersects(NodeFlags::BlockScoped))
 }
 
 fn is_void_type(t: P<Type>) -> bool {
@@ -785,8 +787,7 @@ fn is_handled_result(node: P<Node>) -> bool {
         let name = property_name(member);
         let call = es_parent(member);
         let method_is_called = call.is_some_and(|c| {
-            c.kind() == Kind::CallExpression
-                && unparen(c.as_call_expression().expression) == member
+            c.kind() == Kind::CallExpression && unparen(c.as_call_expression().expression) == member
         });
         if let Some(name) = name
             && method_is_called
@@ -859,8 +860,7 @@ fn bind_call(node: P<Node>) -> Option<P<Node>> {
         return None;
     }
     let call = es_parent(member)?;
-    (call.kind() == Kind::CallExpression
-        && unparen(call.as_call_expression().expression) == member)
+    (call.kind() == Kind::CallExpression && unparen(call.as_call_expression().expression) == member)
         .then_some(call)
 }
 
@@ -876,8 +876,7 @@ fn is_checked_result(node: P<Node>) -> bool {
     }
     let name = property_name(member);
     let call = es_parent(member);
-    matches!(name, Some("isOk" | "isErr"))
-        && call.is_some_and(|c| c.kind() == Kind::CallExpression)
+    matches!(name, Some("isOk" | "isErr")) && call.is_some_and(|c| c.kind() == Kind::CallExpression)
 }
 
 fn is_returned(node: P<Node>) -> bool {

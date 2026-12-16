@@ -48,10 +48,7 @@ pub struct NoRedundantOptional;
 
 impl Rule for NoRedundantOptional {
     fn listens_to(&self, listener: Listener) -> bool {
-        matches!(
-            listener,
-            Listener::Enter(Kind::PropertyDeclaration | Kind::PropertySignature)
-        )
+        matches!(listener, Listener::Enter(Kind::PropertyDeclaration | Kind::PropertySignature))
     }
 
     fn visit(&mut self, _listener: Listener, node: P<Node>, ctx: &mut RuleContext<'_>) {
@@ -157,9 +154,7 @@ fn is_unresolved_never_union(
         return false;
     }
     for member in union_constituents(root_type) {
-        if !(member == type_node
-            || is_intrinsic_never_type(checker.get_type_at_location(member)))
-        {
+        if !(member == type_node || is_intrinsic_never_type(checker.get_type_at_location(member))) {
             return false;
         }
     }
@@ -319,7 +314,8 @@ fn get_undefined_removal_suggestion(file: P<SourceFile>, undefined_type: P<Node>
     if types.len() == 2 {
         let other_type = if types[0] == undefined_type { types[1] } else { types[0] };
         let other_range = trim_node_range(file, other_type);
-        let other_type_text = file.text()[other_range.pos as usize..other_range.end as usize].to_owned();
+        let other_type_text =
+            file.text()[other_range.pos as usize..other_range.end as usize].to_owned();
         let replace_union = replace_node(file, union_type, other_type_text);
 
         if let Some(parent) = union_type.parent()

@@ -18,10 +18,7 @@ fn lookup_str<'a>(table: &'a [(&'a str, &'a str)], key: &str) -> Option<&'a str>
 }
 
 fn lookup_ranges(table: &[(&str, &[i32])], key: &str) -> Option<Vec<CharRange>> {
-    table
-        .binary_search_by_key(&key, |&(k, _)| k)
-        .ok()
-        .map(|idx| flat_ranges(table[idx].1))
+    table.binary_search_by_key(&key, |&(k, _)| k).ok().map(|idx| flat_ranges(table[idx].1))
 }
 
 fn flat_ranges(flat: &[i32]) -> Vec<CharRange> {
@@ -49,7 +46,9 @@ pub(super) fn property_ranges(
         {
             return Ok(ranges);
         }
-        return Err(ScslreError::new(format!("Unknown lone Unicode property name or value {key}.")));
+        return Err(ScslreError::new(format!(
+            "Unknown lone Unicode property name or value {key}."
+        )));
     };
 
     let Some(key_name) = lookup_str(ALIAS_NON_BINARY_PROPERTY, key) else {

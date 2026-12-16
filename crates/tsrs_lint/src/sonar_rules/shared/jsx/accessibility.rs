@@ -223,10 +223,7 @@ pub fn get_element_type_with_settings(node: P<Node>, settings: &A11ySettings) ->
 
     let mut raw_type = element_type(node);
     if polymorphic_prop.truthy()
-        && settings
-            .polymorphic_allow_list
-            .as_ref()
-            .is_none_or(|list| list.contains(&raw_type))
+        && settings.polymorphic_allow_list.as_ref().is_none_or(|list| list.contains(&raw_type))
     {
         raw_type = polymorphic_prop.to_js_string();
     }

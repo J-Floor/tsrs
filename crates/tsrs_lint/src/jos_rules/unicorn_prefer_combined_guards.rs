@@ -236,11 +236,7 @@ fn exit_is_unsafe(exit: P<Node>) -> bool {
     exit_value(exit).is_some_and(|value| contains_node(value, &mut is_tagged_template))
 }
 
-fn can_combine_bodies(
-    file: P<SourceFile>,
-    previous: &[P<Node>],
-    statements: &[P<Node>],
-) -> bool {
+fn can_combine_bodies(file: P<SourceFile>, previous: &[P<Node>], statements: &[P<Node>]) -> bool {
     if previous.len() != statements.len() {
         return false;
     }
@@ -281,12 +277,16 @@ fn is_simple_condition(node: P<Node>, allow_logical_or: bool) -> bool {
             }
             is_simple_condition(unary.operand, false)
         }
-        Kind::TypeOfExpression => is_simple_condition(node.as_type_of_expression().expression(), false),
+        Kind::TypeOfExpression => {
+            is_simple_condition(node.as_type_of_expression().expression(), false)
+        }
         Kind::VoidExpression => is_simple_condition(node.as_void_expression().expression(), false),
         Kind::DeleteExpression => {
             is_simple_condition(node.as_delete_expression().expression(), false)
         }
-        Kind::AwaitExpression => is_simple_condition(node.as_await_expression().expression(), false),
+        Kind::AwaitExpression => {
+            is_simple_condition(node.as_await_expression().expression(), false)
+        }
         Kind::ConditionalExpression | Kind::ArrowFunction | Kind::YieldExpression => false,
         _ => true,
     }
@@ -401,12 +401,11 @@ impl Rule for UnicornPreferCombinedGuards {
             let left = condition_text(file, previous.as_if_statement().expression);
             let right = condition_text(file, node.as_if_statement().expression);
             let text = file.text();
-            let expression_end = node
-                .as_if_statement()
-                .expression
-                .end()
-                .expect_source("lint nodes are parsed source nodes")
-                as usize;
+            let expression_end =
+                node.as_if_statement()
+                    .expression
+                    .end()
+                    .expect_source("lint nodes are parsed source nodes") as usize;
             let consequent_start =
                 trimmed_range(file, node.as_if_statement().then_statement).pos as usize;
             let close_offset = text[expression_end..consequent_start]

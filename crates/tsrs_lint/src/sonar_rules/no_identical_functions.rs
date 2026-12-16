@@ -157,8 +157,11 @@ impl NoIdenticalFunctions {
                         original_function,
                         sonar::get_parent(original_function),
                     );
-                    let message =
-                        build_identical_functions_message(start_line(ctx, cache, original_function));
+                    let message = build_identical_functions_message(start_line(
+                        ctx,
+                        cache,
+                        original_function,
+                    ));
                     if let Some(loc_range) = loc {
                         let mut secondary_locations = Vec::new();
                         if let Some(orig_range) = original_function_loc {

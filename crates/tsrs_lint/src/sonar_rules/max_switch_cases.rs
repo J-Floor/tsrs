@@ -58,8 +58,7 @@ impl Rule for MaxSwitchCases {
 
     fn visit(&mut self, _listener: Listener, node: P<Node>, ctx: &mut RuleContext<'_>) {
         let mut non_empty_cases = 0usize;
-        for &switch_case in node.as_switch_statement().case_block.as_case_block().clauses.nodes()
-        {
+        for &switch_case in node.as_switch_statement().case_block.as_case_block().clauses.nodes() {
             if switch_case.kind() == Kind::CaseClause && !switch_case.statements().is_empty() {
                 non_empty_cases += 1;
             }

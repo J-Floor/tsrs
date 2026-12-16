@@ -461,9 +461,10 @@ test('normalizes 202', () => {
 });
 ",
                 "pt_jest/app/test.ts",
-                vec![ExpectedError::id("replaceWithParameterizedTest").with_description(
-                    "Replace these 3 tests with a single Parameterized one.",
-                )],
+                vec![
+                    ExpectedError::id("replaceWithParameterizedTest")
+                        .with_description("Replace these 3 tests with a single Parameterized one."),
+                ],
             )
             .preserve_filename()
             .with_extra_files(pkg("pt_jest", jest_pkg)),
@@ -597,9 +598,10 @@ test('loads /reports with guest role from cache', () => {
   expect(response.cached).toBe(true);
 });
           ",
-                vec![ExpectedError::id("replaceWithParameterizedTest").with_description(
-                    "Replace these 4 tests with a single Parameterized one.",
-                )],
+                vec![
+                    ExpectedError::id("replaceWithParameterizedTest")
+                        .with_description("Replace these 4 tests with a single Parameterized one."),
+                ],
             ),
             invalid_jest(
                 r"

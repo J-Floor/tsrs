@@ -121,11 +121,9 @@ fn test_unverified_certificate() {
       res.on('data', (d) => {});
     }); // Noncompliant
           ",
-                vec![
-                    ExpectedError::at("message", 14, 15).with_description(
-                        "Enable server certificate validation on this SSL/TLS connection.",
-                    ),
-                ],
+                vec![ExpectedError::at("message", 14, 15).with_description(
+                    "Enable server certificate validation on this SSL/TLS connection.",
+                )],
             ),
             InvalidCase::ts(
                 r"

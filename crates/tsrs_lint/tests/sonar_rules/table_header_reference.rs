@@ -433,43 +433,54 @@ fn test_table_header_reference() {
 </>
 "#,
             vec![
-                ExpectedError::line("noReference", 37)
-                    .with_description(r#"id "bar" in "headers" does not reference any <th> header."#),
-                ExpectedError::line("noReference", 58)
-                    .with_description(r#"id "bar" in "headers" does not reference any <th> header."#),
-                ExpectedError::line("noReference", 80)
-                    .with_description(r#"id "oof" in "headers" does not reference any <th> header."#),
+                ExpectedError::line("noReference", 37).with_description(
+                    r#"id "bar" in "headers" does not reference any <th> header."#,
+                ),
+                ExpectedError::line("noReference", 58).with_description(
+                    r#"id "bar" in "headers" does not reference any <th> header."#,
+                ),
+                ExpectedError::line("noReference", 80).with_description(
+                    r#"id "oof" in "headers" does not reference any <th> header."#,
+                ),
                 ExpectedError::line("referencesOtherHeader", 91).with_description(
                     r#"id "bar" in "headers" references the header of another column/row."#,
                 ),
                 ExpectedError::line("referencesOtherHeader", 92).with_description(
                     r#"id "foo" in "headers" references the header of another column/row."#,
                 ),
-                ExpectedError::line("noReference", 110)
-                    .with_description(r#"id "oof" in "headers" does not reference any <th> header."#),
+                ExpectedError::line("noReference", 110).with_description(
+                    r#"id "oof" in "headers" does not reference any <th> header."#,
+                ),
                 ExpectedError::line("referencesOtherHeader", 121).with_description(
                     r#"id "bar" in "headers" references the header of another column/row."#,
                 ),
                 ExpectedError::line("referencesOtherHeader", 125).with_description(
                     r#"id "foo" in "headers" references the header of another column/row."#,
                 ),
-                ExpectedError::line("noReference", 154)
-                    .with_description(r#"id "bar" in "headers" does not reference any <th> header."#),
-                ExpectedError::line("noReference", 222)
-                    .with_description(r#"id "bar" in "headers" does not reference any <th> header."#),
-                ExpectedError::line("noReference", 229)
-                    .with_description(r#"id "bar" in "headers" does not reference any <th> header."#),
-                ExpectedError::line("noReference", 277)
-                    .with_description(r#"id "foo" in "headers" does not reference any <th> header."#),
-                ExpectedError::line("noReference", 283)
-                    .with_description(r#"id "foo" in "headers" does not reference any <th> header."#),
-                ExpectedError::line("noReference", 325)
-                    .with_description(r#"id "bar" in "headers" does not reference any <th> header."#),
+                ExpectedError::line("noReference", 154).with_description(
+                    r#"id "bar" in "headers" does not reference any <th> header."#,
+                ),
+                ExpectedError::line("noReference", 222).with_description(
+                    r#"id "bar" in "headers" does not reference any <th> header."#,
+                ),
+                ExpectedError::line("noReference", 229).with_description(
+                    r#"id "bar" in "headers" does not reference any <th> header."#,
+                ),
+                ExpectedError::line("noReference", 277).with_description(
+                    r#"id "foo" in "headers" does not reference any <th> header."#,
+                ),
+                ExpectedError::line("noReference", 283).with_description(
+                    r#"id "foo" in "headers" does not reference any <th> header."#,
+                ),
+                ExpectedError::line("noReference", 325).with_description(
+                    r#"id "bar" in "headers" does not reference any <th> header."#,
+                ),
                 ExpectedError::line("noReference", 366).with_description(
                     r#"id "{foo()}" in "headers" does not reference any <th> header."#,
                 ),
-                ExpectedError::line("noReference", 385)
-                    .with_description(r#"id "foo" in "headers" does not reference any <th> header."#),
+                ExpectedError::line("noReference", 385).with_description(
+                    r#"id "foo" in "headers" does not reference any <th> header."#,
+                ),
             ],
         )],
     );

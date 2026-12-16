@@ -153,7 +153,8 @@ fn remove_duplicate_rows(
         let first_duplicate = duplicates[position];
         let mut last_duplicate = first_duplicate;
         position += 1;
-        while position < duplicates.len() && duplicates[position].index == last_duplicate.index + 1 {
+        while position < duplicates.len() && duplicates[position].index == last_duplicate.index + 1
+        {
             last_duplicate = duplicates[position];
             position += 1;
         }
@@ -394,9 +395,8 @@ fn scan_gap(text: &str, items: &mut Vec<ArrayItem>, from: usize, to: usize) {
             });
             position = end;
         } else if slice.starts_with("/*") {
-            let end = text[position + 2..to]
-                .find("*/")
-                .map_or(to, |closing| position + 2 + closing + 2);
+            let end =
+                text[position + 2..to].find("*/").map_or(to, |closing| position + 2 + closing + 2);
             items.push(ArrayItem {
                 start: position,
                 end,
@@ -471,19 +471,13 @@ fn is_line_terminator(ch: char) -> bool {
 fn is_js_whitespace(ch: char) -> bool {
     matches!(
         ch,
-        '\t' | '\n'
-            | '\x0b'
-            | '\x0c'
-            | '\r'
-            | ' '
-            | '\u{00a0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200a}'
-            | '\u{2028}'
-            | '\u{2029}'
-            | '\u{202f}'
-            | '\u{205f}'
-            | '\u{3000}'
-            | '\u{feff}'
+        '\t' | '\n' | '\x0b' | '\x0c' | '\r' | ' ' | '\u{00a0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200a}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202f}'
+                | '\u{205f}'
+                | '\u{3000}'
+                | '\u{feff}'
     )
 }

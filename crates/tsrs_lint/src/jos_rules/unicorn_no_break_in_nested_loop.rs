@@ -50,11 +50,7 @@ fn is_control_flow(node: P<Node>) -> bool {
 
 // A `break` targets the nearest loop or switch, a `continue` the nearest loop.
 fn is_target(node: P<Node>, ancestor: P<Node>) -> bool {
-    if node.kind() == Kind::BreakStatement {
-        is_control_flow(ancestor)
-    } else {
-        is_loop(ancestor)
-    }
+    if node.kind() == Kind::BreakStatement { is_control_flow(ancestor) } else { is_loop(ancestor) }
 }
 
 // True when a loop encloses the statement's target, or when the target is a loop

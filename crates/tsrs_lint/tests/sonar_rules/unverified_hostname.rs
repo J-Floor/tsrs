@@ -265,11 +265,9 @@ fn test_unverified_hostname() {
         res.on('data', (d) => {});
       });
             "#,
-                vec![
-                    ExpectedError::at("message", 20, 17).with_description(
-                        "Enable server hostname verification on this SSL/TLS connection.",
-                    ),
-                ],
+                vec![ExpectedError::at("message", 20, 17).with_description(
+                    "Enable server hostname verification on this SSL/TLS connection.",
+                )],
             ),
             InvalidCase::ts(
                 r#"

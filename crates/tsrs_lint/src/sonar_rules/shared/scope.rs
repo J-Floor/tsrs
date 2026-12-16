@@ -275,8 +275,7 @@ impl ScopeManager {
     }
 
     fn is_builtin_global(&self, name: &str, location: P<Node>, checker: &mut Checker) -> bool {
-        let Some(symbol) =
-            checker.resolve_name_exported(name, location, SymbolFlags::Value, false)
+        let Some(symbol) = checker.resolve_name_exported(name, location, SymbolFlags::Value, false)
         else {
             return false;
         };

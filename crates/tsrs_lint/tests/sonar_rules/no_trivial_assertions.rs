@@ -39,8 +39,7 @@ fn test_no_trivial_assertions() {
                 .with_extra_files(no_dep.clone()),
             ValidCase::new("expect(true).to.be.true;", "nta-no-dependency/test.js")
                 .with_extra_files(no_dep.clone()),
-            ValidCase::new("assert(false);", "nta-no-dependency/test.js")
-                .with_extra_files(no_dep),
+            ValidCase::new("assert(false);", "nta-no-dependency/test.js").with_extra_files(no_dep),
             ValidCase::new("expect(true).toBeTruthy();", "nta-mocha/test.js")
                 .with_extra_files(mocha),
             ValidCase::ts(

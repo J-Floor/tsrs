@@ -63,8 +63,7 @@ pub fn is_number_type(t: P<Type>) -> bool {
 
 /// `isStringType(type)`.
 pub fn is_string_type(t: P<Type>) -> bool {
-    t.flags().intersects(TypeFlags::StringLike)
-        || t.symbol().is_some_and(|s| s.name() == "String")
+    t.flags().intersects(TypeFlags::StringLike) || t.symbol().is_some_and(|s| s.name() == "String")
 }
 
 /// `isThenableOrThenableUnion(node, services)`.

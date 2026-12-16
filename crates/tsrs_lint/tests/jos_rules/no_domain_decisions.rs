@@ -22,11 +22,11 @@ void [invoice, other, shipment, outcome, lookup, order, row];
 
 #[test]
 fn no_domain_decisions_matches_go_tests() {
-    let fixture_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/no_domain_decisions");
+    let fixture_dir =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/no_domain_decisions");
     let root = fixture_dir.to_string_lossy().replace('\\', "/");
-    let opts = format!(
-        r#"{{"root":"{root}","viewFiles":["view/**"],"domainSources":["domain/**"]}}"#
-    );
+    let opts =
+        format!(r#"{{"root":"{root}","viewFiles":["view/**"],"domainSources":["domain/**"]}}"#);
 
     let valid_view = |code: &str| {
         ValidCase::new(format!("{VIEW_IMPORTS}\n{code}"), "view/case.tsx")

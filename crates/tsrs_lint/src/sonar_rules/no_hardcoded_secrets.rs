@@ -202,10 +202,7 @@ fn compile_secret_word_regexps(secret_words: &str) -> Result<Vec<SecretWordRegex
         };
         let re = regress::Regex::with_flags(&format!("({translated})"), "i")
             .map_err(|err| err.to_string())?;
-        result.push(SecretWordRegexp {
-            re,
-            clean_input: !word.contains(['\u{017f}', '\u{212a}']),
-        });
+        result.push(SecretWordRegexp { re, clean_input: !word.contains(['\u{017f}', '\u{212a}']) });
     }
     Ok(result)
 }
@@ -312,8 +309,7 @@ impl NoHardcodedSecrets {
         {
             return node.text();
         }
-        if sonar::is_string_literal(node)
-            && is_secret_word(&self.secret_word_regexps, node.text())
+        if sonar::is_string_literal(node) && is_secret_word(&self.secret_word_regexps, node.text())
         {
             return node.text();
         }

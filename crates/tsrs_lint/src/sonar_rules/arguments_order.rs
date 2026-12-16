@@ -355,8 +355,7 @@ fn is_intentional_ternary_swap(
     if other_args.len() != args.len() {
         return false;
     }
-    let find_index =
-        |name: &str| args.iter().position(|&a| identifier_name(a) == Some(name));
+    let find_index = |name: &str| args.iter().position(|&a| identifier_name(a) == Some(name));
     let (Some(idx1), Some(idx2)) = (find_index(arg1_name), find_index(arg2_name)) else {
         return false;
     };
@@ -419,9 +418,8 @@ fn get_swapped_argument_name(
     argument_index: usize,
     node: P<Node>,
 ) -> Option<String> {
-    let index_in_decl = function_parameters
-        .iter()
-        .position(|p| p.as_deref() == Some(argument_name))?;
+    let index_in_decl =
+        function_parameters.iter().position(|p| p.as_deref() == Some(argument_name))?;
     if index_in_decl == argument_index {
         return None;
     }
@@ -431,7 +429,11 @@ fn get_swapped_argument_name(
     }
     let param_at_arg_index = function_parameters.get(argument_index)?.as_deref()?;
     if potentially_swapped == param_at_arg_index
-        && have_compatible_types(ctx, node.arguments()[argument_index], node.arguments()[index_in_decl])
+        && have_compatible_types(
+            ctx,
+            node.arguments()[argument_index],
+            node.arguments()[index_in_decl],
+        )
     {
         return Some(potentially_swapped.to_owned());
     }
@@ -460,10 +462,7 @@ fn find_enclosing_function_expression(node: P<Node>) -> Option<P<Node>> {
     while let Some(anc) = ancestor {
         match anc.kind() {
             Kind::ArrowFunction | Kind::FunctionExpression => return Some(anc),
-            Kind::MethodDeclaration
-            | Kind::GetAccessor
-            | Kind::SetAccessor
-            | Kind::Constructor
+            Kind::MethodDeclaration | Kind::GetAccessor | Kind::SetAccessor | Kind::Constructor
                 if anc.body().is_some()
                     && anc.name() != Some(prev)
                     && prev.kind() != Kind::Decorator =>
@@ -592,13 +591,13 @@ fn is_crypto_cyclic_rotation(
     } else {
         ""
     };
-    if callee_name.is_empty() || !crypto_function_pattern().is_match(&callee_name.to_ascii_lowercase())
+    if callee_name.is_empty()
+        || !crypto_function_pattern().is_match(&callee_name.to_ascii_lowercase())
     {
         return false;
     }
     let args = function_call.arguments();
-    if function_parameters.len() < CRYPTO_STATE_PARAM_COUNT
-        || args.len() < CRYPTO_STATE_PARAM_COUNT
+    if function_parameters.len() < CRYPTO_STATE_PARAM_COUNT || args.len() < CRYPTO_STATE_PARAM_COUNT
     {
         return false;
     }

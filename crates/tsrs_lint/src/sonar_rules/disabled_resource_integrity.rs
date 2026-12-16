@@ -101,11 +101,7 @@ impl Rule for DisabledResourceIntegrity {
         let ref_identifiers: Option<Vec<P<Node>>> = {
             let mut sm = sm_rc.borrow_mut();
             sm.find_variable(scope_id, left.text(), ctx.checker).map(|var_id| {
-                sm.var(var_id)
-                    .references
-                    .iter()
-                    .map(|&rid| sm.reference(rid).identifier)
-                    .collect()
+                sm.var(var_id).references.iter().map(|&rid| sm.reference(rid).identifier).collect()
             })
         };
         let Some(ref_identifiers) = ref_identifiers else {

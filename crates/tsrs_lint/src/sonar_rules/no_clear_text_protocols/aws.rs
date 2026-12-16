@@ -23,7 +23,9 @@ fn replication_group_message() -> RuleMessage {
 fn no_ssl_tls_message() -> RuleMessage {
     RuleMessage {
         id: "noSSLTLS".to_owned(),
-        description: "Make sure that using network protocols without an SSL/TLS underlay is safe here.".to_owned(),
+        description:
+            "Make sure that using network protocols without an SSL/TLS underlay is safe here."
+                .to_owned(),
         help: String::new(),
     }
 }
@@ -68,9 +70,10 @@ fn check_http_or_sensitive_port(position: usize, ctx: &mut RuleContext<'_>, expr
     if let Some(node) = http_protocol.check(ctx, expr) {
         ctx.report_node(node, no_ssl_tls_message());
     } else {
-        let missing_protocol = check_arguments(vec![no_ssl_tls_message()], true, &["protocol"], None)
-            .with_silent()
-            .with_position(position);
+        let missing_protocol =
+            check_arguments(vec![no_ssl_tls_message()], true, &["protocol"], None)
+                .with_silent()
+                .with_position(position);
         if missing_protocol.check(ctx, expr).is_some() {
             let port_checker = check_arguments(
                 vec![no_ssl_tls_message()],

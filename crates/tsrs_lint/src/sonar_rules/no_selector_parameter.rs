@@ -184,8 +184,7 @@ fn is_a_child_of(mut identifier: P<Node>, node: P<Node>) -> bool {
 }
 
 fn is_jsx_attribute_name(node: P<Node>) -> bool {
-    node.parent()
-        .is_some_and(|p| p.kind() == Kind::JsxAttribute && p.name() == Some(node))
+    node.parent().is_some_and(|p| p.kind() == Kind::JsxAttribute && p.name() == Some(node))
 }
 
 fn is_estree_property_value(name: P<Node>) -> bool {
@@ -227,10 +226,7 @@ fn is_callback_argument(node: P<Node>) -> bool {
     let mut parent: Option<P<Node>> = None;
 
     match node.kind() {
-        Kind::MethodDeclaration
-        | Kind::GetAccessor
-        | Kind::SetAccessor
-        | Kind::Constructor => {
+        Kind::MethodDeclaration | Kind::GetAccessor | Kind::SetAccessor | Kind::Constructor => {
             if node.parent().is_some_and(|p| p.kind() == Kind::ObjectLiteralExpression) {
                 is_property = true;
                 property_key = node.name();

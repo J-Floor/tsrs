@@ -62,7 +62,8 @@ impl Rule for NoCollectionSizeMischeck {
         {
             return;
         }
-        let (Some(object), Some(property)) = (sonar::member_object(lhs), sonar::member_property(lhs))
+        let (Some(object), Some(property)) =
+            (sonar::member_object(lhs), sonar::member_property(lhs))
         else {
             return;
         };

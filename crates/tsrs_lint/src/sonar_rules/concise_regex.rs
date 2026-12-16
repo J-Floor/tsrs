@@ -209,5 +209,6 @@ impl RegExpVisitor for ConciseRegexVisitor<'_, '_, '_> {
 }
 
 fn is_range(ast: &RegexAst, element: NodeId, raw: &str) -> bool {
-    matches!(ast.kind(element), RegexNodeKind::CharacterClassRange { .. }) && ast.raw(element) == raw
+    matches!(ast.kind(element), RegexNodeKind::CharacterClassRange { .. })
+        && ast.raw(element) == raw
 }

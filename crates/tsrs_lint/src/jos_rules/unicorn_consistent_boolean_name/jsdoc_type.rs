@@ -7,9 +7,8 @@ use rustc_hash::{FxHashMap, FxHashSet};
 use super::BooleanState;
 use super::jsdoc::{
     JS_CODE_POINT_RE, JS_ESCAPE_RE, JS_HAS_DOT_OR_EXP_RE, JS_HEX_PAIR_RE, JS_HEX_QUAD_RE,
-    JS_IDENTIFIER_RE, JS_NUMERIC_HEX_RE, JS_NUMERIC_RE, JS_TOKEN_RE, JsAnnotation, JsMatch,
-    JsType, is_js_primitive_name, is_js_reserved_name, is_js_space, is_js_unsupported,
-    js_primitive_type,
+    JS_IDENTIFIER_RE, JS_NUMERIC_HEX_RE, JS_NUMERIC_RE, JS_TOKEN_RE, JsAnnotation, JsMatch, JsType,
+    is_js_primitive_name, is_js_reserved_name, is_js_space, is_js_unsupported, js_primitive_type,
 };
 use super::type_info::combine_boolean_states;
 
@@ -130,7 +129,9 @@ fn is_numeric_literal_token(token: &str) -> bool {
     if !JS_NUMERIC_RE.is_match(token) {
         return false;
     }
-    !token.ends_with('n') || JS_NUMERIC_HEX_RE.is_match(token) || !JS_HAS_DOT_OR_EXP_RE.is_match(token)
+    !token.ends_with('n')
+        || JS_NUMERIC_HEX_RE.is_match(token)
+        || !JS_HAS_DOT_OR_EXP_RE.is_match(token)
 }
 
 /// Recursive-descent reader of `parse-jsdoc-type.js`.
@@ -289,7 +290,8 @@ impl JsParser {
         if self.cur() == "..." {
             name_index += 1;
         }
-        let colon_index = if self.at(name_index + 1) == "?" { name_index + 2 } else { name_index + 1 };
+        let colon_index =
+            if self.at(name_index + 1) == "?" { name_index + 2 } else { name_index + 1 };
         if JS_IDENTIFIER_RE.is_match(self.at(name_index)) && self.at(colon_index) == ":" {
             self.index = colon_index + 1;
         }
@@ -387,8 +389,7 @@ impl JsParser {
         if token == "function" && self.at(self.index + 1) == "(" {
             self.index += 1;
             self.parse_list("(", ")", Self::parse_function_parameter)?;
-            let return_type =
-                if self.consume(":") { self.parse_union()? } else { JsType::Unknown };
+            let return_type = if self.consume(":") { self.parse_union()? } else { JsType::Unknown };
             return Ok(JsType::Function(Box::new(return_type)));
         }
         if token == "*" {
@@ -587,11 +588,7 @@ fn js_combine_intersection(classes: &[JsMatch]) -> JsMatch {
 /// Upstream `getJSDocumentType`: an optional annotation also admits nullish.
 pub(super) fn js_document_type(annotation: &JsAnnotation, opts: JsTypeOptions<'_>) -> JsMatch {
     let class = js_classify(annotation.typ.as_ref(), opts);
-    if annotation.optional {
-        js_combine_union(&[class, JsMatch::Nullish], opts)
-    } else {
-        class
-    }
+    if annotation.optional { js_combine_union(&[class, JsMatch::Nullish], opts) } else { class }
 }
 
 /// Upstream `getTypeBooleanState` for a documented type.

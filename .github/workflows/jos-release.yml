@@ -1,7 +1,7 @@
-# J-Floor fork: builds the tsrs-lint binary with all J-OS + Sonar rules on a
-# jos-v* tag and attaches the platform binaries and SHA256SUMS to a GitHub
-# Release. J-OS CI downloads the pinned binary from there (packages/lint-typed/src/pin.json);
-# nothing is published to npm.
+# J-Floor fork: on a jos-v* tag, builds the two binaries J-OS runs, the `tsrs` compiler and the `tsrs-lint` runner,
+# with the typescript-7-0 feature (J-OS pins TypeScript 7.0.2), for six platforms, and attaches them with SHA256SUMS,
+# the J-OS pin manifest (pin.json) and build provenance attestations to a GitHub Release. J-OS CI downloads the pinned
+# binaries from there (packages/lint-typed/src/pin.json) and checks each hash; nothing is published to npm.
 name: J-OS release
 
 permissions: {}
@@ -17,7 +17,7 @@ jobs:
   build:
     name: build ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: read
     strategy:
@@ -54,56 +54,52 @@ jobs:
           RUST_TARGET: ${{ matrix.rust-target }}
         run: rustup target add "$RUST_TARGET"
 
-      - uses: Swatinem/rust-cache@v2
-
-      - name: Read TypeScript version metadata
-        id: ts
-        shell: bash
-        run: |
-          ts_ver=$(python3 -c '
-          import tomllib
-          with open("Cargo.toml", "rb") as f:
-              data = tomllib.load(f)
-          print(data["workspace"]["metadata"]["typescript"]["nightly"])
-          ')
-          echo "version=$ts_ver" >> "$GITHUB_OUTPUT"
-          echo "TSRS_TS_VERSION=$ts_ver"
-
-      - name: Build tsrs-lint
+      # No build cache: a release builds from the tagged source alone.
+      - name: Build tsrs and tsrs-lint
         shell: bash
         env:
-          TSRS_TS_VERSION: ${{ steps.ts.outputs.version }}
           TARGET: ${{ matrix.target }}
           RUST_TARGET: ${{ matrix.rust-target }}
           EXE: ${{ matrix.exe }}
         run: |
+          # typescript-7-0 fixes the TypeScript version at 7.0.2 (crates/tsrs_core/src/version.rs).
+          args=(--release --locked -p tsrs_cli -p tsrs_lint --bin tsrs --bin tsrs-lint --features tsrs_cli/typescript-7-0)
           if [ -n "$RUST_TARGET" ]; then
-            cargo build --release --locked -p tsrs_lint --bin tsrs-lint --target "$RUST_TARGET"
-            built="target/$RUST_TARGET/release/tsrs-lint$EXE"
+            cargo build "${args[@]}" --target "$RUST_TARGET"
+            built="target/$RUST_TARGET/release"
           else
-            cargo build --release --locked -p tsrs_lint --bin tsrs-lint
-            built="target/release/tsrs-lint$EXE"
+            cargo build "${args[@]}"
+            built="target/release"
           fi
-          asset="dist/tsrs-lint-$TARGET$EXE"
           mkdir -p dist
-          cp "$built" "$asset"
-          chmod +x "$asset"
-          if command -v file >/dev/null; then file "$asset"; fi
+          for tool in tsrs tsrs-lint; do
+            asset="dist/$tool-$TARGET$EXE"
+            cp "$built/$tool$EXE" "$asset"
+            chmod +x "$asset"
+            if command -v file >/dev/null; then file "$asset"; fi
+            ls -lh "$asset"
+          done
           # A cross-compiled binary cannot run on the build host.
-          if [ -z "$RUST_TARGET" ]; then "$asset" --help; fi
-          ls -lh "$asset"
+          if [ -z "$RUST_TARGET" ]; then
+            version=$("dist/tsrs-$TARGET$EXE" --version)
+            echo "$version"
+            case "$version" in "Version 7.0.2 "*) ;; *) echo "tsrs does not check as TypeScript 7.0.2" >&2; exit 1 ;; esac
+            "dist/tsrs-lint-$TARGET$EXE" headless --help
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tsrs-lint-${{ matrix.target }}
+          name: jos-${{ matrix.target }}
           path: dist/
 
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     needs: build
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -111,11 +107,11 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: tsrs-lint-*
+          pattern: jos-*
           merge-multiple: true
           path: dist
 
-      - name: Checksums and release notes
+      - name: Checksums, pin manifest and release notes
         shell: bash
         env:
           TAG: ${{ github.ref_name }}
@@ -123,42 +119,52 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           cd dist
-          sha256sum tsrs-lint-* > SHA256SUMS
+          sha256sum tsrs-* > SHA256SUMS
           cat SHA256SUMS
-          TS_VER=$(python3 -c '
-          import tomllib
-          with open("../Cargo.toml", "rb") as f:
-              data = tomllib.load(f)
-          print(data["workspace"]["metadata"]["typescript"]["nightly"])
-          ')
           # The pin is keyed by Node's `${process.platform}-${process.arch}`.
-          PIN=$(TS_VER="$TS_VER" python3 -c '
+          TAG="$TAG" REPO="$REPO" python3 - <<'PY'
           import json, os
-          keys = {
-              "tsrs-lint-linux-amd64": "linux-x64",
-              "tsrs-lint-linux-arm64": "linux-arm64",
-              "tsrs-lint-darwin-arm64": "darwin-arm64",
-              "tsrs-lint-darwin-amd64": "darwin-x64",
-              "tsrs-lint-windows-amd64.exe": "win32-x64",
-              "tsrs-lint-windows-arm64.exe": "win32-arm64",
+          platforms = {
+              "linux-amd64": "linux-x64",
+              "linux-arm64": "linux-arm64",
+              "darwin-arm64": "darwin-arm64",
+              "darwin-amd64": "darwin-x64",
+              "windows-amd64.exe": "win32-x64",
+              "windows-arm64.exe": "win32-arm64",
           }
           sums = dict(reversed(line.split()) for line in open("SHA256SUMS"))
-          missing = sorted(set(keys) - set(sums))
+          tools = {}
+          missing = []
+          for tool in ("tsrs", "tsrs-lint"):
+              tools[tool] = {}
+              for suffix, key in platforms.items():
+                  asset = f"{tool}-{suffix}"
+                  if asset not in sums:
+                      missing.append(asset)
+                      continue
+                  tools[tool][key] = {"asset": asset, "sha256": sums[asset]}
           if missing:
               raise SystemExit(f"missing assets: {missing}")
-          platforms = {keys[a]: {"asset": a, "sha256": sums[a]} for a in keys}
-          print(json.dumps({"repo": os.environ["REPO"], "tag": os.environ["TAG"],
-                            "typescript": os.environ["TS_VER"], "platforms": platforms}, indent="\t"))
-          ')
+          pin = {"repo": os.environ["REPO"], "tag": os.environ["TAG"], "typescript": "7.0.2", "tools": tools}
+          with open("pin.json", "w") as out:
+              out.write(json.dumps(pin, indent="\t") + "\n")
+          PY
           {
-            echo "Built from \`$SHA\` (TypeScript \`$TS_VER\`)."
+            echo "Built from \`$SHA\` with the \`typescript-7-0\` feature (checks as TypeScript \`7.0.2\`)."
             echo
-            echo "Drop-in \`packages/lint-typed/src/pin.json\`:"
+            echo "Drop-in \`packages/lint-typed/src/pin.json\` (also attached as \`pin.json\`):"
             echo '```json'
-            echo "$PIN"
+            cat pin.json
             echo '```'
           } > ../release-notes.md
           cat ../release-notes.md
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/tsrs-*
+            dist/SHA256SUMS
+            dist/pin.json
 
       - name: Create release
         env:

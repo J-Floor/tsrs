@@ -104,10 +104,7 @@ fn is_simple_iterable_expression(node: P<Node>) -> bool {
     let node = unwrap_expression(node);
     if matches!(
         node.kind(),
-        Kind::Identifier
-            | Kind::ThisKeyword
-            | Kind::SuperKeyword
-            | Kind::ArrayLiteralExpression
+        Kind::Identifier | Kind::ThisKeyword | Kind::SuperKeyword | Kind::ArrayLiteralExpression
     ) || is_literal(node)
         || static_string_value(node).is_some()
     {
@@ -131,9 +128,7 @@ fn is_lazy_iterator_helper_call(checker: &mut Checker, node: P<Node>) -> bool {
         },
     ) && is_iterator_expression(
         checker,
-        unparen(node.as_call_expression().expression)
-            .as_property_access_expression()
-            .expression,
+        unparen(node.as_call_expression().expression).as_property_access_expression().expression,
     )
 }
 

@@ -63,9 +63,7 @@ fn is_aws_cdk_fqn_assertion(fqn: &str) -> bool {
 // ---- Chai Framework ----
 
 pub fn chai_is_assertion(ctx: &mut RuleContext<'_>, node: P<Node>) -> bool {
-    chai_is_assert_usage(ctx, node)
-        || chai_is_expect_usage(ctx, node)
-        || chai_is_should_usage(node)
+    chai_is_assert_usage(ctx, node) || chai_is_expect_usage(ctx, node) || chai_is_should_usage(node)
 }
 
 fn chai_is_assert_usage(ctx: &mut RuleContext<'_>, node: P<Node>) -> bool {
@@ -84,7 +82,8 @@ fn chai_is_expect_usage(ctx: &mut RuleContext<'_>, node: P<Node>) -> bool {
 }
 
 fn chai_is_should_usage(node: P<Node>) -> bool {
-    sonar::is_member_expression(node) && sonar::is_identifier(sonar::member_property(node), &["should"])
+    sonar::is_member_expression(node)
+        && sonar::is_identifier(sonar::member_property(node), &["should"])
 }
 
 fn chai_fqn_for_call_expression(ctx: &mut RuleContext<'_>, node: P<Node>) -> Option<String> {
@@ -255,17 +254,8 @@ fn is_sinon_fqn_assertion(fqn: &str) -> bool {
 
 // ---- Uvu ----
 
-const UVU_ASSERT_METHOD_NAMES: &[&str] = &[
-    "equal",
-    "fixture",
-    "instance",
-    "match",
-    "ok",
-    "snapshot",
-    "throws",
-    "type",
-    "unreachable",
-];
+const UVU_ASSERT_METHOD_NAMES: &[&str] =
+    &["equal", "fixture", "instance", "match", "ok", "snapshot", "throws", "type", "unreachable"];
 
 const UVU_NEGATED_ASSERT_METHOD_NAMES: &[&str] =
     &["equal", "fixture", "instance", "match", "ok", "snapshot", "throws", "type"];

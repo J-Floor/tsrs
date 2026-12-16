@@ -69,7 +69,7 @@ impl NoCollectInMutation {
                         }
                         _ => {
                             return Err(
-                                "no-collect-in-mutation: kindBuilders must be an array".into(),
+                                "no-collect-in-mutation: kindBuilders must be an array".into()
                             );
                         }
                     }
@@ -93,7 +93,7 @@ impl NoCollectInMutation {
                         }
                         _ => {
                             return Err(
-                                "no-collect-in-mutation: chainMethods must be an object".into(),
+                                "no-collect-in-mutation: chainMethods must be an object".into()
                             );
                         }
                     }
@@ -113,9 +113,8 @@ impl NoCollectInMutation {
         if permission.is_empty() {
             permission = DEFAULT_PERMISSION_BUILDER.into();
         }
-        let kinds = kinds.unwrap_or_else(|| {
-            DEFAULT_KIND_BUILDERS.iter().map(|&s| s.to_owned()).collect()
-        });
+        let kinds =
+            kinds.unwrap_or_else(|| DEFAULT_KIND_BUILDERS.iter().map(|&s| s.to_owned()).collect());
 
         let mut kind_of: FxHashMap<String, &'static str> = FxHashMap::default();
         for &(kind, default_method) in CHAIN_KINDS {
@@ -257,11 +256,7 @@ fn first_argument_is(call: P<Node>, node: P<Node>) -> bool {
     if call.kind() != Kind::CallExpression {
         return false;
     }
-    call.as_call_expression()
-        .arguments
-        .nodes()
-        .first()
-        .is_some_and(|&arg| unparen(arg) == node)
+    call.as_call_expression().arguments.nodes().first().is_some_and(|&arg| unparen(arg) == node)
 }
 
 fn handler_of(fn_node: P<Node>) -> Option<P<Node>> {

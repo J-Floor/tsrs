@@ -5,9 +5,7 @@ use tsrs_core::P;
 
 use crate::protocol::RuleMessage;
 use crate::rule::{Listener, Rule, RuleContext};
-use crate::sonar_rules::shared::regex::{
-    self, NodeId, RegExpVisitor, RegexAst, RegexRuleContext,
-};
+use crate::sonar_rules::shared::regex::{self, NodeId, RegExpVisitor, RegexAst, RegexRuleContext};
 use crate::sonar_rules::shared::scslre::{self, AnalysisOptions};
 
 const MESSAGE: &str = "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.";

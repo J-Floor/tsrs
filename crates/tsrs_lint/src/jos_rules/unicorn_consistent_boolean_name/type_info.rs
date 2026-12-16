@@ -312,7 +312,10 @@ impl Runner<'_, '_> {
                 continue;
             }
             states.push(
-                self.get_possibly_promised_type_boolean_state(non_nullable_return_type, allow_nullish),
+                self.get_possibly_promised_type_boolean_state(
+                    non_nullable_return_type,
+                    allow_nullish,
+                ),
             );
         }
         combine_boolean_states(&states)

@@ -159,9 +159,9 @@ pub fn is_destructuring_pattern(node: P<Node>) -> bool {
             parent.as_for_in_or_of_statement().initializer() == node
         }
         Kind::ArrayLiteralExpression => is_destructuring_pattern(parent),
-        Kind::SpreadElement => parent
-            .parent()
-            .is_some_and(|gp| gp.kind() == Kind::ArrayLiteralExpression && is_destructuring_pattern(gp)),
+        Kind::SpreadElement => parent.parent().is_some_and(|gp| {
+            gp.kind() == Kind::ArrayLiteralExpression && is_destructuring_pattern(gp)
+        }),
         Kind::PropertyAssignment => {
             parent.as_property_assignment().initializer.get() == node
                 && parent.parent().is_some_and(is_destructuring_pattern)

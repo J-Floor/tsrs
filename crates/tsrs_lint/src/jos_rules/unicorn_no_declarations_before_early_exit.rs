@@ -203,8 +203,7 @@ fn contains_labeled_break(body: P<Node>, label: &str) -> bool {
     contains_node_skipping(
         body,
         &mut |child| {
-            child.kind() == Kind::BreakStatement
-                && child.label().is_some_and(|l| l.text() == label)
+            child.kind() == Kind::BreakStatement && child.label().is_some_and(|l| l.text() == label)
         },
         &mut is_function,
     )
@@ -260,9 +259,8 @@ fn is_guard_statement(checker: &mut Checker, node: P<Node>) -> bool {
     }
     let statement = node.as_if_statement();
     let consequent_exits = branch_always_exits(checker, statement.then_statement);
-    let alternate_exits = statement
-        .else_statement
-        .is_some_and(|else_stmt| branch_always_exits(checker, else_stmt));
+    let alternate_exits =
+        statement.else_statement.is_some_and(|else_stmt| branch_always_exits(checker, else_stmt));
     consequent_exits != alternate_exits
 }
 
@@ -550,9 +548,7 @@ fn problem_for(
             if contains_node(statement, &mut |child| {
                 matches!(
                     child.kind(),
-                    Kind::CallExpression
-                        | Kind::NewExpression
-                        | Kind::TaggedTemplateExpression
+                    Kind::CallExpression | Kind::NewExpression | Kind::TaggedTemplateExpression
                 )
             }) {
                 return None;
@@ -700,12 +696,8 @@ impl Rule for UnicornNoDeclarationsBeforeEarlyExit {
             return;
         }
         let file = context.source_file;
-        let problems = process_statement_list(
-            context.checker,
-            file,
-            node,
-            node.as_block().statements.nodes(),
-        );
+        let problems =
+            process_statement_list(context.checker, file, node, node.as_block().statements.nodes());
         report(context, problems);
     }
 }

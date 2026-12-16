@@ -29,12 +29,8 @@ const id = Math.random();",
                 r"class A { verify() {} }
 const id = Math.random();",
             ),
-            ValidCase::ts(
-                r"function outer() { function hashPassword() {} return Math.random(); }",
-            ),
-            ValidCase::ts(
-                r"class A { shuffle(xs) { return xs.map(() => Math.random()); } }",
-            ),
+            ValidCase::ts(r"function outer() { function hashPassword() {} return Math.random(); }"),
+            ValidCase::ts(r"class A { shuffle(xs) { return xs.map(() => Math.random()); } }"),
             ValidCase::ts(
                 r"(function () { function tokenize() { var token; } var f = function () { return Math.random(); }; })();",
             ),
@@ -49,9 +45,7 @@ const id = Math.random();",
                 r"import _ from 'lodash';
 export function shuffleCards(cards) { return [...cards].sort(() => Math.random() - 0.5); }",
             ),
-            ValidCase::ts(
-                r"function randomDelayMs() { return Math.floor(Math.random() * 500); }",
-            ),
+            ValidCase::ts(r"function randomDelayMs() { return Math.floor(Math.random() * 500); }"),
             ValidCase::ts(r"function derivePrivateEccentric() { return Math.random(); }"),
             ValidCase::ts(
                 r"function generateToken() {}

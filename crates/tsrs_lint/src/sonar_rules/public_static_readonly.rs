@@ -80,10 +80,8 @@ impl Rule for PublicStaticReadonly {
                 let tok_end = s.token_end() as usize;
                 if &file.text()[tok_start..tok_end] == "static" {
                     let end = s.token_end();
-                    fixes.push(Fix {
-                        range: Range { pos: end, end },
-                        text: " readonly".to_owned(),
-                    });
+                    fixes
+                        .push(Fix { range: Range { pos: end, end }, text: " readonly".to_owned() });
                     break;
                 }
                 s.scan();

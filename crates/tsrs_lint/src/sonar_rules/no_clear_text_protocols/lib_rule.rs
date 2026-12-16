@@ -39,9 +39,7 @@ fn insecure_protocol_message(protocol: &str) -> RuleMessage {
     let alternative = cleartext_protocol_alternative(protocol);
     RuleMessage {
         id: "insecureProtocol".to_owned(),
-        description: format!(
-            "Using {protocol} protocol is insecure. Use {alternative} instead."
-        ),
+        description: format!("Using {protocol} protocol is insecure. Use {alternative} instead."),
         help: String::new(),
     }
 }
@@ -207,9 +205,7 @@ impl Rule for NoClearTextProtocolsLib {
     fn listens_to(&self, listener: Listener) -> bool {
         matches!(
             listener,
-            Listener::Enter(
-                Kind::StringLiteral | Kind::CallExpression | Kind::ImportDeclaration
-            )
+            Listener::Enter(Kind::StringLiteral | Kind::CallExpression | Kind::ImportDeclaration)
         )
     }
 

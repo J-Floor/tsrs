@@ -1366,11 +1366,9 @@ fn invalid_unit_cases() -> Vec<InvalidCase> {
         'secure': false
       });
       ",
-            vec![
-                ExpectedError::at("insecureProtocol", 4, 7).with_description(
-                    "Using ftp protocol is insecure. Use sftp, scp or ftps instead.",
-                ),
-            ],
+            vec![ExpectedError::at("insecureProtocol", 4, 7).with_description(
+                "Using ftp protocol is insecure. Use sftp, scp or ftps instead.",
+            )],
         ),
         InvalidCase::ts(
             r#"

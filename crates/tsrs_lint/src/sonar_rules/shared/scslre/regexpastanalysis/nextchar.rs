@@ -82,7 +82,10 @@ impl CharUnion {
     }
 }
 
-fn union_inexact(left: &InexactCharSet, right: &InexactCharSet) -> Result<InexactCharSet, ScslreError> {
+fn union_inexact(
+    left: &InexactCharSet,
+    right: &InexactCharSet,
+) -> Result<InexactCharSet, ScslreError> {
     let char_set = left.char.union(&right.char)?;
     let exact = if left.exact {
         if right.exact { true } else { left.char.is_superset_of(&right.char) }
@@ -318,7 +321,8 @@ fn get_first_consumed_char_assertion_impl(
                 return Ok(misdirected());
             }
             options.current_word_boundaries.push(element);
-            let before = get_first_char_after_impl(ast, element, direction.invert(), flags, options);
+            let before =
+                get_first_char_after_impl(ast, element, direction.invert(), flags, options);
             options.current_word_boundaries.pop();
             let before = before?;
 
@@ -375,7 +379,10 @@ fn get_first_consumed_char_assertion_impl(
                             look: None,
                         });
                     }
-                    #[expect(clippy::float_cmp, reason = "exact integer length comparison from JS rng.max !== 1")]
+                    #[expect(
+                        clippy::float_cmp,
+                        reason = "exact integer length comparison from JS rng.max !== 1"
+                    )]
                     let not_len_one = rng.max != 1.0;
                     if !first_char.exact || not_len_one {
                         return Ok(misdirected());
@@ -476,7 +483,11 @@ struct AfterOps<'a> {
 }
 
 impl FollowOps<FirstConsumedChar> for AfterOps<'_> {
-    fn fork(&mut self, state: &FirstConsumedChar, _direction: MatchingDirection) -> FirstConsumedChar {
+    fn fork(
+        &mut self,
+        state: &FirstConsumedChar,
+        _direction: MatchingDirection,
+    ) -> FirstConsumedChar {
         state.clone()
     }
 

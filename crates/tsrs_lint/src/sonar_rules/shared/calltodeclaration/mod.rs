@@ -33,9 +33,9 @@ fn normalize_to_function_like_declaration(declaration: Option<P<Node>>) -> Optio
 }
 
 fn is_const_variable_declaration(declaration: P<Node>) -> bool {
-    declaration
-        .parent()
-        .is_some_and(|p| p.kind() == Kind::VariableDeclarationList && p.flags().contains(NodeFlags::Const))
+    declaration.parent().is_some_and(|p| {
+        p.kind() == Kind::VariableDeclarationList && p.flags().contains(NodeFlags::Const)
+    })
 }
 
 pub fn has_body(declaration: Option<P<Node>>) -> bool {
@@ -60,7 +60,10 @@ pub fn follow_call_to_declaration(ctx: &mut RuleContext<'_>, call: P<Node>) -> O
     normalize_to_function_like_declaration(signature.declaration())
 }
 
-pub fn follow_reference_to_declaration(ctx: &mut RuleContext<'_>, node: P<Node>) -> Option<P<Node>> {
+pub fn follow_reference_to_declaration(
+    ctx: &mut RuleContext<'_>,
+    node: P<Node>,
+) -> Option<P<Node>> {
     let sym = ctx.checker.get_symbol_at_location_exported(node);
     follow_symbol_to_declaration(sym, ctx.checker)
 }
@@ -135,7 +138,8 @@ fn follow_object_literal_declaration_member_to_declaration(
     declaration: P<Node>,
     property_name: &str,
 ) -> Option<P<Node>> {
-    if declaration.kind() != Kind::VariableDeclaration || !is_const_variable_declaration(declaration)
+    if declaration.kind() != Kind::VariableDeclaration
+        || !is_const_variable_declaration(declaration)
     {
         return None;
     }
@@ -196,11 +200,7 @@ fn follow_typescript_callee_to_declaration(
     None
 }
 
-fn has_property_write(
-    object_name: &str,
-    property_name: &str,
-    source_file: P<SourceFile>,
-) -> bool {
+fn has_property_write(object_name: &str, property_name: &str, source_file: P<SourceFile>) -> bool {
     fn visit(node: P<Node>, object_name: &str, property_name: &str, found: &mut bool) {
         if *found {
             return;
@@ -234,14 +234,13 @@ fn node_text(source_file: P<SourceFile>, node: P<Node>) -> String {
 
 fn is_property_access(node: P<Node>, object_name: &str, property_name: &str) -> bool {
     node.kind() == Kind::PropertyAccessExpression
-        && node.expression().is_some_and(|e| e.kind() == Kind::Identifier && e.text() == object_name)
+        && node
+            .expression()
+            .is_some_and(|e| e.kind() == Kind::Identifier && e.text() == object_name)
         && node.name().is_some_and(|n| n.text() == property_name)
 }
 
-pub fn follow_call_to_implementation(
-    ctx: &mut RuleContext<'_>,
-    call: P<Node>,
-) -> Option<P<Node>> {
+pub fn follow_call_to_implementation(ctx: &mut RuleContext<'_>, call: P<Node>) -> Option<P<Node>> {
     let declaration = follow_call_to_declaration(ctx, call);
     if has_body(declaration) {
         return declaration;

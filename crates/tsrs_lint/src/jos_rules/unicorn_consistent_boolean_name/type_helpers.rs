@@ -55,7 +55,10 @@ fn is_function_node_kind(node: P<Node>) -> bool {
 impl Runner<'_, '_> {
     /// Upstream `getJSDocumentTypeAnnotation` (`jsdoc-type.js`) for an identifier.
     /// A declaration reads its own tags; a reference follows its single definition.
-    pub(super) fn jsdoc_declaration_annotation(&mut self, node: Option<P<Node>>) -> Option<JsAnnotation> {
+    pub(super) fn jsdoc_declaration_annotation(
+        &mut self,
+        node: Option<P<Node>>,
+    ) -> Option<JsAnnotation> {
         let node = node?;
         if node.kind() != Kind::Identifier {
             return None;

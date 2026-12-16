@@ -35,9 +35,7 @@ fn is_estree_statement(node: P<Node>) -> bool {
         | Kind::ForStatement
         | Kind::ForInStatement
         | Kind::ForOfStatement => true,
-        Kind::Block => {
-            node.parent().is_none_or(|p| p.kind() != Kind::ClassStaticBlockDeclaration)
-        }
+        Kind::Block => node.parent().is_none_or(|p| p.kind() != Kind::ClassStaticBlockDeclaration),
         _ => false,
     }
 }

@@ -9,7 +9,8 @@ use crate::helpers::{ExpectedError, InvalidCase, ValidCase, run_rule_tester};
 
 const MODULE_MESSAGE: &str = "A module may import itself, another module's entity.ts, shared/, lib/ and convex/. Code several modules use belongs in shared/; code that composes modules belongs in shell/.";
 const SHELL_MESSAGE: &str = "shell/ may not import the app layer (index, app, routing) or sw/. Move what both need into shared/ or lib/.";
-const CONVEX_MESSAGE: &str = "convex/ must not import src/: the backend cannot depend on the frontend.";
+const CONVEX_MESSAGE: &str =
+    "convex/ must not import src/: the backend cannot depend on the frontend.";
 const SHARED_MESSAGE: &str = "shared/ may import only shared/, lib/ and convex/. Code that needs a module belongs in shell/ (it composes modules); code a module needs from another belongs in shared/.";
 const NO_LAYER: &str = "This file belongs to no layer. Place it in routing/, shell/, modules/<name>/, shared/, lib/, sw/ or convex/ (see src/AGENTS.md, Layers).";
 
@@ -81,36 +82,121 @@ fn boundaries_dependencies_matches_go_tests() {
     };
 
     let valid = vec![
-        mk_valid("src/modules/foo/view.tsx", "import { entity } from \"../bar/entity\";\nvoid entity;"),
-        mk_valid("src/modules/foo/view.tsx", "import { money } from \"../../shared/money\";\nvoid money;"),
+        mk_valid(
+            "src/modules/foo/view.tsx",
+            "import { entity } from \"../bar/entity\";\nvoid entity;",
+        ),
+        mk_valid(
+            "src/modules/foo/view.tsx",
+            "import { money } from \"../../shared/money\";\nvoid money;",
+        ),
         mk_valid("src/modules/foo/view.tsx", "import { own } from \"./entity\";\nvoid own;"),
-        mk_valid("src/modules/foo/view.tsx", "import styles from \"./view.module.scss\";\nvoid styles;"),
-        mk_valid("src/modules/foo/view.tsx", "import { createSignal } from \"solid-js\";\nvoid createSignal;"),
-        mk_valid("src/shell/Layout.tsx", "import { list } from \"../modules/bar/list\";\nvoid list;"),
+        mk_valid(
+            "src/modules/foo/view.tsx",
+            "import styles from \"./view.module.scss\";\nvoid styles;",
+        ),
+        mk_valid(
+            "src/modules/foo/view.tsx",
+            "import { createSignal } from \"solid-js\";\nvoid createSignal;",
+        ),
+        mk_valid(
+            "src/shell/Layout.tsx",
+            "import { list } from \"../modules/bar/list\";\nvoid list;",
+        ),
         mk_valid("convex/notes.ts", "import { lib } from \"./lib\";\nvoid lib;"),
-        mk_valid("src/modules/foo/view.tsx", "import { createSignal } from \"node:fs\";\nvoid createSignal;"),
+        mk_valid(
+            "src/modules/foo/view.tsx",
+            "import { createSignal } from \"node:fs\";\nvoid createSignal;",
+        ),
         mk_valid("src/modules/foo/view.tsx", "import { Dyn } from \"fs/promises\";\nvoid Dyn;"),
-        mk_valid("src/modules/foo/view.tsx", "import styles from \"./view.module.scss?raw\";\nvoid styles;"),
+        mk_valid(
+            "src/modules/foo/view.tsx",
+            "import styles from \"./view.module.scss?raw\";\nvoid styles;",
+        ),
         mk_valid("src/shell/Layout.tsx", "import { thing } from \"test-utils\";\nvoid thing;"),
     ];
 
     let invalid = vec![
-        mk_invalid("src/modules/foo/view.tsx", "import { list } from \"../bar/list\";\nvoid list;", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "import { Layout } from \"../../shell/Layout\";\nvoid Layout;", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "import { route } from \"../../routing/index\";\nvoid route;", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "import { other } from \"../../other/x\";\nvoid other;", NO_LAYER),
-        mk_invalid("src/shell/Layout.tsx", "import { route } from \"../routing/index\";\nvoid route;", SHELL_MESSAGE),
-        mk_invalid("src/shared/money.ts", "import { entity } from \"../modules/bar/entity\";\nvoid entity;", SHARED_MESSAGE),
-        mk_invalid("convex/notes.ts", "import { money } from \"../src/shared/money\";\nvoid money;", CONVEX_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "export { list } from \"../bar/list\";", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "export const loaded = import(\"../bar/list\");", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "import type { list } from \"../bar/list\";\nvoid list;", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "import { nothing } from \"./doesNotExist\";\nvoid nothing;", NO_LAYER),
-        mk_invalid("src/modules/foo/view.tsx", "import styles from \"./missing.module.scss\";\nvoid styles;", NO_LAYER),
-        mk_invalid("src/shell/Layout.tsx", "import styles from \"./missing.module.scss?raw\";\nvoid styles;", NO_LAYER),
-        mk_invalid("src/modules/foo/view.tsx", "type List = typeof import(\"../bar/list\");\nvoid (null as unknown as List);", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "type Entry = import(\"../bar/list\").list;\nvoid (null as unknown as Entry);", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "import list = require(\"../bar/list\");\nvoid list;", MODULE_MESSAGE),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "import { list } from \"../bar/list\";\nvoid list;",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "import { Layout } from \"../../shell/Layout\";\nvoid Layout;",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "import { route } from \"../../routing/index\";\nvoid route;",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "import { other } from \"../../other/x\";\nvoid other;",
+            NO_LAYER,
+        ),
+        mk_invalid(
+            "src/shell/Layout.tsx",
+            "import { route } from \"../routing/index\";\nvoid route;",
+            SHELL_MESSAGE,
+        ),
+        mk_invalid(
+            "src/shared/money.ts",
+            "import { entity } from \"../modules/bar/entity\";\nvoid entity;",
+            SHARED_MESSAGE,
+        ),
+        mk_invalid(
+            "convex/notes.ts",
+            "import { money } from \"../src/shared/money\";\nvoid money;",
+            CONVEX_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "export { list } from \"../bar/list\";",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "export const loaded = import(\"../bar/list\");",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "import type { list } from \"../bar/list\";\nvoid list;",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "import { nothing } from \"./doesNotExist\";\nvoid nothing;",
+            NO_LAYER,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "import styles from \"./missing.module.scss\";\nvoid styles;",
+            NO_LAYER,
+        ),
+        mk_invalid(
+            "src/shell/Layout.tsx",
+            "import styles from \"./missing.module.scss?raw\";\nvoid styles;",
+            NO_LAYER,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "type List = typeof import(\"../bar/list\");\nvoid (null as unknown as List);",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "type Entry = import(\"../bar/list\").list;\nvoid (null as unknown as Entry);",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "import list = require(\"../bar/list\");\nvoid list;",
+            MODULE_MESSAGE,
+        ),
         InvalidCase::new(
             "const loaded = import(\"../bar/list\" as string);\nvoid loaded;",
             "src/modules/foo/view.tsx",
@@ -119,11 +205,31 @@ fn boundaries_dependencies_matches_go_tests() {
         .with_options(opts.clone())
         .preserve_filename()
         .with_extra_files(files_for("src/modules/foo/view.tsx")),
-        mk_invalid("src/modules/foo/cast.ts", "const loaded = import(<string>\"../bar/list\");\nvoid loaded;", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "const loaded = import(\"../bar/list\"!);\nvoid loaded;", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "const loaded = import((\"../bar/list\" satisfies string));\nvoid loaded;", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "const list = require(\"../bar/list\" as string);\nvoid list;", MODULE_MESSAGE),
-        mk_invalid("src/modules/foo/view.tsx", "const list = require(name, \"../bar/list\");\nvoid list;", MODULE_MESSAGE),
+        mk_invalid(
+            "src/modules/foo/cast.ts",
+            "const loaded = import(<string>\"../bar/list\");\nvoid loaded;",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "const loaded = import(\"../bar/list\"!);\nvoid loaded;",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "const loaded = import((\"../bar/list\" satisfies string));\nvoid loaded;",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "const list = require(\"../bar/list\" as string);\nvoid list;",
+            MODULE_MESSAGE,
+        ),
+        mk_invalid(
+            "src/modules/foo/view.tsx",
+            "const list = require(name, \"../bar/list\");\nvoid list;",
+            MODULE_MESSAGE,
+        ),
     ];
 
     run_rule_tester(&fixture_dir, "boundaries-dependencies", &valid, &invalid);

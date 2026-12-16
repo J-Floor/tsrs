@@ -68,11 +68,7 @@ pub fn get_mocha_callee_parts(node: Option<P<Node>>) -> Option<MochaCalleeParts>
     }
 
     let base = current?;
-    if base.kind() == Kind::Identifier {
-        Some(MochaCalleeParts { base, modifiers })
-    } else {
-        None
-    }
+    if base.kind() == Kind::Identifier { Some(MochaCalleeParts { base, modifiers }) } else { None }
 }
 
 pub fn collect_member_chain(node: P<Node>) -> (P<Node>, Vec<String>) {
@@ -116,7 +112,8 @@ pub fn is_mocha_test_construct(
         return false;
     }
     !modifiers.iter().any(|modifier| {
-        !((allow_parameterized && modifier == "each") || is_concrete_mocha_test_modifier(ctx, modifier))
+        !((allow_parameterized && modifier == "each")
+            || is_concrete_mocha_test_modifier(ctx, modifier))
     })
 }
 
@@ -236,7 +233,8 @@ fn is_node_test_default_binding_definition(definition: &sonar::Definition) -> bo
         require_call.arguments().first().map(|&a| sonar::unparen(a))
     });
     sonar::is_identifier(definition.node.name(), &[])
-        && module_name.is_some_and(|m| sonar::is_string_literal(m) && m.text() == NODE_TEST_MODULE_NAME)
+        && module_name
+            .is_some_and(|m| sonar::is_string_literal(m) && m.text() == NODE_TEST_MODULE_NAME)
 }
 
 fn get_mocha_construct_name_from_fqn(fqn: Option<&str>) -> Option<String> {
@@ -312,9 +310,7 @@ pub struct ParameterizedTestFrameworks {
     pub vitest: bool,
 }
 
-pub fn get_parameterized_test_frameworks(
-    ctx: &mut RuleContext<'_>,
-) -> ParameterizedTestFrameworks {
+pub fn get_parameterized_test_frameworks(ctx: &mut RuleContext<'_>) -> ParameterizedTestFrameworks {
     ParameterizedTestFrameworks {
         bun: sonar::imports_or_depends_on_module(
             ctx,
@@ -500,7 +496,9 @@ pub fn get_static_title(node: P<Node>) -> Option<String> {
         let file = tsrs_ast::get_source_file_of_node(node)?;
         let r = trim_node_range(file, node);
         let raw = &file.text()[r.pos as usize..r.end as usize];
-        return Some(raw.strip_prefix('`').unwrap_or(raw).strip_suffix('`').unwrap_or(raw).to_owned());
+        return Some(
+            raw.strip_prefix('`').unwrap_or(raw).strip_suffix('`').unwrap_or(raw).to_owned(),
+        );
     }
     None
 }

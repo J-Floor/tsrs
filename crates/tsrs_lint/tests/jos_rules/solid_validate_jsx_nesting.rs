@@ -9,11 +9,7 @@ fn valid(code: &str) -> ValidCase {
 }
 
 fn invalid(code: &str, ids: &[&'static str]) -> InvalidCase {
-    InvalidCase::new(
-        code,
-        "react.tsx",
-        ids.iter().copied().map(ExpectedError::id).collect(),
-    )
+    InvalidCase::new(code, "react.tsx", ids.iter().copied().map(ExpectedError::id).collect())
 }
 
 #[test]
@@ -39,7 +35,9 @@ fn solid_validate_jsx_nesting_matches_go_tests() {
         valid("let el = <html><head><basefont /></head></html>;"),
         valid("let el = <table><script>{\"1\"}</script></table>;"),
         valid("let el = <table><style>{\"td{}\"}</style></table>;"),
-        valid("let el = <table><tbody><tr><td><figcaption>Caption</figcaption></td></tr></tbody></table>;"),
+        valid(
+            "let el = <table><tbody><tr><td><figcaption>Caption</figcaption></td></tr></tbody></table>;",
+        ),
         valid("let el = <table><tbody><tr><th><dd>Definition</dd></th></tr></tbody></table>;"),
         valid("let el = <table><tbody><tr><template /></tr></tbody></table>;"),
         valid("let el = <table><tbody><script>{\"1\"}</script></tbody></table>;"),
@@ -55,25 +53,35 @@ fn solid_validate_jsx_nesting_matches_go_tests() {
         valid("let el = <svg><a href=\"/one\"><a href=\"/two\" /></a></svg>;"),
         valid("let el = <svg><title><b>Hello world!</b></title></svg>;"),
         valid("let el = <svg><font><a href=\"/one\"><a href=\"/two\" /></a></font></svg>;"),
-        valid("let el = <math><annotation-xml><a href=\"/one\"><a href=\"/two\" /></a></annotation-xml></math>;"),
+        valid(
+            "let el = <math><annotation-xml><a href=\"/one\"><a href=\"/two\" /></a></annotation-xml></math>;",
+        ),
         valid("let el = <svg><title>one<br />two</title></svg>;"),
         valid("let el = <optgroup label=\"Group\"><br /></optgroup>;"),
         valid("let el = <foreignObject><figcaption>Caption</figcaption></foreignObject>;"),
         valid("let el = <math><clipPath /></math>;"),
         valid("let el = <math><title><a href=\"/one\"><a href=\"/two\" /></a></title></math>;"),
         valid("let el = <svg><mi><a href=\"/one\"><a href=\"/two\" /></a></mi></svg>;"),
-        valid("let el = <svg><math><mi><a href=\"/one\"><a href=\"/two\" /></a></mi></math></svg>;"),
+        valid(
+            "let el = <svg><math><mi><a href=\"/one\"><a href=\"/two\" /></a></mi></math></svg>;",
+        ),
         valid("let el = <svg><g><math><title><b>Hello world!</b></title></math></g></svg>;"),
-        valid("let el = <math><svg><title><a href=\"/one\"><a href=\"/two\" /></a></title></svg></math>;"),
+        valid(
+            "let el = <math><svg><title><a href=\"/one\"><a href=\"/two\" /></a></title></svg></math>;",
+        ),
         valid("let el = <math>{ok && <svg><title><b>Hello world!</b></title></svg>}</math>;"),
         valid("let el = <math><mi><mglyph><caption /></mglyph></mi></math>;"),
         valid("let el = <math><mtext><malignmark><caption /></malignmark></mtext></math>;"),
-        valid("let el = <figure><a href=\"/x\"><img src=\"a.png\" /><figcaption>Caption</figcaption></a></figure>;"),
+        valid(
+            "let el = <figure><a href=\"/x\"><img src=\"a.png\" /><figcaption>Caption</figcaption></a></figure>;",
+        ),
         valid("let el = <figure><div><figcaption>Caption</figcaption></div></figure>;"),
         valid("let el = <details><div><summary>More</summary></div></details>;"),
         valid("let el = <div><area shape=\"rect\" coords=\"0,0,1,1\" href=\"/\" /></div>;"),
         valid("let el = <dl><div><dt>term</dt><dd>definition</dd></div></dl>;"),
-        valid("let el = <my-figure><img src=\"a.png\" /><figcaption>Caption</figcaption></my-figure>;"),
+        valid(
+            "let el = <my-figure><img src=\"a.png\" /><figcaption>Caption</figcaption></my-figure>;",
+        ),
         valid("let el = <p><my-widget>Hello world!</my-widget></p>;"),
         valid("let el = <h1><span><h2>Hello world!</h2></span></h1>;"),
         valid("let el = <math><mi>x</mi></math>;"),
@@ -100,8 +108,14 @@ fn solid_validate_jsx_nesting_matches_go_tests() {
         invalid("let el = <p>Hello <p>world</p>!</p>;", &["invalidNesting"]),
         invalid("let el = <table><div>Hello world!</div></table>;", &["invalidNesting"]),
         invalid("let el = <tr><div>Hello world!</div></tr>;", &["invalidNesting"]),
-        invalid("let el = <table><tbody><tr><td><tr /></td></tr></tbody></table>;", &["invalidNesting"]),
-        invalid("let el = <a href=\"/one\"><a href=\"/two\">Hello world!</a></a>;", &["invalidNesting"]),
+        invalid(
+            "let el = <table><tbody><tr><td><tr /></td></tr></tbody></table>;",
+            &["invalidNesting"],
+        ),
+        invalid(
+            "let el = <a href=\"/one\"><a href=\"/two\">Hello world!</a></a>;",
+            &["invalidNesting"],
+        ),
         invalid("let el = <button><button>Hello world!</button></button>;", &["invalidNesting"]),
         invalid("let el = <form><form>Hello world!</form></form>;", &["invalidNesting"]),
         invalid("let el = <svg><div>Hello world!</div></svg>;", &["invalidNesting"]),
