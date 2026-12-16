@@ -103,7 +103,8 @@ fn import_source_is_testing_library(parent: Option<P<Node>>, allow_subpath_impor
         return false;
     }
     let source = parent.as_import_declaration().module_specifier;
-    sonar::is_string_literal(source) && is_testing_library_module(source.text(), allow_subpath_import)
+    sonar::is_string_literal(source)
+        && is_testing_library_module(source.text(), allow_subpath_import)
 }
 
 fn is_testing_library_module(module_name: &str, allow_subpath_import: bool) -> bool {

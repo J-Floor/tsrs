@@ -268,10 +268,8 @@ impl Runner<'_, '_> {
             return false;
         }
         for &definition in definitions {
-            if matches!(
-                definition.kind(),
-                Kind::InterfaceDeclaration | Kind::TypeAliasDeclaration
-            ) {
+            if matches!(definition.kind(), Kind::InterfaceDeclaration | Kind::TypeAliasDeclaration)
+            {
                 return true;
             }
         }
@@ -346,14 +344,12 @@ impl Runner<'_, '_> {
                     state,
                 ));
                 if definition.kind() == Kind::InterfaceDeclaration {
-                    call_signature_states.extend(
-                        self.get_interface_call_signature_boolean_states(
-                            definition,
-                            &definition_state,
-                            get_return_type_boolean_state,
-                            &next_visited,
-                        ),
-                    );
+                    call_signature_states.extend(self.get_interface_call_signature_boolean_states(
+                        definition,
+                        &definition_state,
+                        get_return_type_boolean_state,
+                        &next_visited,
+                    ));
                 } else if definition.kind() == Kind::TypeAliasDeclaration {
                     for return_type in self.get_call_signature_return_types(
                         definition.type_node(),
@@ -386,9 +382,9 @@ impl Runner<'_, '_> {
             return Vec::new();
         };
         match node.kind() {
-            Kind::FunctionType => node.type_node().map_or_else(Vec::new, |ret| {
-                vec![resolve_type_parameter_type(ret, state)]
-            }),
+            Kind::FunctionType => node
+                .type_node()
+                .map_or_else(Vec::new, |ret| vec![resolve_type_parameter_type(ret, state)]),
             Kind::TypeLiteral => {
                 let mut return_types = Vec::new();
                 for &member in members_of(node) {
@@ -468,11 +464,8 @@ impl Runner<'_, '_> {
         state: &TypeState,
         visited_ranges: &FxHashSet<P<Node>>,
     ) -> Vec<TypeBinding> {
-        let definition_state = state.with_type_parameters(get_type_parameter_types(
-            definition,
-            type_arguments,
-            state,
-        ));
+        let definition_state =
+            state.with_type_parameters(get_type_parameter_types(definition, type_arguments, state));
         if definition.kind() == Kind::InterfaceDeclaration {
             return self.get_call_signature_return_types(
                 Some(definition),
@@ -613,9 +606,8 @@ impl Runner<'_, '_> {
             let mut states = Vec::new();
             for &member in type_members(node) {
                 if !nullish_type_annotation(member) || !state.allow_nullish {
-                    states.push(
-                        self.get_promised_type_annotation_boolean_state(Some(member), state),
-                    );
+                    states
+                        .push(self.get_promised_type_annotation_boolean_state(Some(member), state));
                 }
             }
             return combine_boolean_states(&states);
@@ -633,18 +625,16 @@ impl Runner<'_, '_> {
                 }
                 let mut states = Vec::with_capacity(callable_types.len());
                 for member in callable_types {
-                    states.push(
-                        self.get_promised_type_annotation_boolean_state(Some(member), state),
-                    );
+                    states
+                        .push(self.get_promised_type_annotation_boolean_state(Some(member), state));
                 }
                 return combine_boolean_states(&states);
             }
             let mut states = Vec::new();
             for &member in type_members(node) {
                 if self.is_promised_type_annotation(Some(member), state, &FxHashSet::default()) {
-                    states.push(
-                        self.get_promised_type_annotation_boolean_state(Some(member), state),
-                    );
+                    states
+                        .push(self.get_promised_type_annotation_boolean_state(Some(member), state));
                 }
             }
             if states.is_empty() {
@@ -693,10 +683,8 @@ impl Runner<'_, '_> {
         state: &TypeState,
     ) -> BooleanState {
         if let Some(binding) = get_type_parameter_resolution(Some(node), state) {
-            return self.get_promised_type_annotation_boolean_state(
-                Some(binding.node),
-                &binding.state,
-            );
+            return self
+                .get_promised_type_annotation_boolean_state(Some(binding.node), &binding.state);
         }
         let type_arguments = get_type_arguments(Some(node));
         if self.is_global_promise_type_reference(Some(node)) {
@@ -802,9 +790,9 @@ impl Runner<'_, '_> {
                         self.is_promised_type_annotation(Some(member), state, visited)
                     });
                 }
-                type_members(node).iter().any(|&member| {
-                    self.is_promised_type_annotation(Some(member), state, visited)
-                })
+                type_members(node)
+                    .iter()
+                    .any(|&member| self.is_promised_type_annotation(Some(member), state, visited))
             }
             Kind::TypeLiteral => {
                 let call_signatures: Vec<P<Node>> = members_of(node)
@@ -828,9 +816,9 @@ impl Runner<'_, '_> {
                 if members.is_empty() {
                     return false;
                 }
-                members.into_iter().all(|member| {
-                    self.is_promised_type_annotation(Some(member), state, visited)
-                })
+                members
+                    .into_iter()
+                    .all(|member| self.is_promised_type_annotation(Some(member), state, visited))
             }
             Kind::TypeReference => self.is_promised_type_reference(node, state, visited),
             _ => false,
@@ -988,14 +976,14 @@ impl Runner<'_, '_> {
                 if members.is_empty() {
                     return false;
                 }
-                return members.into_iter().all(|member| {
-                    self.is_callable_type_annotation(Some(member), state, visited)
-                });
+                return members
+                    .into_iter()
+                    .all(|member| self.is_callable_type_annotation(Some(member), state, visited));
             }
             Kind::IntersectionType => {
-                return type_members(node).iter().any(|&member| {
-                    self.is_callable_type_annotation(Some(member), state, visited)
-                });
+                return type_members(node)
+                    .iter()
+                    .any(|&member| self.is_callable_type_annotation(Some(member), state, visited));
             }
             Kind::TypeReference => {}
             _ => return false,

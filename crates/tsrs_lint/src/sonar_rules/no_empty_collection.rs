@@ -6,7 +6,9 @@ use tsrs_core::P;
 use crate::protocol::RuleMessage;
 use crate::rule::{Listener, Rule, RuleContext};
 use crate::sonar_rules::shared as sonar;
-use crate::sonar_rules::shared::{DefinitionType, Reference, ScopeId, ScopeManager, ScopeType, VariableId};
+use crate::sonar_rules::shared::{
+    DefinitionType, Reference, ScopeId, ScopeManager, ScopeType, VariableId,
+};
 
 const STRICTLY_READING_METHODS: &[&str] = &[
     // non-additive mutator methods (array)

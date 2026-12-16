@@ -14,6 +14,8 @@ permissions:
 
 jobs:
   prepare:
+    # The nightly comparison is upstream's: forks (J-Floor/tsrs) skip it, and the jobs after it skip with it.
+    if: github.repository == 'oxc-project/tsrs'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     outputs:

@@ -18,8 +18,8 @@ pub use assertion_detection::*;
 pub use assertion_frameworks::*;
 pub use assertions::*;
 pub use ava::{
-    ava_extract_test_case, ava_get_async_assertion_node, ava_get_test_declaration, ava_is_assertion,
-    ava_is_enabled,
+    ava_extract_test_case, ava_get_async_assertion_node, ava_get_test_declaration,
+    ava_is_assertion, ava_is_enabled,
 };
 pub use expect_call_chain::{
     CallChain, CallChainSegment, collect_call_chain, unwrap_chain_expression,

@@ -15,16 +15,13 @@ use super::expect_call_chain::{
 const JEST_LIKE_MODULES: &[&str] = &["vitest", "bun:test", "@jest/globals"];
 const JEST_LIKE_GLOBAL_MODULES: &[&str] = &["jest"];
 const JASMINE_MODULES: &[&str] = &["jasmine"];
-const JASMINE_GLOBAL_MODULES: &[&str] = &["jasmine", "jasmine-core", "jasmine-node", "karma-jasmine"];
+const JASMINE_GLOBAL_MODULES: &[&str] =
+    &["jasmine", "jasmine-core", "jasmine-node", "karma-jasmine"];
 const PLAYWRIGHT_MODULES: &[&str] = &["@playwright/test"];
-const CHAI_LIKE_GLOBAL_MODULES: &[&str] = &[
-    "chai",
-    "chai/register-assert",
-    "chai/register-expect",
-    "chai/register-should",
-    "cypress",
-];
-const NODE_ASSERT_MODULES: &[&str] = &["assert", "node:assert", "assert/strict", "node:assert/strict"];
+const CHAI_LIKE_GLOBAL_MODULES: &[&str] =
+    &["chai", "chai/register-assert", "chai/register-expect", "chai/register-should", "cypress"];
+const NODE_ASSERT_MODULES: &[&str] =
+    &["assert", "node:assert", "assert/strict", "node:assert/strict"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AssertionPredicate {
@@ -298,7 +295,8 @@ fn get_node_js_assert_call(ctx: &mut RuleContext<'_>, node: P<Node>) -> Option<N
         });
     }
 
-    if sonar::is_method_call(node) && sonar::is_identifier(sonar::member_object(callee), &["assert"])
+    if sonar::is_method_call(node)
+        && sonar::is_identifier(sonar::member_object(callee), &["assert"])
     {
         let property = sonar::member_property(callee)?;
         let method = get_node_js_assert_method_from_name(property.text())?;

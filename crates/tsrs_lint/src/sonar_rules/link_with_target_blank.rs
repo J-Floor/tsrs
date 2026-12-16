@@ -57,10 +57,7 @@ impl Rule for LinkWithTargetBlank {
             return;
         }
 
-        if args
-            .get(REQUIRED_OPTION_INDEX)
-            .is_none_or(|&arg| !has_required_option(ctx, arg))
-        {
+        if args.get(REQUIRED_OPTION_INDEX).is_none_or(|&arg| !has_required_option(ctx, arg)) {
             ctx.report_node(property, build_missing_noopener_message());
         }
     }

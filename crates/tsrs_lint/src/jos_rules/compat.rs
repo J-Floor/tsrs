@@ -84,17 +84,17 @@ fn parse_config(options: &Value) -> Result<Config, String> {
 
     let Some(Value::Object(targets)) = map.get("targets") else {
         return Err(
-            r#"targets must be {"chrome": <version>}; no other browser is supported"#.into(),
+            r#"targets must be {"chrome": <version>}; no other browser is supported"#.into()
         );
     };
     let Some(version) = targets.get("chrome") else {
         return Err(
-            r#"targets must be {"chrome": <version>}; no other browser is supported"#.into(),
+            r#"targets must be {"chrome": <version>}; no other browser is supported"#.into()
         );
     };
     if targets.len() != 1 {
         return Err(
-            r#"targets must be {"chrome": <version>}; no other browser is supported"#.into(),
+            r#"targets must be {"chrome": <version>}; no other browser is supported"#.into()
         );
     }
     let text = chrome_version_text(version)?;
@@ -181,11 +181,7 @@ fn chrome_version_text(version: &Value) -> Result<String, String> {
 
 /// Formats a finite `f64` like Go's `strconv.FormatFloat(n, 'f', -1, 64)`.
 fn format_float_go_f(n: f64) -> String {
-    if n.fract() == 0.0 && n.abs() < 1e15 {
-        format!("{}", n as i64)
-    } else {
-        format!("{n}")
-    }
+    if n.fract() == 0.0 && n.abs() < 1e15 { format!("{}", n as i64) } else { format!("{n}") }
 }
 
 fn coerce(s: &str) -> Option<[i32; 3]> {
@@ -427,11 +423,7 @@ impl CompatChecker<'_> {
         }
         let is_browser_global = browser_global_set().contains(object_name);
         let dotted = format!("{object_name}.{property}");
-        let mut row = self
-            .rules
-            .member
-            .get(&dotted)
-            .or_else(|| self.rules.member.get(object_name));
+        let mut row = self.rules.member.get(&dotted).or_else(|| self.rules.member.get(object_name));
         if row.is_none() && is_browser_global {
             row = self.rules.member.find_casing(object_name, property);
         }
@@ -448,9 +440,7 @@ impl CompatChecker<'_> {
 
     fn on_literal(&mut self, node: P<Node>) {
         let mut is_regexp = node.kind() == Kind::RegularExpressionLiteral;
-        if !is_regexp
-            && let Some(parent) = es_parent(node)
-        {
+        if !is_regexp && let Some(parent) = es_parent(node) {
             is_regexp = match parent.kind() {
                 Kind::CallExpression => {
                     ident_text(unparen(parent.as_call_expression().expression)) == "RegExp"
@@ -578,9 +568,7 @@ fn identifier_declares(id: P<Node>) -> bool {
                 && heritage.as_heritage_clause().token == Kind::ExtendsKeyword
                 && heritage.parent().is_some_and(|p| p.kind() == Kind::ClassDeclaration)
         }
-        Kind::VariableDeclaration => {
-            parent.parent().is_none_or(|p| p.kind() != Kind::CatchClause)
-        }
+        Kind::VariableDeclaration => parent.parent().is_none_or(|p| p.kind() != Kind::CatchClause),
         Kind::MethodDeclaration | Kind::GetAccessor | Kind::SetAccessor => {
             parent.parent().is_some_and(|p| p.kind() == Kind::ObjectLiteralExpression)
         }

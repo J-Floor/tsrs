@@ -22,10 +22,9 @@ pub fn is_function_like_boundary(node: P<Node>) -> bool {
     match node.kind() {
         Kind::FunctionExpression | Kind::ArrowFunction => true,
         Kind::FunctionDeclaration => node.body().is_some(),
-        Kind::MethodDeclaration
-        | Kind::GetAccessor
-        | Kind::SetAccessor
-        | Kind::Constructor => !ast::has_abstract_modifier(node),
+        Kind::MethodDeclaration | Kind::GetAccessor | Kind::SetAccessor | Kind::Constructor => {
+            !ast::has_abstract_modifier(node)
+        }
         _ => false,
     }
 }
@@ -41,10 +40,9 @@ pub fn is_identifier(node: Option<P<Node>>, values: &[&str]) -> bool {
 /// `isTypeOnlyImport(node)` for an `ImportDeclaration` or `ImportEqualsDeclaration`.
 pub fn is_type_only_import(node: P<Node>) -> bool {
     match node.kind() {
-        Kind::ImportDeclaration => node
-            .as_import_declaration()
-            .import_clause
-            .is_some_and(|clause| clause.is_type_only()),
+        Kind::ImportDeclaration => {
+            node.as_import_declaration().import_clause.is_some_and(|clause| clause.is_type_only())
+        }
         Kind::ImportEqualsDeclaration => node.is_type_only(),
         _ => false,
     }
@@ -343,11 +341,7 @@ pub fn resolve_identifiers(node: P<Node>, accept_shorthand: bool) -> Vec<P<Node>
     identifiers
 }
 
-fn resolve_identifiers_acc(
-    node: P<Node>,
-    identifiers: &mut Vec<P<Node>>,
-    accept_shorthand: bool,
-) {
+fn resolve_identifiers_acc(node: P<Node>, identifiers: &mut Vec<P<Node>>, accept_shorthand: bool) {
     match node.kind() {
         Kind::Identifier => identifiers.push(node),
         Kind::Parameter => {
@@ -387,15 +381,15 @@ fn resolve_identifiers_acc(
                 match property.kind() {
                     Kind::PropertyAssignment => {
                         resolve_identifiers_acc(
-                            assignment_target_left(property.as_property_assignment().initializer.get()),
+                            assignment_target_left(
+                                property.as_property_assignment().initializer.get(),
+                            ),
                             identifiers,
                             accept_shorthand,
                         );
                     }
                     Kind::ShorthandPropertyAssignment => {
-                        if accept_shorthand
-                            && let Some(name) = property.name()
-                        {
+                        if accept_shorthand && let Some(name) = property.name() {
                             resolve_identifiers_acc(name, identifiers, accept_shorthand);
                         }
                     }
@@ -658,7 +652,9 @@ pub fn literal_to_string(node: P<Node>) -> String {
 
 fn bigint_literal_string(text: &str) -> String {
     let cleaned = text.trim_end_matches('n').replace('_', "");
-    let (radix, digits) = if let Some(rest) = cleaned.strip_prefix("0x").or_else(|| cleaned.strip_prefix("0X")) {
+    let (radix, digits) = if let Some(rest) =
+        cleaned.strip_prefix("0x").or_else(|| cleaned.strip_prefix("0X"))
+    {
         (16u32, rest)
     } else if let Some(rest) = cleaned.strip_prefix("0o").or_else(|| cleaned.strip_prefix("0O")) {
         (8u32, rest)
@@ -787,7 +783,9 @@ fn is_function_like_with_body(node: P<Node>) -> bool {
 /// `ESTree` `Property.value` for a TS object literal member.
 pub fn property_value(property: P<Node>) -> Option<P<Node>> {
     match property.kind() {
-        Kind::PropertyAssignment => Some(unparen(property.as_property_assignment().initializer.get())),
+        Kind::PropertyAssignment => {
+            Some(unparen(property.as_property_assignment().initializer.get()))
+        }
         Kind::ShorthandPropertyAssignment => property.name(),
         Kind::MethodDeclaration | Kind::GetAccessor | Kind::SetAccessor => Some(property),
         _ => None,
@@ -829,7 +827,10 @@ fn literal_value_equals(literal: P<Node>, expected: LiteralPropertyValue<'_>) ->
         (Kind::FalseKeyword, LiteralPropertyValue::Bool(b)) => !b,
         (Kind::NullKeyword, LiteralPropertyValue::Null) => true,
         (Kind::NumericLiteral, LiteralPropertyValue::Number(f)) => {
-            #[expect(clippy::float_cmp, reason = "exact JS === comparison on numeric literal value")]
+            #[expect(
+                clippy::float_cmp,
+                reason = "exact JS === comparison on numeric literal value"
+            )]
             let eq = jsnum::from_string(literal.text()).0 == f;
             eq
         }

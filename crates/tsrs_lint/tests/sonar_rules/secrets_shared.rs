@@ -85,7 +85,10 @@ const KNOWN_NON_SECRETS: &[(&str, &str)] = &[
     ("~1.4.5-alpha", "STRUCTURED_FORMAT"),
     ("4.0.9(@types/node@22.13.4)", "STRUCTURED_FORMAT"),
     ("oci://localhost:5001", "STRUCTURED_FORMAT"),
-    ("https://svc:Xk9Lm2Qp7Rs4Tv1Wz0@db.internal:5432/Xk9Lm2Qp7Rs4Tv1Wz0?token=Xk9Lm2Qp7Rs4Tv1Wz0#Xk9Lm2Qp7Rs4Tv1Wz0", "STRUCTURED_FORMAT"),
+    (
+        "https://svc:Xk9Lm2Qp7Rs4Tv1Wz0@db.internal:5432/Xk9Lm2Qp7Rs4Tv1Wz0?token=Xk9Lm2Qp7Rs4Tv1Wz0#Xk9Lm2Qp7Rs4Tv1Wz0",
+        "STRUCTURED_FORMAT",
+    ),
 ];
 
 const SECRET_CANDIDATES: &[&str] = &[
@@ -267,7 +270,11 @@ const JS_DIFFERENTIAL_CASES: &[(&str, &[usize], bool)] = &[
     ("~1.4.5-alpha", &[41], false),
     ("4.0.9(@types/node@22.13.4)", &[42], false),
     ("oci://localhost:5001", &[43], false),
-    ("https://svc:Xk9Lm2Qp7Rs4Tv1Wz0@db.internal:5432/Xk9Lm2Qp7Rs4Tv1Wz0?token=Xk9Lm2Qp7Rs4Tv1Wz0#Xk9Lm2Qp7Rs4Tv1Wz0", &[43], false),
+    (
+        "https://svc:Xk9Lm2Qp7Rs4Tv1Wz0@db.internal:5432/Xk9Lm2Qp7Rs4Tv1Wz0?token=Xk9Lm2Qp7Rs4Tv1Wz0#Xk9Lm2Qp7Rs4Tv1Wz0",
+        &[43],
+        false,
+    ),
     ("Xk9Lm2Qp7Rs4Tv1Wz0", &[], false),
     ("9f8e7d6c5b4a392817", &[], false),
     ("Tr0ub4dor&3xpl0!t", &[], false),
@@ -304,7 +311,11 @@ const JS_DIFFERENTIAL_CASES: &[(&str, &[usize], bool)] = &[
     ("@variable\u{017F}('ho\u{017F}t')", &[], false),
     ("/var/key\u{017F}/g\u{017F}a-key.j\u{017F}on", &[], false),
     ("/var/\u{212A}eys/gsa-\u{212A}ey.json", &[], false),
-    ("http\u{017F}://\u{017F}vc:Xk9Lm2Qp7R\u{017F}4Tv1Wz0@db.internal:5432/Xk9Lm2Qp7R\u{017F}4Tv1Wz0?token=Xk9Lm2Qp7R\u{017F}4Tv1Wz0#Xk9Lm2Qp7R\u{017F}4Tv1Wz0", &[], false),
+    (
+        "http\u{017F}://\u{017F}vc:Xk9Lm2Qp7R\u{017F}4Tv1Wz0@db.internal:5432/Xk9Lm2Qp7R\u{017F}4Tv1Wz0?token=Xk9Lm2Qp7R\u{017F}4Tv1Wz0#Xk9Lm2Qp7R\u{017F}4Tv1Wz0",
+        &[],
+        false,
+    ),
 ];
 
 const V8_LOG_RATIONAL_CASES: &[(f64, f64, u64)] = &[
@@ -396,7 +407,10 @@ const SHANNON_ENTROPY_CASES: &[(&str, u64)] = &[
     ("bacababcbbaabcabbabbcacbbaacabacababca", 0x3ff8_82e9_cdb9_b568_u64),
     ("aaaaaaaaaaaaababababababbabbaaaaabbbab", 0x3fed_a880_7421_30aa_u64),
     ("aaabbabaa", 0x3fed_62ad_f1ea_257b_u64),
-    ("\u{1F600}###\u{00E9}a#\u{00E9}##1\u{1F600}\u{1F600}aa\u{00E9}##1aa1a\u{1F600}a#\u{1F600}\u{00E9}#\u{00E9}\u{00E9}aa\u{1F600}#", 0x4000_9daf_be86_2e14_u64),
+    (
+        "\u{1F600}###\u{00E9}a#\u{00E9}##1\u{1F600}\u{1F600}aa\u{00E9}##1aa1a\u{1F600}a#\u{1F600}\u{00E9}#\u{00E9}\u{00E9}aa\u{1F600}#",
+        0x4000_9daf_be86_2e14_u64,
+    ),
     ("cbaaacbcbcacabcbcaccb", 0x3ff8_e810_dd1a_6e09_u64),
     ("11a1aaa1baaa1aa1abb1ab111abbb1b", 0x3ff9_0927_a98f_e387_u64),
     ("7ge6gbjd3h46h2h3", 0x400a_9f5f_d8a9_063f_u64),
@@ -507,11 +521,7 @@ fn test_differential_against_javascript() {
             let got = p.is_match(value);
             any_pattern = any_pattern || got;
             let want = expected_indices.contains(&i);
-            assert_eq!(
-                got, want,
-                "pattern {i} {:?} on {value:?}: got {got}, JS {want}",
-                p.source
-            );
+            assert_eq!(got, want, "pattern {i} {:?} on {value:?}: got {got}, JS {want}", p.source);
         }
         assert_eq!(
             is_excluded_secret_value(value),
@@ -567,11 +577,7 @@ fn test_match_at_most_five_chars() {
         ("\u{00E9}", true),
     ];
     for &(input, want) in cases {
-        assert_eq!(
-            match_at_most_five_chars(input),
-            want,
-            "match_at_most_five_chars({input:?})"
-        );
+        assert_eq!(match_at_most_five_chars(input), want, "match_at_most_five_chars({input:?})");
     }
 }
 
@@ -672,11 +678,7 @@ fn test_exact_match_uses_js_lower_case() {
         ("", true), // "" is excluded by ^.{0,5}$
     ];
     for &(input, want) in cases {
-        assert_eq!(
-            is_excluded_secret_value(input),
-            want,
-            "is_excluded_secret_value({input:?})"
-        );
+        assert_eq!(is_excluded_secret_value(input), want, "is_excluded_secret_value({input:?})");
     }
     // Exact set alone: U+0130 lower-cases to i + U+0307 in JS, not plain i.
     assert!(

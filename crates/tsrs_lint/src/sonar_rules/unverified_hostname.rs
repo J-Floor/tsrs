@@ -143,9 +143,7 @@ fn check_sensitive_argument(
         secondary_locations.push(sonar::to_secondary_location(ctx.source_file, prop, ""));
         should_report = true;
     }
-    if should_report
-        && let Some(callee) = call_expression.expression().map(sonar::unparen)
-    {
+    if should_report && let Some(callee) = call_expression.expression().map(sonar::unparen) {
         sonar::report_node(ctx, callee, build_message(), &secondary_locations);
     }
 }

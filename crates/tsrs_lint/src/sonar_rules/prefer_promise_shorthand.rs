@@ -98,12 +98,20 @@ fn check_executor(new_expr: P<Node>, executor: P<Node>, ctx: &mut RuleContext<'_
         let file = ctx.source_file;
         let arg_range = trim_node_range(file, arg);
         let arg_text = file.text()[arg_range.pos as usize..arg_range.end as usize].to_owned();
-        ctx.report_node_with_suggestions(report_callee, build_promise_action_message(action), || {
-            vec![Suggestion {
-                message: build_suggest_promise_action_message(action),
-                fixes: vec![replace_node(file, new_expr, format!("Promise.{action}({arg_text})"))],
-            }]
-        });
+        ctx.report_node_with_suggestions(
+            report_callee,
+            build_promise_action_message(action),
+            || {
+                vec![Suggestion {
+                    message: build_suggest_promise_action_message(action),
+                    fixes: vec![replace_node(
+                        file,
+                        new_expr,
+                        format!("Promise.{action}({arg_text})"),
+                    )],
+                }]
+            },
+        );
     }
 }
 

@@ -49,9 +49,8 @@ const mnemonic = 'Pigeons Petted Bushes Effectively Once Krusty Defeated Grapes'
 const mnemonicWallet = HDNodeWallet.fromPhrase(mnemonic);
 "#,
             vec![
-                ExpectedError::line("reviewBlockchainSeedPhrase", 19).with_description(
-                    "Revoke and change this seed phrase, as it is compromised.",
-                ),
+                ExpectedError::line("reviewBlockchainSeedPhrase", 19)
+                    .with_description("Revoke and change this seed phrase, as it is compromised."),
                 ExpectedError::line("reviewBlockchainSeedPhrase", 22),
                 ExpectedError::line("reviewBlockchainSeedPhrase", 25),
                 ExpectedError::line("reviewBlockchainSeedPhrase", 28),

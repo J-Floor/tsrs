@@ -6,7 +6,9 @@ use tsrs_core::P;
 use crate::protocol::{Range, RuleMessage};
 use crate::rule::{Listener, Rule, RuleContext, trim_node_range};
 use crate::sonar_rules::shared as sonar;
-use crate::sonar_rules::shared::{DefinitionType, Reference, ScopeId, ScopeManager, ScopeType, VariableId};
+use crate::sonar_rules::shared::{
+    DefinitionType, Reference, ScopeId, ScopeManager, ScopeType, VariableId,
+};
 
 fn build_unused_collection_message() -> RuleMessage {
     RuleMessage {
@@ -55,11 +57,7 @@ fn identifier_range(file: P<SourceFile>, name: P<Node>) -> Range {
     r
 }
 
-fn collect_unused_collections(
-    sm: &ScopeManager,
-    scope_id: ScopeId,
-    unused: &mut Vec<P<Node>>,
-) {
+fn collect_unused_collections(sm: &ScopeManager, scope_id: ScopeId, unused: &mut Vec<P<Node>>) {
     let scope = sm.scope(scope_id);
     if scope.scope_type != ScopeType::Global {
         for &var_id in &scope.variables {

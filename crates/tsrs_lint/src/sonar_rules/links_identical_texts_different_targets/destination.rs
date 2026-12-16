@@ -21,18 +21,16 @@ fn is_routing_fragment(hash: &str) -> bool {
 
 /// Normalizes an `href` destination for comparison across sibling links.
 pub fn normalize_destination(href: &str) -> String {
-    let (Some(url), Some(other_url)) = (parse_url(href, DUMMY_BASE_A), parse_url(href, DUMMY_BASE_B))
+    let (Some(url), Some(other_url)) =
+        (parse_url(href, DUMMY_BASE_A), parse_url(href, DUMMY_BASE_B))
     else {
         return href.to_owned();
     };
     // Asks the URL parser itself, so leading whitespace, `\\host` and the like are handled per WHATWG.
     let host_with_port = url.host_with_port();
     let is_base_independent = host_with_port == other_url.host_with_port();
-    let scheme = if is_base_independent {
-        normalize_scheme(&url.protocol())
-    } else {
-        String::new()
-    };
+    let scheme =
+        if is_base_independent { normalize_scheme(&url.protocol()) } else { String::new() };
     let authority = if is_base_independent && !host_with_port.is_empty() {
         format!("//{host_with_port}")
     } else {
@@ -79,11 +77,7 @@ impl UrlRecord {
         if !self.has_host {
             return String::new();
         }
-        if let Some(port) = self.port {
-            format!("{}:{port}", self.host)
-        } else {
-            self.host.clone()
-        }
+        if let Some(port) = self.port { format!("{}:{port}", self.host) } else { self.host.clone() }
     }
 
     fn pathname(&self) -> String {
@@ -219,10 +213,7 @@ fn is_normalized_windows_drive_letter(s: &str) -> bool {
 }
 
 fn starts_with_windows_drive_letter(chars: &[char]) -> bool {
-    if chars.len() < 2
-        || !chars[0].is_ascii_alphabetic()
-        || !matches!(chars[1], ':' | '|')
-    {
+    if chars.len() < 2 || !chars[0].is_ascii_alphabetic() || !matches!(chars[1], ':' | '|') {
         return false;
     }
     chars.len() == 2 || matches!(chars[2], '/' | '\\' | '?' | '#')
@@ -263,7 +254,8 @@ fn percent_decode(s: &str) -> Vec<u8> {
     while i < bytes.len() {
         if bytes[i] == b'%'
             && i + 2 < bytes.len()
-            && let (Some(hi), Some(lo)) = (hex_byte_value(bytes[i + 1]), hex_byte_value(bytes[i + 2]))
+            && let (Some(hi), Some(lo)) =
+                (hex_byte_value(bytes[i + 1]), hex_byte_value(bytes[i + 2]))
         {
             out.push((hi << 4) | lo);
             i += 3;
@@ -314,11 +306,8 @@ fn parse_host(input: &str, is_opaque: bool) -> Option<String> {
         return Some(percent_encode_string(input, EncodeSet::C0));
     }
     let decoded = String::from_utf8(percent_decode(input)).ok()?;
-    let domain = if decoded.is_ascii() {
-        decoded.to_ascii_lowercase()
-    } else {
-        decoded.to_lowercase()
-    };
+    let domain =
+        if decoded.is_ascii() { decoded.to_ascii_lowercase() } else { decoded.to_lowercase() };
     if domain.is_empty() || domain.chars().any(is_forbidden_domain_code_point) {
         return None;
     }
@@ -618,8 +607,7 @@ struct BasicUrlParser<'a> {
 
 fn basic_url_parse(input: &str, base: Option<&UrlRecord>) -> Option<UrlRecord> {
     let trimmed = input.trim_matches(|c: char| c <= '\u{0020}');
-    let chars: Vec<char> =
-        trimmed.chars().filter(|&c| !matches!(c, '\t' | '\n' | '\r')).collect();
+    let chars: Vec<char> = trimmed.chars().filter(|&c| !matches!(c, '\t' | '\n' | '\r')).collect();
     let parser = BasicUrlParser {
         chars,
         base,

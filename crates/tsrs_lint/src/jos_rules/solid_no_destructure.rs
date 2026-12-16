@@ -84,9 +84,7 @@ impl Rule for SolidNoDestructure {
 
     fn visit(&mut self, listener: Listener, node: P<Node>, context: &mut RuleContext<'_>) {
         match listener {
-            Listener::Enter(
-                Kind::JsxElement | Kind::JsxSelfClosingElement | Kind::JsxFragment,
-            ) => {
+            Listener::Enter(Kind::JsxElement | Kind::JsxSelfClosingElement | Kind::JsxFragment) => {
                 if let Some(has_jsx) = self.stack.last_mut() {
                     *has_jsx = true;
                 }
@@ -315,7 +313,8 @@ impl DestructureChecker<'_> {
             helpers.push(split_name);
         }
 
-        let orig_props = if has_defaults || (rest.is_some() && !self.v2) { "_props" } else { "props" };
+        let orig_props =
+            if has_defaults || (rest.is_some() && !self.v2) { "_props" } else { "props" };
         let rest_name = rest
             .and_then(|r| r.as_binding_element().name())
             .filter(|name| name.kind() == Kind::Identifier)
@@ -387,8 +386,11 @@ impl DestructureChecker<'_> {
             )
             .unwrap();
         } else if rest.is_some() {
-            writeln!(line, "  const [props, {rest_name}] = splitProps({orig_props}, {split_array});")
-                .unwrap();
+            writeln!(
+                line,
+                "  const [props, {rest_name}] = splitProps({orig_props}, {split_array});"
+            )
+            .unwrap();
         }
 
         if !line.is_empty() {
@@ -438,11 +440,7 @@ impl DestructureChecker<'_> {
             end: inner_range.pos,
             text: format!("{{\n{line}  return ("),
         });
-        edits.push(Edit {
-            start: inner_range.end,
-            end: inner_range.end,
-            text: ");\n}".to_owned(),
-        });
+        edits.push(Edit { start: inner_range.end, end: inner_range.end, text: ");\n}".to_owned() });
         edits
     }
 
@@ -599,8 +597,7 @@ fn info_of(element: P<Node>) -> Option<BindingInfo> {
     if local.kind() != Kind::Identifier {
         return None;
     }
-    let mut info =
-        BindingInfo { key: local, local, computed: false, init: binding.initializer() };
+    let mut info = BindingInfo { key: local, local, computed: false, init: binding.initializer() };
     if let Some(key) = binding.property_name() {
         if key.kind() == Kind::ComputedPropertyName {
             info.key = key.as_computed_property_name().expression;

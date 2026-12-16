@@ -252,7 +252,8 @@ impl UnusedNamedGroups {
         let Some(k_idx) = self.resolve(matcher, ctx) else {
             return;
         };
-        let Some(maybe_index) = sonar::get_value_of_expression(ctx, property, &sonar::is_literal, false)
+        let Some(maybe_index) =
+            sonar::get_value_of_expression(ctx, property, &sonar::is_literal, false)
         else {
             return;
         };
@@ -267,7 +268,10 @@ impl UnusedNamedGroups {
                 .iter_mut()
                 .enumerate()
                 .find(|(_, grp)| {
-                    #[expect(clippy::float_cmp, reason = "exact numeric literal index match from JS ===")]
+                    #[expect(
+                        clippy::float_cmp,
+                        reason = "exact numeric literal index match from JS ==="
+                    )]
                     let eq = (grp.index as f64) == index;
                     eq
                 })
@@ -404,7 +408,10 @@ fn extract_group_nodes(member_expr: P<Node>) -> Vec<P<Node>> {
         return Vec::new();
     };
     let (mut parent, mut is_chain) = ancestor_parent(member_expr);
-    while !is_chain && let Some(p) = parent && p.kind() == Kind::NonNullExpression {
+    while !is_chain
+        && let Some(p) = parent
+        && p.kind() == Kind::NonNullExpression
+    {
         (parent, is_chain) = ancestor_parent(p);
     }
     if is_chain {
@@ -420,9 +427,7 @@ fn extract_group_nodes(member_expr: P<Node>) -> Vec<P<Node>> {
                 && sonar::member_property(parent).is_some_and(|p| p.text() == "groups")
             {
                 let (gp, gp_chain) = ancestor_parent(parent);
-                if !gp_chain
-                    && let Some(gp) = gp
-                {
+                if !gp_chain && let Some(gp) = gp {
                     return extract_named_or_destructured_group_nodes(gp);
                 }
             }
@@ -485,10 +490,8 @@ fn prepare_secondaries(
         if let Some(loc) =
             regex::get_regexp_location(knowledge.node, &knowledge.regexp, grp.node, ctx, [0, 0])
         {
-            locations.push(sonar::to_secondary_location_range(
-                loc,
-                format!("{label} '{}'", grp.name),
-            ));
+            locations
+                .push(sonar::to_secondary_location_range(loc, format!("{label} '{}'", grp.name)));
         }
     }
     locations
@@ -547,12 +550,7 @@ fn make_regex_knowledge(node: P<Node>, regexp: RegexAst) -> RegexKnowledge {
                     resolved.first().copied().flatten() == Some(cg_id)
                 }
             });
-            groups.push(GroupKnowledge {
-                node: cg_id,
-                name: name.clone(),
-                used,
-                index: index + 1,
-            });
+            groups.push(GroupKnowledge { node: cg_id, name: name.clone(), used, index: index + 1 });
         }
     }
     RegexKnowledge { node, regexp, groups, matched: false }

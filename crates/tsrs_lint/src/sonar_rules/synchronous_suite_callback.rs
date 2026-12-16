@@ -138,7 +138,8 @@ impl SynchronousSuiteCallback {
             return AsyncSuiteOutcome::NoTopLevelAwait;
         };
 
-        if let Some(outcome) = Self::try_report_awaited_async_helper_call(ctx, callback, top_level_await)
+        if let Some(outcome) =
+            Self::try_report_awaited_async_helper_call(ctx, callback, top_level_await)
         {
             return outcome;
         }
@@ -237,8 +238,8 @@ impl SynchronousSuiteCallback {
     }
 
     fn should_skip_helper_resolution(&self, ctx: &mut RuleContext<'_>, call: P<Node>) -> bool {
-        let is_known_framework_registration =
-            get_mocha_callee_parts(sonar::callee(call)).is_some_and(|parts| {
+        let is_known_framework_registration = get_mocha_callee_parts(sonar::callee(call))
+            .is_some_and(|parts| {
                 TEST_FRAMEWORK_STRUCTURE_FUNCTIONS.contains(&parts.base.text())
                     && is_supported_framework_construct(ctx, parts.base)
             });

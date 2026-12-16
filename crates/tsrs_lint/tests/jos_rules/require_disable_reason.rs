@@ -20,13 +20,10 @@ fn require_disable_reason_matches_go_tests() {
         ),
         ValidCase::new("/* oxlint-disable -- reason on\n\t\t  the next line */", "case.ts"),
         ValidCase::new("/* oxlint-enable */", "case.ts"),
-        
-        
         ValidCase::new("// we used to write eslint-disable here, but no more", "case.ts"),
         ValidCase::new("// see the oxlint-disable docs before you add one", "case.ts"),
         ValidCase::new("/* the oxlint-disable word mid-sentence is prose */", "case.ts"),
         ValidCase::new("// oxlint-enable", "case.ts"),
-        
         ValidCase::new("// oxlint-disable--x", "case.ts"),
         ValidCase::new("// oxlint-disable: no-console", "case.ts"),
         ValidCase::new("//oxlint-disabled-later", "case.ts"),
@@ -106,11 +103,7 @@ fn require_disable_reason_matches_go_tests() {
             "case.ts",
             vec![ExpectedError::id("missingReason")],
         ),
-        InvalidCase::new(
-            "//oxlint-disable",
-            "case.ts",
-            vec![ExpectedError::id("missingReason")],
-        ),
+        InvalidCase::new("//oxlint-disable", "case.ts", vec![ExpectedError::id("missingReason")]),
         InvalidCase::new(
             "// tsgolint-disable must-use-result",
             "case.ts",

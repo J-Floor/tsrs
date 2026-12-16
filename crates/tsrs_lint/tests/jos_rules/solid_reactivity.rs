@@ -282,13 +282,50 @@ fn solid_reactivity_regressions_match_go_tests() {
     ];
 
     let invalid = vec![
-        InvalidCase::new("import { createSignal } from \"solid-js\";\nexport function Late() {\n  let late: () => number;\n  [late] = createSignal(2);\n  const l = late();\n  return <div>{l}</div>;\n}", "react.tsx", vec![err_line("noWrite", 4), err_line("untrackedReactive", 5)]),
-        InvalidCase::new("import { createSignal } from \"solid-js\";\nexport function Late() {\n  let late: () => number;\n  [late] = createSignal(2);\n  return <div>{late()}</div>;\n}", "react.tsx", vec![err_line("noWrite", 4)]),
-        InvalidCase::new("import { createStore, createSignal, useTransition, createOptimistic, createOptimisticStore } from \"solid-js\";\nexport function Late() {\n  let late: () => number;\n  let st: any;\n  let tr: any;\n  let op: any;\n  let ops: any;\n  [late] = createSignal(2);\n  [st] = createStore({ a: 1 });\n  [tr] = useTransition();\n  [op] = createOptimistic(0);\n  [ops] = createOptimisticStore({});\n  const l = late();\n  const m = op();\n  return <div>{l}{m}{st.a}{tr}{ops.a}</div>;\n}", "react.tsx", vec![err_line("noWrite", 8), err_line("noWrite", 9), err_line("noWrite", 10), err_line("noWrite", 11), err_line("noWrite", 12), err_line("untrackedReactive", 13), err_line("untrackedReactive", 14), err_line("badSignal", 15)]),
-        InvalidCase::new("import { createSignal } from \"solid-js\";\nexport function A() {\n  const [count] = createSignal(0);\n  const v = count();\n  return <div>{v}</div>;\n}\nimport { createSignal as cs2 } from \"solid-js\";\nexport const B = cs2;", "react.tsx", vec![err_line("untrackedReactive", 4)]),
-        InvalidCase::new("import { createSignal as a } from \"solid-js\";\nimport { createSignal } from \"solid-js\";\nexport function A() {\n  const [count] = createSignal(0);\n  const v = count();\n  return <div>{v}</div>;\n}", "react.tsx", vec![err_line("untrackedReactive", 5)]),
-        InvalidCase::new("import { createSignal as a } from \"solid-js\";\nexport function A() {\n  const [count] = a(0);\n  const v = count();\n  return <div>{v}</div>;\n}\nimport { createSignal } from \"solid-js\";", "react.tsx", vec![err_line("untrackedReactive", 4)]),
-        InvalidCase::new("import { createSignal } from \"solid-js\";\nexport function A() {\n  const [count] = createSignal(0);\n  return <input value={count} />;\n}", "react.tsx", vec![err_line("badSignal", 4)]),
+        InvalidCase::new(
+            "import { createSignal } from \"solid-js\";\nexport function Late() {\n  let late: () => number;\n  [late] = createSignal(2);\n  const l = late();\n  return <div>{l}</div>;\n}",
+            "react.tsx",
+            vec![err_line("noWrite", 4), err_line("untrackedReactive", 5)],
+        ),
+        InvalidCase::new(
+            "import { createSignal } from \"solid-js\";\nexport function Late() {\n  let late: () => number;\n  [late] = createSignal(2);\n  return <div>{late()}</div>;\n}",
+            "react.tsx",
+            vec![err_line("noWrite", 4)],
+        ),
+        InvalidCase::new(
+            "import { createStore, createSignal, useTransition, createOptimistic, createOptimisticStore } from \"solid-js\";\nexport function Late() {\n  let late: () => number;\n  let st: any;\n  let tr: any;\n  let op: any;\n  let ops: any;\n  [late] = createSignal(2);\n  [st] = createStore({ a: 1 });\n  [tr] = useTransition();\n  [op] = createOptimistic(0);\n  [ops] = createOptimisticStore({});\n  const l = late();\n  const m = op();\n  return <div>{l}{m}{st.a}{tr}{ops.a}</div>;\n}",
+            "react.tsx",
+            vec![
+                err_line("noWrite", 8),
+                err_line("noWrite", 9),
+                err_line("noWrite", 10),
+                err_line("noWrite", 11),
+                err_line("noWrite", 12),
+                err_line("untrackedReactive", 13),
+                err_line("untrackedReactive", 14),
+                err_line("badSignal", 15),
+            ],
+        ),
+        InvalidCase::new(
+            "import { createSignal } from \"solid-js\";\nexport function A() {\n  const [count] = createSignal(0);\n  const v = count();\n  return <div>{v}</div>;\n}\nimport { createSignal as cs2 } from \"solid-js\";\nexport const B = cs2;",
+            "react.tsx",
+            vec![err_line("untrackedReactive", 4)],
+        ),
+        InvalidCase::new(
+            "import { createSignal as a } from \"solid-js\";\nimport { createSignal } from \"solid-js\";\nexport function A() {\n  const [count] = createSignal(0);\n  const v = count();\n  return <div>{v}</div>;\n}",
+            "react.tsx",
+            vec![err_line("untrackedReactive", 5)],
+        ),
+        InvalidCase::new(
+            "import { createSignal as a } from \"solid-js\";\nexport function A() {\n  const [count] = a(0);\n  const v = count();\n  return <div>{v}</div>;\n}\nimport { createSignal } from \"solid-js\";",
+            "react.tsx",
+            vec![err_line("untrackedReactive", 4)],
+        ),
+        InvalidCase::new(
+            "import { createSignal } from \"solid-js\";\nexport function A() {\n  const [count] = createSignal(0);\n  return <input value={count} />;\n}",
+            "react.tsx",
+            vec![err_line("badSignal", 4)],
+        ),
     ];
 
     run_rule_tester(&fixture_dir, "solid-reactivity", &valid, &invalid);

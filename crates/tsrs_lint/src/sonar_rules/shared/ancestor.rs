@@ -34,7 +34,10 @@ pub fn ancestors_chain(node: P<Node>, boundary_kinds: &[Kind]) -> Vec<P<Node>> {
     ancestors_chain_until(node, |ancestor| boundary_kinds.contains(&ancestor.kind()))
 }
 
-fn ancestors_chain_until(node: P<Node>, mut is_boundary: impl FnMut(P<Node>) -> bool) -> Vec<P<Node>> {
+fn ancestors_chain_until(
+    node: P<Node>,
+    mut is_boundary: impl FnMut(P<Node>) -> bool,
+) -> Vec<P<Node>> {
     let mut chain = Vec::new();
     let mut current = estree_parent(node);
     while let Some(curr) = current {

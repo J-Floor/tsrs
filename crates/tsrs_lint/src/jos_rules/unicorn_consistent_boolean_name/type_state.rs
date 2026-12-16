@@ -56,7 +56,10 @@ impl TypeState {
     }
 
     /// `{...typeState, typeParameterTypes}`.
-    pub(super) fn with_type_parameters(&self, type_parameter_types: BTreeMap<String, TypeBinding>) -> Self {
+    pub(super) fn with_type_parameters(
+        &self,
+        type_parameter_types: BTreeMap<String, TypeBinding>,
+    ) -> Self {
         let mut next = self.clone();
         next.type_parameter_types = Rc::new(type_parameter_types);
         next
@@ -259,7 +262,10 @@ impl Runner<'_, '_> {
     }
 
     /// Upstream `hasMissingRequiredTypeArguments`.
-    pub(super) fn has_missing_required_type_arguments(&mut self, mut node: Option<P<Node>>) -> bool {
+    pub(super) fn has_missing_required_type_arguments(
+        &mut self,
+        mut node: Option<P<Node>>,
+    ) -> bool {
         while let Some(n) = node {
             if n.kind() != Kind::ParenthesizedType {
                 break;

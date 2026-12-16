@@ -7,9 +7,7 @@ use tsrs_core::P;
 use crate::protocol::RuleMessage;
 use crate::rule::{Listener, Rule, RuleContext, replace_node};
 use crate::sonar_rules::shared as sonar;
-use crate::sonar_rules::shared::testinglibrary::{
-    self, DirectTestingLibraryBindingOptions,
-};
+use crate::sonar_rules::shared::testinglibrary::{self, DirectTestingLibraryBindingOptions};
 
 fn build_throwing_query_message() -> RuleMessage {
     RuleMessage {

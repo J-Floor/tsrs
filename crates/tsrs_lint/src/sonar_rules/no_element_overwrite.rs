@@ -20,8 +20,7 @@ struct KeyWriteCollectionUsage {
 }
 
 fn is_used(tokens: &mut TokenCache, value: P<Node>, expression: P<Node>) -> bool {
-    let value_tokens: Vec<String> =
-        tokens.tokens(value).iter().map(|t| t.value.clone()).collect();
+    let value_tokens: Vec<String> = tokens.tokens(value).iter().map(|t| t.value.clone()).collect();
     if value_tokens.is_empty() {
         return false;
     }
@@ -118,10 +117,7 @@ fn map_or_set_key_write_usage(node: P<Node>) -> Option<KeyWriteCollectionUsage> 
     None
 }
 
-fn get_key_write_usage(
-    tokens: &mut TokenCache,
-    node: P<Node>,
-) -> Option<KeyWriteCollectionUsage> {
+fn get_key_write_usage(tokens: &mut TokenCache, node: P<Node>) -> Option<KeyWriteCollectionUsage> {
     if node.kind() == Kind::ExpressionStatement
         && let Some(expr) = node.expression()
     {
@@ -148,11 +144,8 @@ fn check_statements(ctx: &mut RuleContext<'_>, tokens: &mut TokenCache, statemen
                 used_keys.clear();
             }
             if let Some(&prev_node) = used_keys.get(&key_write_usage.index_or_key) {
-                let secondary_locations = [sonar::to_secondary_location(
-                    ctx.source_file,
-                    prev_node,
-                    "Original value",
-                )];
+                let secondary_locations =
+                    [sonar::to_secondary_location(ctx.source_file, prev_node, "Original value")];
                 let (start_line, _) = sonar::get_line_and_column(
                     ctx.source_file,
                     trim_node_range(ctx.source_file, prev_node).pos,
@@ -194,10 +187,7 @@ impl Rule for NoElementOverwrite {
     }
 
     fn listens_to(&self, listener: Listener) -> bool {
-        matches!(
-            listener,
-            Listener::Enter(Kind::CaseClause | Kind::DefaultClause | Kind::Block)
-        )
+        matches!(listener, Listener::Enter(Kind::CaseClause | Kind::DefaultClause | Kind::Block))
     }
 
     fn visit(&mut self, listener: Listener, node: P<Node>, ctx: &mut RuleContext<'_>) {

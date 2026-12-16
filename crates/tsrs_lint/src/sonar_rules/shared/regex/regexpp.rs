@@ -5,7 +5,9 @@ use std::fmt;
 
 use rustc_hash::FxHashMap;
 
-use super::ast_full::{AssertionKind, CharacterSetKind, FlagsData, RegexAst, RegexNode, RegexNodeKind};
+use super::ast_full::{
+    AssertionKind, CharacterSetKind, FlagsData, RegexAst, RegexNode, RegexNodeKind,
+};
 use super::parser_state::ParserState;
 use super::regexpp_unicode::{
     BINARY_PROPERTIES, BINARY_PROPERTIES_OF_STRINGS, GENERAL_CATEGORY_VALUES,
@@ -353,8 +355,7 @@ struct GroupSpecifiersAsES2025 {
 
 impl GroupSpecifiersAsES2025 {
     fn new() -> Self {
-        let mut g =
-            Self { branches: Vec::new(), current: 0, group_names: FxHashMap::default() };
+        let mut g = Self { branches: Vec::new(), current: 0, group_names: FxHashMap::default() };
         g.current = g.new_branch(None, None);
         g
     }
@@ -1959,7 +1960,8 @@ impl Validator {
         let mut cp = self.current_code_point();
         if (DIGIT_ONE..=DIGIT_NINE).contains(&cp) {
             loop {
-                self.last_num_value = 10.0f64.mul_add(self.last_num_value, f64::from(cp - DIGIT_ZERO));
+                self.last_num_value =
+                    10.0f64.mul_add(self.last_num_value, f64::from(cp - DIGIT_ZERO));
                 self.advance();
                 cp = self.current_code_point();
                 if !(DIGIT_ZERO..=DIGIT_NINE).contains(&cp) {
@@ -2060,10 +2062,8 @@ impl Validator {
         let start = self.index();
         self.last_num_value = 0.0;
         while is_decimal_digit(self.current_code_point()) {
-            self.last_num_value = 10.0f64.mul_add(
-                self.last_num_value,
-                f64::from(digit_to_int(self.current_code_point())),
-            );
+            self.last_num_value = 10.0f64
+                .mul_add(self.last_num_value, f64::from(digit_to_int(self.current_code_point())));
             self.advance();
         }
         self.index() != start
@@ -2073,7 +2073,8 @@ impl Validator {
         let start = self.index();
         self.last_int_value = 0;
         while is_hex_digit(self.current_code_point()) {
-            self.last_int_value = 16 * self.last_int_value + digit_to_int(self.current_code_point());
+            self.last_int_value =
+                16 * self.last_int_value + digit_to_int(self.current_code_point());
             if self.last_int_value > MAX_CODE_POINT + 1 {
                 self.last_int_value = MAX_CODE_POINT + 1;
             }

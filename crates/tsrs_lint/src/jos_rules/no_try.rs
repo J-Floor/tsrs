@@ -21,7 +21,11 @@ impl Rule for NoTry {
         if listener == Listener::Enter(Kind::TryStatement) {
             context.report_node(
                 node,
-                RuleMessage { id: "noTry".into(), description: MESSAGE.into(), help: String::new() },
+                RuleMessage {
+                    id: "noTry".into(),
+                    description: MESSAGE.into(),
+                    help: String::new(),
+                },
             );
         }
     }

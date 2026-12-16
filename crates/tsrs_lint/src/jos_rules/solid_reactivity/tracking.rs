@@ -59,7 +59,8 @@ impl ReactivityState {
                 }
                 parent_member = Some(cur);
             }
-            let parent_call = es_parent(identifier).filter(|&p| es_type(Some(p)) == "CallExpression");
+            let parent_call =
+                es_parent(identifier).filter(|&p| es_type(Some(p)) == "CallExpression");
             let in_provider_value =
                 find_parent(identifier, |n| self.provider_value_containers.contains(&n)).is_some();
             let node = parent_member.or(parent_call).unwrap_or(identifier);
@@ -852,8 +853,7 @@ fn is_reference_returned(node: P<Node>, boundary: P<Node>) -> bool {
         if es_type(Some(cur)) == "ReturnStatement" {
             return true;
         }
-        if matches!(es_type(Some(cur)), "CallExpression" | "NewExpression")
-            || is_function_node(cur)
+        if matches!(es_type(Some(cur)), "CallExpression" | "NewExpression") || is_function_node(cur)
         {
             return false;
         }
@@ -866,7 +866,11 @@ fn is_reference_returned(node: P<Node>, boundary: P<Node>) -> bool {
 fn timer_name(name: &str) -> bool {
     matches!(
         name,
-        "setInterval" | "setTimeout" | "setImmediate" | "requestAnimationFrame" | "requestIdleCallback"
+        "setInterval"
+            | "setTimeout"
+            | "setImmediate"
+            | "requestAnimationFrame"
+            | "requestIdleCallback"
     )
 }
 

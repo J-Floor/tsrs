@@ -66,9 +66,8 @@ fn ensure_entry(key: CacheKey) {
 pub(crate) fn get_or_init_scope_manager(ctx: &mut RuleContext<'_>) -> Rc<RefCell<ScopeManager>> {
     let key = CacheKey::from_ctx(ctx);
     ensure_entry(key);
-    let existing = FILE_CACHE.with(|cell| {
-        cell.borrow().as_ref().and_then(|e| e.scope_manager.as_ref().map(Rc::clone))
-    });
+    let existing = FILE_CACHE
+        .with(|cell| cell.borrow().as_ref().and_then(|e| e.scope_manager.as_ref().map(Rc::clone)));
     if let Some(sm) = existing {
         return sm;
     }
@@ -89,9 +88,8 @@ pub(crate) fn get_or_init_imports(
 ) -> Rc<FxHashSet<String>> {
     let key = CacheKey::from_ctx(ctx);
     ensure_entry(key);
-    let existing = FILE_CACHE.with(|cell| {
-        cell.borrow().as_ref().and_then(|e| e.imports.as_ref().map(Rc::clone))
-    });
+    let existing = FILE_CACHE
+        .with(|cell| cell.borrow().as_ref().and_then(|e| e.imports.as_ref().map(Rc::clone)));
     if let Some(imports) = existing {
         return imports;
     }
@@ -112,9 +110,8 @@ pub(crate) fn get_or_init_dependencies(
 ) -> Arc<DependencySet> {
     let key = CacheKey::from_ctx(ctx);
     ensure_entry(key);
-    let existing = FILE_CACHE.with(|cell| {
-        cell.borrow().as_ref().and_then(|e| e.dependencies.as_ref().map(Arc::clone))
-    });
+    let existing = FILE_CACHE
+        .with(|cell| cell.borrow().as_ref().and_then(|e| e.dependencies.as_ref().map(Arc::clone)));
     if let Some(deps) = existing {
         return deps;
     }

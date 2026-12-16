@@ -279,7 +279,11 @@ fn build_suggestions(
             vec![Suggestion {
                 message: build_suggestion_message("suggestBunSkipIf"),
                 fixes: vec![
-                    replace_node(ctx.source_file, callee, format!("{callee_name}.skipIf({condition})")),
+                    replace_node(
+                        ctx.source_file,
+                        callee,
+                        format!("{callee_name}.skipIf({condition})"),
+                    ),
                     remove_lines(ctx, guard),
                 ],
             }]
@@ -290,7 +294,11 @@ fn build_suggestions(
             }
             vec![Suggestion {
                 message: build_suggestion_message("suggestMochaSkip"),
-                fixes: vec![replace_node(ctx.source_file, consequent, "{ this.skip(); }".to_owned())],
+                fixes: vec![replace_node(
+                    ctx.source_file,
+                    consequent,
+                    "{ this.skip(); }".to_owned(),
+                )],
             }]
         }
     }

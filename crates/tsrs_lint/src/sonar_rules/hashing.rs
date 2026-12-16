@@ -103,7 +103,8 @@ fn is_digest_truncated(ctx: &mut RuleContext<'_>, create_hash_call: P<Node>) -> 
         let Some(grand_parent) = node_parent(parent) else {
             break;
         };
-        if grand_parent.kind() != Kind::CallExpression || sonar::callee(grand_parent) != Some(parent)
+        if grand_parent.kind() != Kind::CallExpression
+            || sonar::callee(grand_parent) != Some(parent)
         {
             break;
         }
@@ -128,7 +129,8 @@ fn is_bound_to_truncated_reference(ctx: &mut RuleContext<'_>, init_node: P<Node>
     let Some(declarator) = node_parent(init_node) else {
         return false;
     };
-    if declarator.kind() != Kind::VariableDeclaration || sonar::init(declarator) != Some(init_node) {
+    if declarator.kind() != Kind::VariableDeclaration || sonar::init(declarator) != Some(init_node)
+    {
         return false;
     }
     let Some(id) = declarator.name() else {

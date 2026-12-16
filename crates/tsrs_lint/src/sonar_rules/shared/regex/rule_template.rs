@@ -30,7 +30,8 @@ impl RegexRuleContext<'_, '_> {
         secondary_locations: &[sonar::IssueLocation],
     ) {
         let target = override_node.unwrap_or(self.node);
-        if let Some(loc) = get_regexp_location(target, self.regex_ast, regexp_node, self.ctx, offset)
+        if let Some(loc) =
+            get_regexp_location(target, self.regex_ast, regexp_node, self.ctx, offset)
         {
             sonar::report_range(self.ctx, loc, message, secondary_locations);
         }
@@ -46,7 +47,8 @@ impl RegexRuleContext<'_, '_> {
         fixes: impl FnOnce() -> Vec<Fix>,
     ) {
         let target = override_node.unwrap_or(self.node);
-        if let Some(loc) = get_regexp_location(target, self.regex_ast, regexp_node, self.ctx, offset)
+        if let Some(loc) =
+            get_regexp_location(target, self.regex_ast, regexp_node, self.ctx, offset)
         {
             sonar::report_range_with_fixes(self.ctx, loc, message, secondary_locations, fixes);
         }
@@ -62,7 +64,8 @@ impl RegexRuleContext<'_, '_> {
         suggestions: impl FnOnce() -> Vec<Suggestion>,
     ) {
         let target = override_node.unwrap_or(self.node);
-        if let Some(loc) = get_regexp_location(target, self.regex_ast, regexp_node, self.ctx, offset)
+        if let Some(loc) =
+            get_regexp_location(target, self.regex_ast, regexp_node, self.ctx, offset)
         {
             sonar::report_range_with_suggestions(
                 self.ctx,

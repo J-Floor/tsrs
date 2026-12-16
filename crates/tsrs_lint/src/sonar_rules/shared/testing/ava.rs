@@ -80,7 +80,8 @@ pub fn ava_extract_test_case(ctx: &mut RuleContext<'_>, call: P<Node>) -> Option
     let arguments = call.arguments();
     let first = arguments.first().copied();
     let second = arguments.get(1).copied();
-    let callback = ava_resolve_callback(ctx, first).or_else(|| ava_resolve_callback(ctx, second))?;
+    let callback =
+        ava_resolve_callback(ctx, first).or_else(|| ava_resolve_callback(ctx, second))?;
     Some(TestCase { node: sonar::callee(call)?, callback })
 }
 
@@ -317,10 +318,7 @@ pub(crate) fn resolve_local_helper(
     None
 }
 
-pub(crate) fn resolve_single_write_expression(
-    ctx: &mut RuleContext<'_>,
-    node: P<Node>,
-) -> P<Node> {
+pub(crate) fn resolve_single_write_expression(ctx: &mut RuleContext<'_>, node: P<Node>) -> P<Node> {
     let mut seen = FxHashSet::default();
     let mut value = sonar::unwrap_typescript_expression(node);
     while sonar::is_identifier(Some(value), &[]) {

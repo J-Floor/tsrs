@@ -2,7 +2,7 @@
 //! `scope_test.go` and `matcher_test.go`.
 
 use tsrs_lint::jos_rules::shared::boundaries_shared::{
-    self, Element, Entity, Matcher, Options, ORIGIN_CORE, ORIGIN_EXTERNAL, ORIGIN_LOCAL,
+    self, Element, Entity, Matcher, ORIGIN_CORE, ORIGIN_EXTERNAL, ORIGIN_LOCAL, Options,
 };
 use tsrs_lint::jos_rules::shared::thin_view_scope::Scope;
 
@@ -23,11 +23,7 @@ fn thin_view_scope_matches_any_globs() {
     ];
     for &(file, globs, want) in cases {
         let glob_vec: Vec<String> = globs.iter().map(|&g| g.to_owned()).collect();
-        assert_eq!(
-            scope.matches(file, &glob_vec),
-            want,
-            "matches({file:?}, {globs:?}) != {want}"
-        );
+        assert_eq!(scope.matches(file, &glob_vec), want, "matches({file:?}, {globs:?}) != {want}");
     }
 }
 

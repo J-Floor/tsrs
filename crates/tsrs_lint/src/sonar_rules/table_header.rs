@@ -66,7 +66,8 @@ impl Rule for TableHeader {
                     node,
                     RuleMessage {
                         id: "message".into(),
-                        description: r#"Add a valid header row or column to this "<table>"."#.into(),
+                        description: r#"Add a valid header row or column to this "<table>"."#
+                            .into(),
                         help: String::new(),
                     },
                 );

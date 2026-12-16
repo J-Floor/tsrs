@@ -143,7 +143,9 @@ impl Rule for NoWeakKeys {
         };
         if sonar::is_string_literal(algorithm_literal) {
             match algorithm_literal.text() {
-                algorithm @ ("rsa" | "dsa") => check_rsa_and_dsa_options(ctx, algorithm, options_arg),
+                algorithm @ ("rsa" | "dsa") => {
+                    check_rsa_and_dsa_options(ctx, algorithm, options_arg)
+                }
                 "ec" => check_ec_curve(ctx, options_arg),
                 _ => {}
             }

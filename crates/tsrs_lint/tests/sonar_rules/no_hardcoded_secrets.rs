@@ -269,9 +269,7 @@ fn test_value_passes_post_validation() {
 
     // Selected Node-verified cases from testdata/regex.json
     assert!(value_passes_post_validation(r"a\\\\a=_b+ar.naaa9n"));
-    assert!(value_passes_post_validation(
-        r#"aaa/Z$=b_aa9aar$9"\\\\Z/aa\\\\~"#,
-    ));
+    assert!(value_passes_post_validation(r#"aaa/Z$=b_aa9aar$9"\\\\Z/aa\\\\~"#,));
     assert!(value_passes_post_validation(" .éarZ==n+aa9-ba+a$"));
     assert!(value_passes_post_validation(r" _aaataa+aaa==+-/\\\"));
     assert!(!value_passes_post_validation(r"a.a__é\\Z9\aZ$\a\.a\\_aa\.aba9\\\\"));
@@ -367,11 +365,7 @@ fn test_secret_word_regexps_match_node() {
     ];
     for &(word, input, expected) in pattern_cases {
         let compiled = build_secret_word_regexps(word);
-        assert_eq!(
-            is_secret_word(&compiled, input),
-            expected,
-            "word {word:?} on input {input:?}"
-        );
+        assert_eq!(is_secret_word(&compiled, input), expected, "word {word:?} on input {input:?}");
     }
 
     // Invalid regex patterns must fall back to default secretWords

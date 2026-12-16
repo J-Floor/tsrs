@@ -104,9 +104,5 @@ fn format_float_fixed(v: f64) -> String {
     if v.is_infinite() {
         return "+Inf".to_owned();
     }
-    if v.fract() == 0.0 && v.abs() < 1e20 {
-        format!("{v:.0}")
-    } else {
-        format!("{v}")
-    }
+    if v.fract() == 0.0 && v.abs() < 1e20 { format!("{v:.0}") } else { format!("{v}") }
 }

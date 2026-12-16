@@ -209,16 +209,32 @@ fn resolve_comparison_assertion(
 fn get_deep_equality_matcher(style: AssertionStyle, negated: bool) -> &'static str {
     match style {
         AssertionStyle::JestLike | AssertionStyle::Jasmine | AssertionStyle::Playwright => {
-            if negated { "not.toEqual" } else { "toEqual" }
+            if negated {
+                "not.toEqual"
+            } else {
+                "toEqual"
+            }
         }
         AssertionStyle::ChaiBDD | AssertionStyle::Cypress => {
-            if negated { "not.deep.equal" } else { "deep.equal" }
+            if negated {
+                "not.deep.equal"
+            } else {
+                "deep.equal"
+            }
         }
         AssertionStyle::ChaiAssert => {
-            if negated { "notDeepEqual" } else { "deepEqual" }
+            if negated {
+                "notDeepEqual"
+            } else {
+                "deepEqual"
+            }
         }
         AssertionStyle::NodeAssert => {
-            if negated { "notDeepStrictEqual" } else { "deepStrictEqual" }
+            if negated {
+                "notDeepStrictEqual"
+            } else {
+                "deepStrictEqual"
+            }
         }
     }
 }
@@ -442,10 +458,7 @@ fn is_str_white_space(ch: char) -> bool {
             | 0x0020
             | 0x00A0
             | 0x1680
-            | 0x2000..=0x200A
-            | 0x202F
-            | 0x205F
-            | 0x3000
+            | 0x2000..=0x200A | 0x202F | 0x205F | 0x3000
     )
 }
 
@@ -587,7 +600,9 @@ fn numeric_binary(
     big_op: Option<fn(&BigInt, &BigInt) -> Option<BigInt>>,
 ) -> Option<ConstantPrimitive> {
     match (to_numeric(l), to_numeric(r)) {
-        (Numeric::Number(a), Numeric::Number(b)) => Some(ConstantPrimitive::Number(number_op(a, b))),
+        (Numeric::Number(a), Numeric::Number(b)) => {
+            Some(ConstantPrimitive::Number(number_op(a, b)))
+        }
         (Numeric::BigInt(a), Numeric::BigInt(b)) => {
             let op = big_op?;
             op(&a, &b).map(ConstantPrimitive::BigInt)
@@ -603,7 +618,8 @@ fn evaluate_binary(
 ) -> Option<ConstantPrimitive> {
     match operator {
         Kind::PlusToken => {
-            if matches!(l, ConstantPrimitive::String(_)) || matches!(r, ConstantPrimitive::String(_))
+            if matches!(l, ConstantPrimitive::String(_))
+                || matches!(r, ConstantPrimitive::String(_))
             {
                 return Some(ConstantPrimitive::String(format!(
                     "{}{}",
@@ -662,14 +678,13 @@ fn evaluate_binary(
         }
         Kind::AmpersandAmpersandToken => Some(if is_truthy(&l) { r } else { l }),
         Kind::BarBarToken => Some(if is_truthy(&l) { l } else { r }),
-        Kind::QuestionQuestionToken => Some(if matches!(
-            l,
-            ConstantPrimitive::Null | ConstantPrimitive::Undefined
-        ) {
-            r
-        } else {
-            l
-        }),
+        Kind::QuestionQuestionToken => {
+            Some(if matches!(l, ConstantPrimitive::Null | ConstantPrimitive::Undefined) {
+                r
+            } else {
+                l
+            })
+        }
         _ => None,
     }
 }
@@ -1020,17 +1035,16 @@ impl BigInt {
     }
 
     fn parse_literal(text: &str) -> Option<Self> {
-        let (radix, digits) = if let Some(rest) =
-            text.strip_prefix("0x").or_else(|| text.strip_prefix("0X"))
-        {
-            (16, rest)
-        } else if let Some(rest) = text.strip_prefix("0o").or_else(|| text.strip_prefix("0O")) {
-            (8, rest)
-        } else if let Some(rest) = text.strip_prefix("0b").or_else(|| text.strip_prefix("0B")) {
-            (2, rest)
-        } else {
-            (10, text)
-        };
+        let (radix, digits) =
+            if let Some(rest) = text.strip_prefix("0x").or_else(|| text.strip_prefix("0X")) {
+                (16, rest)
+            } else if let Some(rest) = text.strip_prefix("0o").or_else(|| text.strip_prefix("0O")) {
+                (8, rest)
+            } else if let Some(rest) = text.strip_prefix("0b").or_else(|| text.strip_prefix("0B")) {
+                (2, rest)
+            } else {
+                (10, text)
+            };
         Self::parse_unsigned_radix(digits, radix, false)
     }
 

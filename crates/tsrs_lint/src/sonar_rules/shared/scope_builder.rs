@@ -300,10 +300,7 @@ impl ScopeBuilder<'_> {
             Kind::FunctionDeclaration | Kind::FunctionExpression | Kind::ArrowFunction => {
                 self.visit_function(node);
             }
-            Kind::MethodDeclaration
-            | Kind::GetAccessor
-            | Kind::SetAccessor
-            | Kind::Constructor => {
+            Kind::MethodDeclaration | Kind::GetAccessor | Kind::SetAccessor | Kind::Constructor => {
                 self.visit_method(node);
             }
             Kind::ClassDeclaration | Kind::ClassExpression => {
@@ -1165,7 +1162,8 @@ impl PatternVisitor {
                     if let Some(prop_name) = el.property_name()
                         && prop_name.kind() == Kind::ComputedPropertyName
                     {
-                        self.right_hand_nodes.push(prop_name.as_computed_property_name().expression);
+                        self.right_hand_nodes
+                            .push(prop_name.as_computed_property_name().expression);
                     }
                     if let Some(name) = element.name() {
                         if let Some(init) = el.initializer() {

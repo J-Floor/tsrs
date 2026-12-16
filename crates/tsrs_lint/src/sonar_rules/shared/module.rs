@@ -15,12 +15,8 @@ use super::ast::{
 };
 use super::cache::get_or_init_imports;
 use super::dependencies::get_dependencies_sanitize_paths;
-use super::estree::{
-    callee, init, is_member_expression, member_object, member_property, unparen,
-};
-use super::scope::{
-    Definition, DefinitionType, ScopeId, VariableId, get_scope, get_scope_manager,
-};
+use super::estree::{callee, init, is_member_expression, member_object, member_property, unparen};
+use super::scope::{Definition, DefinitionType, ScopeId, VariableId, get_scope, get_scope_manager};
 
 /// Module names imported by the file, sorted and deduplicated (`getCurrentFileImports`).
 pub fn get_current_file_imports(ctx: &mut RuleContext<'_>) -> Vec<String> {
@@ -354,8 +350,7 @@ fn check_fqn_from_require(
             }
         }
     }
-    let node_to_check =
-        reduce_to(Kind::CallExpression, unwrap_typescript_expression(value), fqn);
+    let node_to_check = reduce_to(Kind::CallExpression, unwrap_typescript_expression(value), fqn);
     if let Some(module) = get_module_name_from_require(node_to_check)
         && is_string_literal(module)
     {

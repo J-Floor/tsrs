@@ -234,8 +234,7 @@ fn definition_of(declaration: P<Node>, name: &str) -> Definition {
 
 /// Classifies an identifier the way the `ESLint` scope manager does.
 pub(super) fn reference_of(identifier: P<Node>) -> Reference {
-    let mut reference =
-        Reference { identifier, write_expr: None, is_write: false, init: false };
+    let mut reference = Reference { identifier, write_expr: None, is_write: false, init: false };
     let Some(parent) = identifier.parent() else {
         return reference;
     };

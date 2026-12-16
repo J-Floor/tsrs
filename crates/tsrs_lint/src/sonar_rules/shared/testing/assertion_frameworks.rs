@@ -50,7 +50,11 @@ fn check_chai(ctx: &mut RuleContext<'_>, node: P<Node>, _: Option<&FrameworkTest
 fn check_sinon(ctx: &mut RuleContext<'_>, node: P<Node>, _: Option<&FrameworkTestCase>) -> bool {
     sinon_is_assertion(ctx, node)
 }
-fn check_supertest(ctx: &mut RuleContext<'_>, node: P<Node>, _: Option<&FrameworkTestCase>) -> bool {
+fn check_supertest(
+    ctx: &mut RuleContext<'_>,
+    node: P<Node>,
+    _: Option<&FrameworkTestCase>,
+) -> bool {
     supertest_is_assertion(ctx, node)
 }
 fn check_node_assert(
@@ -60,7 +64,11 @@ fn check_node_assert(
 ) -> bool {
     is_node_assert_assertion(ctx, node)
 }
-fn check_node_test(ctx: &mut RuleContext<'_>, node: P<Node>, _: Option<&FrameworkTestCase>) -> bool {
+fn check_node_test(
+    ctx: &mut RuleContext<'_>,
+    node: P<Node>,
+    _: Option<&FrameworkTestCase>,
+) -> bool {
     node_test_is_assertion(ctx, node)
 }
 fn check_uvu(ctx: &mut RuleContext<'_>, node: P<Node>, _: Option<&FrameworkTestCase>) -> bool {

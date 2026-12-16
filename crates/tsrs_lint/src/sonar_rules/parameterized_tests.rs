@@ -111,7 +111,8 @@ impl Rule for ParameterizedTests {
         self.test_callbacks.clear();
 
         if self.enabled {
-            self.allow_global_test_functions = !sonar::imports_module(ctx, UNSUPPORTED_TEST_MODULES);
+            self.allow_global_test_functions =
+                !sonar::imports_module(ctx, UNSUPPORTED_TEST_MODULES);
             self.tokens = Some(equivalence::TokenCache::new(ctx.source_file));
             // Program frame
             self.scope_stack.push(ScopeFrame { disabled: false, tests: Vec::new() });
@@ -599,10 +600,9 @@ fn same_literal_value(left: P<Node>, right: P<Node>) -> bool {
 fn is_callback_function_node(node: P<Node>) -> bool {
     match node.kind() {
         Kind::FunctionExpression | Kind::ArrowFunction => true,
-        Kind::MethodDeclaration
-        | Kind::GetAccessor
-        | Kind::SetAccessor
-        | Kind::Constructor => node.body().is_some(),
+        Kind::MethodDeclaration | Kind::GetAccessor | Kind::SetAccessor | Kind::Constructor => {
+            node.body().is_some()
+        }
         _ => false,
     }
 }

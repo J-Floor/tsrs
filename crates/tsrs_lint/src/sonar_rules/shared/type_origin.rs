@@ -37,9 +37,8 @@ pub fn classify_types_by_origin(ctx: &mut RuleContext<'_>, type_node: P<Node>) -
 
 fn is_external_member(ctx: &mut RuleContext<'_>, member: P<Node>) -> bool {
     let declarations = if member.kind() == Kind::TypeReference {
-        let sym = ctx
-            .checker
-            .get_symbol_at_location_exported(member.as_type_reference_node().type_name);
+        let sym =
+            ctx.checker.get_symbol_at_location_exported(member.as_type_reference_node().type_name);
         declarations_of_symbol(sym, ctx.checker)
     } else if member.kind() == Kind::IndexedAccessType {
         indexed_access_declarations(member, ctx.checker)
@@ -103,7 +102,8 @@ fn index_signature_declarations(
             if let Some(declaration) = index_info.declaration() {
                 return vec![declaration];
             }
-            let symbol = object_type.alias().and_then(|a| a.symbol()).or_else(|| object_type.symbol());
+            let symbol =
+                object_type.alias().and_then(|a| a.symbol()).or_else(|| object_type.symbol());
             if let Some(sym) = symbol {
                 return sym.declarations().to_vec();
             }

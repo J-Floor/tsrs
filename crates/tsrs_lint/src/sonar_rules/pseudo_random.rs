@@ -132,7 +132,10 @@ fn has_keyword(identifier: &str) -> bool {
         if is_security_keyword(word) {
             return true;
         }
-        if word.split(|c: char| c.is_ascii_digit()).filter(|s| !s.is_empty()).any(is_security_keyword)
+        if word
+            .split(|c: char| c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .any(is_security_keyword)
         {
             return true;
         }
@@ -248,12 +251,10 @@ fn is_pass_through(node: P<Node>) -> bool {
         | Kind::DeleteExpression => true,
         Kind::ArrayLiteralExpression => sonar::is_array_expression(node),
         Kind::BinaryExpression => !is_assignment_expression(node) && !is_pattern_default(node),
-        Kind::PrefixUnaryExpression => {
-            !matches!(
-                node.as_prefix_unary_expression().operator,
-                Kind::PlusPlusToken | Kind::MinusMinusToken
-            )
-        }
+        Kind::PrefixUnaryExpression => !matches!(
+            node.as_prefix_unary_expression().operator,
+            Kind::PlusPlusToken | Kind::MinusMinusToken
+        ),
         _ => is_ts_wrapper(node),
     }
 }
@@ -468,11 +469,7 @@ fn collect_identifier_tokens(node: P<Node>, text: &str, tokens: &mut Vec<Token>)
         if !is_jsx_name(node) {
             let start = start_of(text, node);
             let end = end_of(node);
-            tokens.push(Token {
-                start,
-                end,
-                value: text[start as usize..end as usize].to_owned(),
-            });
+            tokens.push(Token { start, end, value: text[start as usize..end as usize].to_owned() });
         }
         return;
     }
@@ -596,7 +593,8 @@ impl PseudoRandom {
         }
         let result = fn_node.body().is_some_and(|body| {
             let text = file.text();
-            let range = Span { start: function_range(text, fn_node).start, end: start_of(text, body) };
+            let range =
+                Span { start: function_range(text, fn_node).start, end: start_of(text, body) };
             self.scan_range(file, range)
         });
         self.header_cache.insert(fn_node, result);

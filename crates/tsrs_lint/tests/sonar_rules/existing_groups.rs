@@ -56,9 +56,10 @@ fn test_existing_groups() {
             ),
             InvalidCase::ts(
                 r"'str'.replace(/(?<first>w+)s(?<second>w+)/, '$<first> $<third> $<second> $<fourth>')",
-                vec![ExpectedError::at("nonExistingGroup", 1, 45).with_description(
-                    "Referencing non-existing groups: $<third>, $<fourth>.",
-                )],
+                vec![
+                    ExpectedError::at("nonExistingGroup", 1, 45)
+                        .with_description("Referencing non-existing groups: $<third>, $<fourth>."),
+                ],
             ),
             InvalidCase::ts(
                 r"'str'.replace(/(?<first>w+)/, '$0 $<first> $<second>')",

@@ -136,7 +136,9 @@ fn test_no_hardcoded_passwords() {
             // High-entropy random-looking strings
             InvalidCase::ts(
                 "const dbPassword = 'xK9#mP2$vL5nQ8wR';",
-                vec![ExpectedError::line("reviewPassword", 1).with_description(REVIEW_PASSWORD_DESC)],
+                vec![
+                    ExpectedError::line("reviewPassword", 1).with_description(REVIEW_PASSWORD_DESC),
+                ],
             )
             .with_options(DEFAULT_OPTS),
             invalid("const apiPassword = 'a3f8G2kL9pQ5mN7x';"),

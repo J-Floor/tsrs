@@ -108,8 +108,7 @@ fn check_literal(node: P<Node>, ctx: &mut RuleContext<'_>) {
 }
 
 fn check_member_expression(node: P<Node>, ctx: &mut RuleContext<'_>) {
-    let (Some(object), Some(property)) =
-        (sonar::member_object(node), sonar::member_property(node))
+    let (Some(object), Some(property)) = (sonar::member_object(node), sonar::member_property(node))
     else {
         return;
     };

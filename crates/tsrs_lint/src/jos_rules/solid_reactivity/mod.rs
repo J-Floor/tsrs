@@ -38,7 +38,9 @@ pub use self::index::set_bare_names_for_testing;
 
 fn message_template(id: &str) -> &'static str {
     match id {
-        "noWrite" => "The reactive variable '{{name}}' should not be reassigned or altered directly.",
+        "noWrite" => {
+            "The reactive variable '{{name}}' should not be reassigned or altered directly."
+        }
         "untrackedReactive" => {
             "The reactive variable '{{name}}' should be used within JSX, a tracked scope (like createEffect), or inside an event handler function, or else changes will be ignored."
         }
@@ -306,9 +308,7 @@ impl Rule for SolidReactivity {
                 }
                 state.check_for_tracked_scopes(node, context.checker, &self.matches_custom);
             }
-            Listener::Enter(
-                Kind::JsxElement | Kind::JsxSelfClosingElement | Kind::JsxFragment,
-            ) => {
+            Listener::Enter(Kind::JsxElement | Kind::JsxSelfClosingElement | Kind::JsxFragment) => {
                 state.mark_jsx();
             }
             Listener::Enter(Kind::EndOfFile) => {
@@ -385,7 +385,8 @@ impl ReactivityState {
     pub(super) fn push_unique_signal(&mut self, sym: P<Symbol>, decl_scope: P<Node>) {
         if let Some(pos) = self.signals.iter().position(|s| s.sym == sym) {
             let existing = self.signals[pos].decl_scope;
-            self.signals[pos].decl_scope = self.find_deepest_declaration_scope(existing, decl_scope);
+            self.signals[pos].decl_scope =
+                self.find_deepest_declaration_scope(existing, decl_scope);
             return;
         }
         self.push_signal(sym, decl_scope);
@@ -660,7 +661,8 @@ impl ReactivityState {
                 {
                     // Writing to props or a store directly.
                     state.report(identifier, "noWrite", &[("name", identifier.text())]);
-                } else if member_name(parent).is_some_and(|name| INITIAL_PREFIX_REGEX.is_match(name))
+                } else if member_name(parent)
+                    .is_some_and(|name| INITIAL_PREFIX_REGEX.is_match(name))
                 {
                     // `props.initialCount`: the user chose a one-time read; do nothing.
                 } else if is_read_after_suspension(identifier) {
@@ -831,7 +833,8 @@ impl ReactivityState {
         if matches!(typ, "AssignmentExpression" | "VariableDeclarator" | "ReturnStatement") {
             return;
         }
-        if typ == "ArrowFunctionExpression" && parent.is_some_and(|p| unparen_opt(p.body()) == Some(node))
+        if typ == "ArrowFunctionExpression"
+            && parent.is_some_and(|p| unparen_opt(p.body()) == Some(node))
         {
             return;
         }

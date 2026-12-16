@@ -12,8 +12,8 @@ use regex::Regex;
 use rustc_hash::{FxHashMap, FxHashSet};
 use tsrs_ast::{self as ast, Kind, ModifierFlags, Node, SourceFile, Symbol, SymbolFlags};
 use tsrs_checker::Checker;
-use tsrs_core::{LanguageVariant, P};
 use tsrs_core::json::Value;
+use tsrs_core::{LanguageVariant, P};
 
 use self::dictionary::{
     DEFAULT_ALLOW_LIST, DEFAULT_IGNORE, DEFAULT_REPLACEMENTS, is_typescript_reserved_word,
@@ -44,9 +44,9 @@ impl ImportCheck {
             Value::Bool(true) => Ok(Self::On),
             Value::Bool(false) => Ok(Self::Off),
             Value::String(text) if text == "internal" => Ok(Self::Internal),
-            _ => Err(format!(
-                "unicorn-name-replacements: {field} must be a boolean or \"internal\""
-            )),
+            _ => {
+                Err(format!("unicorn-name-replacements: {field} must be a boolean or \"internal\""))
+            }
         }
     }
 }
@@ -69,10 +69,8 @@ pub struct UnicornNameReplacements {
 fn valid_identifier_regex() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
-        Regex::new(
-            r"^[\p{L}\p{Nl}$_][\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}$\u{200c}\u{200d}]*$",
-        )
-        .expect("valid identifier regex")
+        Regex::new(r"^[\p{L}\p{Nl}$_][\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}$\u{200c}\u{200d}]*$")
+            .expect("valid identifier regex")
     })
 }
 
@@ -110,8 +108,11 @@ impl UnicornNameReplacements {
             _ => return Err("unicorn-name-replacements: options must be an object".into()),
         };
 
-        let _check_properties =
-            parse_optional_bool(map.and_then(|m| m.get("checkProperties")), false, "checkProperties")?;
+        let _check_properties = parse_optional_bool(
+            map.and_then(|m| m.get("checkProperties")),
+            false,
+            "checkProperties",
+        )?;
         let variables =
             parse_optional_bool(map.and_then(|m| m.get("checkVariables")), true, "checkVariables")?;
         let filenames =
@@ -192,9 +193,7 @@ impl UnicornNameReplacements {
                     }
                 }
                 _ => {
-                    return Err(
-                        "unicorn-name-replacements: replacements must be an object".into(),
-                    );
+                    return Err("unicorn-name-replacements: replacements must be an object".into());
                 }
             }
         }
@@ -235,11 +234,13 @@ impl UnicornNameReplacements {
                     for item in items {
                         let Value::String(pattern) = item else {
                             return Err(
-                                "unicorn-name-replacements: ignore entries must be strings".into()
+                                "unicorn-name-replacements: ignore entries must be strings".into(),
                             );
                         };
                         let compiled = Regex::new(pattern).map_err(|err| {
-                            format!("unicorn-name-replacements: invalid ignore regex {pattern:?}: {err}")
+                            format!(
+                                "unicorn-name-replacements: invalid ignore regex {pattern:?}: {err}"
+                            )
                         })?;
                         ignore.push(compiled);
                     }
@@ -525,10 +526,8 @@ fn collect_variables(checker: &mut Checker, file: P<SourceFile>) -> Vec<Variable
                 if node.parent().is_none_or(|p| p.kind() != Kind::CatchClause) {
                     let mut names = Vec::new();
                     binding_identifiers(node.name(), &mut names);
-                    let exported = node
-                        .parent()
-                        .and_then(|p| p.parent())
-                        .is_some_and(has_export_modifier);
+                    let exported =
+                        node.parent().and_then(|p| p.parent()).is_some_and(has_export_modifier);
                     for name in names {
                         add(checker, Some(name), exported, false, found);
                     }
@@ -584,12 +583,7 @@ fn collect_variables(checker: &mut Checker, file: P<SourceFile>) -> Vec<Variable
 }
 
 fn references(checker: &mut Checker, file: P<SourceFile>, symbol: P<Symbol>) -> Vec<P<Node>> {
-    fn visit(
-        checker: &mut Checker,
-        node: P<Node>,
-        symbol: P<Symbol>,
-        found: &mut Vec<P<Node>>,
-    ) {
+    fn visit(checker: &mut Checker, node: P<Node>, symbol: P<Symbol>, found: &mut Vec<P<Node>>) {
         if node.kind() == Kind::Identifier && symbol_of_identifier(checker, node) == Some(symbol) {
             found.push(node);
         }
@@ -777,9 +771,7 @@ fn rename_fixes(file: P<SourceFile>, identifiers: &[P<Node>], name: &str) -> Vec
             } else if parent.kind() == Kind::ShorthandPropertyAssignment
                 || (parent.kind() == Kind::BindingElement
                     && parent.as_binding_element().property_name().is_none()
-                    && parent
-                        .parent()
-                        .is_some_and(|gp| gp.kind() == Kind::ObjectBindingPattern))
+                    && parent.parent().is_some_and(|gp| gp.kind() == Kind::ObjectBindingPattern))
             {
                 text = format!("{}: {name}", identifier.text());
             }
@@ -810,11 +802,7 @@ fn filepath_ext(name: &str) -> &str {
     }
 }
 
-fn report_filename(
-    context: &mut RuleContext<'_>,
-    file: P<SourceFile>,
-    options: &PreparedOptions,
-) {
+fn report_filename(context: &mut RuleContext<'_>, file: P<SourceFile>, options: &PreparedOptions) {
     let filename = filepath_base(file.file_name());
     let extension = filepath_ext(filename);
     let stem = filename.strip_suffix(extension).unwrap_or(filename);

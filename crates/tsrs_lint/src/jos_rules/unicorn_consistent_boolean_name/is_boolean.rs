@@ -11,9 +11,7 @@ use crate::jos_rules::shared::unicorn_shared;
 use crate::utils::union_type_parts;
 
 use super::checks::ExprKind;
-use super::expressions::{
-    StaticValue, declared_type_of_name, format_number_key, static_value_of,
-};
+use super::expressions::{StaticValue, declared_type_of_name, format_number_key, static_value_of};
 use super::jsdoc::{JsAnnotation, has_native_type_assertion, tag_annotation};
 use super::jsdoc_type::{js_boolean_state, js_callable_return_type};
 use super::node_types::STRING_SPEC;
@@ -112,10 +110,7 @@ pub(super) fn type_annotation_of(node: P<Node>) -> Option<P<Node>> {
 }
 
 pub(super) fn is_logical_operator(kind: Kind) -> bool {
-    matches!(
-        kind,
-        Kind::AmpersandAmpersandToken | Kind::BarBarToken | Kind::QuestionQuestionToken
-    )
+    matches!(kind, Kind::AmpersandAmpersandToken | Kind::BarBarToken | Kind::QuestionQuestionToken)
 }
 
 /// Upstream `getStablePropertyName` for a non-computed name or a static computed key.
@@ -138,7 +133,10 @@ fn stable_property_name(node: P<Node>, runner: &mut Runner<'_, '_>) -> String {
 }
 
 /// Upstream `isFunctionTypeAnnotation`.
-pub(super) fn is_function_type_annotation(node: Option<P<Node>>, runner: &mut Runner<'_, '_>) -> bool {
+pub(super) fn is_function_type_annotation(
+    node: Option<P<Node>>,
+    runner: &mut Runner<'_, '_>,
+) -> bool {
     let mut visited = FxHashSet::default();
     is_function_type_annotation_visited(node, runner, &mut visited)
 }
@@ -351,9 +349,7 @@ impl Runner<'_, '_> {
     /// Upstream `isBooleanTypeScriptType`.
     fn is_boolean_type_script_type(&mut self, t: P<Type>) -> bool {
         if t.is_union() {
-            return union_type_parts(&t)
-                .iter()
-                .all(|&part| self.is_boolean_type_script_type(part));
+            return union_type_parts(&t).iter().all(|&part| self.is_boolean_type_script_type(part));
         }
         if let Some(constraint) = self.ctx.checker.get_base_constraint_of_type(t)
             && constraint != t
@@ -393,11 +389,8 @@ impl Runner<'_, '_> {
         if !self.has_boolean_type(node) {
             return false;
         }
-        let operand = if node.kind() == Kind::AwaitExpression {
-            expr_of(node).unwrap_or(node)
-        } else {
-            node
-        };
+        let operand =
+            if node.kind() == Kind::AwaitExpression { expr_of(node).unwrap_or(node) } else { node };
         let binding = if operand.kind() == Kind::BinaryExpression
             && is_logical_operator(operand.as_binary_expression().operator_token.kind())
         {
@@ -412,7 +405,8 @@ impl Runner<'_, '_> {
             if let Some(sym) = symbol {
                 let decl_scope = sym.value_declaration().and_then(variable_scope_node);
                 for ref_node in self.references(sym) {
-                    if reference_of(ref_node).is_write && variable_scope_node(ref_node) != decl_scope
+                    if reference_of(ref_node).is_write
+                        && variable_scope_node(ref_node) != decl_scope
                     {
                         return false;
                     }
@@ -421,15 +415,13 @@ impl Runner<'_, '_> {
             if binding == operand && !self.has_strict_null_checks() {
                 let annotation = self.jsdoc_type_annotation(binding);
                 return !self.variable_has_nullable_definition(symbol)
-                    && !annotation
-                        .as_ref()
-                        .is_some_and(|ann| js_boolean_state(ann, true, true) == BooleanState::Boolean);
+                    && !annotation.as_ref().is_some_and(|ann| {
+                        js_boolean_state(ann, true, true) == BooleanState::Boolean
+                    });
             }
         }
-        if !matches!(
-            binding.kind(),
-            Kind::PropertyAccessExpression | Kind::ElementAccessExpression
-        ) {
+        if !matches!(binding.kind(), Kind::PropertyAccessExpression | Kind::ElementAccessExpression)
+        {
             return true;
         }
         self.has_boolean_property_type(node, binding)
@@ -466,10 +458,8 @@ impl Runner<'_, '_> {
         let Some(receiver) = unwrap_type_script_expression(expr_of(operand)) else {
             return false;
         };
-        if matches!(
-            receiver.kind(),
-            Kind::PropertyAccessExpression | Kind::ElementAccessExpression
-        ) || is_chain_expression(receiver)
+        if matches!(receiver.kind(), Kind::PropertyAccessExpression | Kind::ElementAccessExpression)
+            || is_chain_expression(receiver)
         {
             return false;
         }
@@ -613,9 +603,7 @@ impl Runner<'_, '_> {
             return false;
         };
         match node.kind() {
-            Kind::ParenthesizedType => {
-                self.has_nullish_type_annotation(node.type_node(), visited)
-            }
+            Kind::ParenthesizedType => self.has_nullish_type_annotation(node.type_node(), visited),
             Kind::UnionType => type_members(node)
                 .iter()
                 .any(|&member| self.has_nullish_type_annotation(Some(member), visited)),
@@ -636,7 +624,11 @@ impl Runner<'_, '_> {
     ) -> bool {
         self.is_type_reference(node, visited, |runner, definition, visited| {
             if definition.kind() == Kind::TypeAliasDeclaration {
-                return is_function_type_annotation_visited(definition.type_node(), runner, visited);
+                return is_function_type_annotation_visited(
+                    definition.type_node(),
+                    runner,
+                    visited,
+                );
             }
             if definition.kind() == Kind::InterfaceDeclaration {
                 return members_of(definition).iter().any(|m| m.kind() == Kind::CallSignature);
@@ -745,7 +737,9 @@ impl Runner<'_, '_> {
                 .iter()
                 .copied()
                 .filter(|d| {
-                    d.node.is_some_and(|n| n.kind() == Kind::FunctionDeclaration && n.body().is_none())
+                    d.node.is_some_and(|n| {
+                        n.kind() == Kind::FunctionDeclaration && n.body().is_none()
+                    })
                 })
                 .collect();
             let function_definitions =
@@ -830,7 +824,8 @@ impl Runner<'_, '_> {
             return false;
         };
         (function_node.type_node().is_none()
-            || self.is_boolean_type_annotation(function_node.type_node(), &mut FxHashSet::default()))
+            || self
+                .is_boolean_type_annotation(function_node.type_node(), &mut FxHashSet::default()))
             && self.is_boolean_function(function_node, visited)
     }
 
@@ -912,11 +907,7 @@ impl Runner<'_, '_> {
     }
 
     /// Upstream `isBooleanIdentifier`.
-    fn is_boolean_identifier(
-        &mut self,
-        node: P<Node>,
-        visited: &mut FxHashSet<P<Symbol>>,
-    ) -> bool {
+    fn is_boolean_identifier(&mut self, node: P<Node>, visited: &mut FxHashSet<P<Symbol>>) -> bool {
         let variable = self.variable_of(node);
         self.is_boolean_variable_value(variable.as_deref(), visited)
             || self.is_boolean_type_information(node)
@@ -1024,7 +1015,8 @@ impl Runner<'_, '_> {
         {
             return ExprKind::None;
         }
-        let result = self.get_known_expression_kind(variable.defs[0].node.and_then(init_of), visited);
+        let result =
+            self.get_known_expression_kind(variable.defs[0].node.and_then(init_of), visited);
         visited.remove(&variable.symbol);
         result
     }
@@ -1046,12 +1038,16 @@ impl Runner<'_, '_> {
             Kind::TemplateExpression => ExprKind::String,
             Kind::NewExpression => {
                 let kind = self.get_known_constructor_expression_kind(node);
-                if kind == ExprKind::None { self.get_type_checked_expression_kind(node) } else { kind }
+                if kind == ExprKind::None {
+                    self.get_type_checked_expression_kind(node)
+                } else {
+                    kind
+                }
             }
             Kind::Identifier => self.get_known_identifier_expression_kind(node, visited),
-            Kind::ParenthesizedExpression
-            | Kind::NonNullExpression
-            | Kind::SatisfiesExpression => self.get_known_expression_kind(expr_of(node), visited),
+            Kind::ParenthesizedExpression | Kind::NonNullExpression | Kind::SatisfiesExpression => {
+                self.get_known_expression_kind(expr_of(node), visited)
+            }
             _ => self.get_type_checked_expression_kind(node),
         }
     }
@@ -1224,7 +1220,8 @@ impl Runner<'_, '_> {
                 let callee = node.as_call_expression().expression;
                 Some(
                     self.is_known_boolean_function_reference(callee)
-                        || self.is_known_boolean_instance_method_call(callee, callee_object(callee))
+                        || self
+                            .is_known_boolean_instance_method_call(callee, callee_object(callee))
                         || self.is_boolean_function_reference(Some(callee), visited)
                         || self.is_boolean_type_information(node),
                 )
@@ -1247,7 +1244,11 @@ impl Runner<'_, '_> {
     ) -> Option<bool> {
         match node.kind() {
             Kind::YieldExpression => {
-                if generator_token(node).is_some() { None } else { Some(false) }
+                if generator_token(node).is_some() {
+                    None
+                } else {
+                    Some(false)
+                }
             }
             Kind::AwaitExpression | Kind::NonNullExpression | Kind::ParenthesizedExpression => {
                 Some(self.is_boolean_expression(expr_of(node), visited))
@@ -1272,9 +1273,9 @@ impl Runner<'_, '_> {
             return js_boolean_state(&annotation, false, false) == BooleanState::Boolean
                 || self.is_boolean_type_information(node);
         }
-        if (type_annotation_of(node)
-            .is_some_and(|ann| self.is_boolean_type_annotation(Some(ann), &mut FxHashSet::default())))
-            || self.is_boolean_static_value(node)
+        if (type_annotation_of(node).is_some_and(|ann| {
+            self.is_boolean_type_annotation(Some(ann), &mut FxHashSet::default())
+        })) || self.is_boolean_static_value(node)
         {
             return true;
         }

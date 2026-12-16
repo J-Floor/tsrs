@@ -124,9 +124,7 @@ fn has_direct_unsupported_block_scoped_declaration(consequent: P<Node>) -> bool 
     if is_unsupported_block_scoped_declaration(consequent) {
         return true;
     }
-    block_statements(consequent)
-        .iter()
-        .any(|&stmt| is_unsupported_block_scoped_declaration(stmt))
+    block_statements(consequent).iter().any(|&stmt| is_unsupported_block_scoped_declaration(stmt))
 }
 
 fn collect_binding_names(name: Option<P<Node>>, names: &mut Vec<&'static str>) {
@@ -349,9 +347,8 @@ fn unwrapped_branch_text(file: P<SourceFile>, branch: P<Node>) -> String {
     let r = trimmed_range(file, branch);
     let open_end = r.pos + 1;
     let close_start = r.end - 1;
-    let body_indent = tokens(file, open_end, close_start)
-        .first()
-        .map_or("", |t| line_indent(file, t.pos));
+    let body_indent =
+        tokens(file, open_end, close_start).first().map_or("", |t| line_indent(file, t.pos));
     let reindented = reindent_text(
         &file.text()[open_end as usize..close_start as usize],
         body_indent,
@@ -369,9 +366,7 @@ fn early_exit_replacement(file: P<SourceFile>, if_statement: P<Node>, condition:
     let lb = linebreak(file);
     let unit = indent_unit(file);
     let unwrapped = unwrapped_branch_text(file, if_statement.as_if_statement().then_statement);
-    format!(
-        "if ({condition}) {{{lb}{if_indent}{unit}return;{lb}{if_indent}}}{lb}{lb}{unwrapped}"
-    )
+    format!("if ({condition}) {{{lb}{if_indent}{unit}return;{lb}{if_indent}}}{lb}{lb}{unwrapped}")
 }
 
 fn negated_if_condition_text(file: P<SourceFile>, if_statement: P<Node>) -> String {
@@ -379,8 +374,8 @@ fn negated_if_condition_text(file: P<SourceFile>, if_statement: P<Node>) -> Stri
     let r = condition_range(file, if_statement);
     let inner_range = trimmed_range(file, unparen(statement.expression));
     if has_comment_between(file, r.pos, r.end, inner_range.pos, inner_range.end) {
-        let trimmed = file.text()[r.pos as usize..r.end as usize]
-            .trim_start_matches([' ', '\t', '\r', '\n']);
+        let trimmed =
+            file.text()[r.pos as usize..r.end as usize].trim_start_matches([' ', '\t', '\r', '\n']);
         return format!("!({trimmed})");
     }
     negated_condition_text(file, statement.expression)
@@ -462,11 +457,8 @@ fn is_labeled_function_declaration(node: P<Node>) -> bool {
 
 fn short_body_fix(file: P<SourceFile>, guard: P<Node>, statements: &[P<Node>]) -> Vec<Fix> {
     let statement = guard.as_if_statement();
-    let last = if statement.else_statement.is_some() {
-        guard
-    } else {
-        statements[statements.len() - 1]
-    };
+    let last =
+        if statement.else_statement.is_some() { guard } else { statements[statements.len() - 1] };
     let guard_range = trimmed_range(file, guard);
     let last_range = trimmed_range(file, last);
     let fix_range = Range { pos: guard_range.pos, end: last_range.end };
@@ -522,11 +514,8 @@ fn short_body_problem(
     let guard_index = body.iter().rposition(|&stmt| is_exit_guard(Some(stmt)))?;
     let guard = body[guard_index];
     let guard_statement = guard.as_if_statement();
-    let previous = body[..guard_index]
-        .iter()
-        .rev()
-        .copied()
-        .find(|&stmt| stmt.kind() != Kind::EmptyStatement);
+    let previous =
+        body[..guard_index].iter().rev().copied().find(|&stmt| stmt.kind() != Kind::EmptyStatement);
     if (guard_statement.else_statement.is_some() && guard_index != body.len() - 1)
         || is_exit_guard(previous)
     {
@@ -585,8 +574,7 @@ impl Rule for UnicornPreferEarlyReturn {
                 RuleMessage {
                     id: SHORT_BODY_ID.into(),
                     description:
-                        "Prefer conditional wrapping over an early return for a short body."
-                            .into(),
+                        "Prefer conditional wrapping over an early return for a short body.".into(),
                     help: String::new(),
                 },
                 || short_body_fix(file, guard, &short_statements),

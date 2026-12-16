@@ -97,8 +97,7 @@ impl NoDomainDecisions {
         if variants.len() < MIN_VARIANTS {
             return false;
         }
-        let Some(sets) =
-            Self::literal_sets_of(checker, &variants, access.name().text(), expr)
+        let Some(sets) = Self::literal_sets_of(checker, &variants, access.name().text(), expr)
         else {
             return false;
         };
@@ -126,9 +125,8 @@ impl NoDomainDecisions {
         let owner = unparen(owner);
         let symbol = match owner.kind() {
             Kind::Identifier => checker.get_symbol_at_location_exported(owner),
-            Kind::PropertyAccessExpression => {
-                checker.get_symbol_at_location_exported(owner.as_property_access_expression().name())
-            }
+            Kind::PropertyAccessExpression => checker
+                .get_symbol_at_location_exported(owner.as_property_access_expression().name()),
             _ => None,
         };
         let Some(mut symbol) = symbol else {
@@ -149,7 +147,7 @@ fn parse_required_string_array(value: Option<&Value>) -> Result<Vec<String>, Str
     for item in items {
         let Value::String(s) = item else {
             return Err(
-                "no-domain-decisions: viewFiles and domainSources entries must be strings".into(),
+                "no-domain-decisions: viewFiles and domainSources entries must be strings".into()
             );
         };
         out.push(s.clone());
@@ -196,13 +194,8 @@ impl Rule for NoDomainDecisions {
             }
             Listener::Enter(Kind::SwitchStatement) => {
                 let sw = node.as_switch_statement();
-                let has_literal_case = sw
-                    .case_block
-                    .as_case_block()
-                    .clauses
-                    .nodes()
-                    .iter()
-                    .any(|&clause| {
+                let has_literal_case =
+                    sw.case_block.as_case_block().clauses.nodes().iter().any(|&clause| {
                         clause.kind() == Kind::CaseClause
                             && is_string_literal(clause.as_case_clause().expression)
                     });
@@ -329,12 +322,7 @@ fn declaration_files(symbol: Option<P<Symbol>>) -> Vec<String> {
     files
 }
 
-fn owner_files(
-    t: P<Type>,
-    depth: usize,
-    seen: &mut FxHashSet<P<Type>>,
-    out: &mut Vec<String>,
-) {
+fn owner_files(t: P<Type>, depth: usize, seen: &mut FxHashSet<P<Type>>, out: &mut Vec<String>) {
     if depth > MAX_OWNER_DEPTH || !seen.insert(t) {
         return;
     }

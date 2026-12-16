@@ -11,8 +11,8 @@ use crate::sonar_rules::shared as sonar;
 fn build_replace_switch_message() -> RuleMessage {
     RuleMessage {
         id: "replaceSwitch".into(),
-        description: r#"Replace this "switch" statement by "if" statements to increase readability."#
-            .into(),
+        description:
+            r#"Replace this "switch" statement by "if" statements to increase readability."#.into(),
         help: String::new(),
     }
 }
@@ -62,7 +62,8 @@ fn has_never_type_annotation(stmt: P<Node>, discriminant: P<Node>) -> bool {
         if decl.name().kind() != Kind::Identifier {
             continue;
         }
-        if sonar::estree_type_annotation(d.type_node()).is_none_or(|t| t.kind() != Kind::NeverKeyword)
+        if sonar::estree_type_annotation(d.type_node())
+            .is_none_or(|t| t.kind() != Kind::NeverKeyword)
         {
             continue;
         }

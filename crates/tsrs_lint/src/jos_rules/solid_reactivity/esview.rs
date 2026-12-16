@@ -209,7 +209,10 @@ pub(super) fn is_program_or_function_node(node: P<Node>) -> bool {
 
 /// Walks up the TypeScript parents, starting at `node`'s parent, and returns
 /// the first ancestor the predicate accepts.
-pub(super) fn find_parent(node: P<Node>, mut predicate: impl FnMut(P<Node>) -> bool) -> Option<P<Node>> {
+pub(super) fn find_parent(
+    node: P<Node>,
+    mut predicate: impl FnMut(P<Node>) -> bool,
+) -> Option<P<Node>> {
     let mut cur = node.parent();
     while let Some(n) = cur {
         if predicate(n) {

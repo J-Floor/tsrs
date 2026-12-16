@@ -207,7 +207,9 @@ describe('user service', async () => {
   it('returns users', () => {});
 });",
                 "ssc-root/service.test.ts",
-                vec![ExpectedError::id("removeAsync").with_suggestions(vec!["removeAsyncQuickFix"])],
+                vec![
+                    ExpectedError::id("removeAsync").with_suggestions(vec!["removeAsyncQuickFix"]),
+                ],
             )
             .with_extra_files(no_fw),
             InvalidCase::new(
@@ -217,7 +219,9 @@ describe('user service', async () => {
   });
 });",
                 "ssc-mocha-globals/suite.test.js",
-                vec![ExpectedError::id("removeAsync").with_suggestions(vec!["removeAsyncQuickFix"])],
+                vec![
+                    ExpectedError::id("removeAsync").with_suggestions(vec!["removeAsyncQuickFix"]),
+                ],
             )
             .with_extra_files(mocha_globals.clone()),
             InvalidCase::new(
@@ -339,7 +343,9 @@ context('group', async () => { await b(); });
   it('returns users', () => {});
 });",
                 "ssc-mocha-globals/suite.test.js",
-                vec![ExpectedError::id("removeAsync").with_suggestions(vec!["removeAsyncQuickFix"])],
+                vec![
+                    ExpectedError::id("removeAsync").with_suggestions(vec!["removeAsyncQuickFix"]),
+                ],
             )
             .with_extra_files(mocha_globals),
             InvalidCase::ts(
@@ -480,10 +486,7 @@ describe('suite', async () => {
   it('dropped in describe', () => {});
   testing();
 });",
-                vec![
-                    ExpectedError::id("asyncSuiteCallback"),
-                    ExpectedError::id("asyncHelperCall"),
-                ],
+                vec![ExpectedError::id("asyncSuiteCallback"), ExpectedError::id("asyncHelperCall")],
             ),
             InvalidCase::ts(
                 r"import { describe } from 'mocha';

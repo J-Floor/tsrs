@@ -217,9 +217,7 @@ impl Index {
     }
 
     fn declared_in_file(&self, sym: P<Symbol>) -> bool {
-        sym.declarations()
-            .iter()
-            .any(|&decl| ast::get_source_file_of_node(decl) == Some(self.file))
+        sym.declarations().iter().any(|&decl| ast::get_source_file_of_node(decl) == Some(self.file))
     }
 
     /// The first declaration of a symbol in this file: `ESLint`'s `defs[0]`.
@@ -295,7 +293,11 @@ impl Index {
 
     /// `getDeclaredVariables`: the symbols bound by the names of a declaration,
     /// in source order.
-    pub(super) fn declared_variables(&self, checker: &mut Checker, decl: P<Node>) -> Vec<P<Symbol>> {
+    pub(super) fn declared_variables(
+        &self,
+        checker: &mut Checker,
+        decl: P<Node>,
+    ) -> Vec<P<Symbol>> {
         let mut names = Vec::new();
         match decl.kind() {
             Kind::FunctionDeclaration | Kind::FunctionExpression | Kind::ClassDeclaration => {

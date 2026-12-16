@@ -35,11 +35,9 @@ fn test_no_hardcoded_ip() {
         &[
             InvalidCase::ts(
                 r#"address = "192.168.12.42";"#,
-                vec![
-                    ExpectedError::at("checkIP", 1, 11).with_description(
-                        "Make sure using a hardcoded IP address 192.168.12.42 is safe here.",
-                    ),
-                ],
+                vec![ExpectedError::at("checkIP", 1, 11).with_description(
+                    "Make sure using a hardcoded IP address 192.168.12.42 is safe here.",
+                )],
             ),
             InvalidCase::ts(
                 r#"address = "2001:0db8:3c4d:0015:0000:0000:1a2f:1a2b";"#,
@@ -49,14 +47,8 @@ fn test_no_hardcoded_ip() {
                 r#"address = "0012.0012.0012.0001";"#,
                 vec![ExpectedError::id("checkIP")],
             ),
-            InvalidCase::ts(
-                r#"address = "0xa.0xa.0xa.0x1";"#,
-                vec![ExpectedError::id("checkIP")],
-            ),
-            InvalidCase::ts(
-                r#"address = "10.10.10.1/32";"#,
-                vec![ExpectedError::id("checkIP")],
-            ),
+            InvalidCase::ts(r#"address = "0xa.0xa.0xa.0x1";"#, vec![ExpectedError::id("checkIP")]),
+            InvalidCase::ts(r#"address = "10.10.10.1/32";"#, vec![ExpectedError::id("checkIP")]),
             InvalidCase::ts(
                 r#"address = "::ffff:0:10.10.10.1";"#,
                 vec![ExpectedError::id("checkIP")],

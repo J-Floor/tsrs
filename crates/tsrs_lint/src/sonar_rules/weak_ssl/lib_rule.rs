@@ -102,9 +102,8 @@ fn is_valid_secure_options(ctx: &mut RuleContext<'_>, options: Option<P<Node>>) 
 }
 
 fn check_ssl_options(ctx: &mut RuleContext<'_>, options_node: Option<P<Node>>) {
-    let options = options_node.and_then(|n| {
-        sonar::get_value_of_expression(ctx, n, &sonar::is_object_expression, false)
-    });
+    let options = options_node
+        .and_then(|n| sonar::get_value_of_expression(ctx, n, &sonar::is_object_expression, false));
     let min_version = get_value_of_property(ctx, options, "minVersion");
     let max_version = get_value_of_property(ctx, options, "maxVersion");
     check_min_max_version(ctx, "minVersion", min_version);

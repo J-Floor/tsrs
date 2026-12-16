@@ -107,12 +107,7 @@ impl Value {
     }
 
     fn builtin_object(name: &'static str, str_val: &'static str) -> Self {
-        Self {
-            kind: ValueType::Object,
-            str_val: str_val.to_owned(),
-            name,
-            ..Self::undefined()
-        }
+        Self { kind: ValueType::Object, str_val: str_val.to_owned(), name, ..Self::undefined() }
     }
 
     /// JS `typeof value === 'string'`.
@@ -180,7 +175,13 @@ pub fn to_number(v: &Value) -> f64 {
     match v.kind {
         ValueType::Undefined => f64::NAN,
         ValueType::Null => 0.0,
-        ValueType::Bool => if v.bool_val { 1.0 } else { 0.0 },
+        ValueType::Bool => {
+            if v.bool_val {
+                1.0
+            } else {
+                0.0
+            }
+        }
         ValueType::Number => v.number,
         ValueType::String | ValueType::Array | ValueType::Object | ValueType::Function => {
             jsnum::from_string(&v.to_js_string()).0
@@ -367,7 +368,9 @@ fn attribute_value_of(initializer: Option<P<Node>>) -> AttributeValue {
         return AttributeValue { kind: AttributeValueKind::Null, node: None };
     };
     match init.kind() {
-        Kind::StringLiteral => AttributeValue { kind: AttributeValueKind::Literal, node: Some(init) },
+        Kind::StringLiteral => {
+            AttributeValue { kind: AttributeValueKind::Literal, node: Some(init) }
+        }
         Kind::JsxExpression => AttributeValue {
             kind: AttributeValueKind::Expression,
             node: init.as_jsx_expression().expression.map(unparen),
@@ -708,7 +711,9 @@ fn extract_from(mut e: Enode) -> Value {
         "JSXElement" => extract_jsx_element(n),
         "JSXFragment" => extract_jsx_fragment(n),
         "JSXText" => Value::string(jsx_text_raw(n)),
-        "TaggedTemplateExpression" => extract_template_literal(n.as_tagged_template_expression().template),
+        "TaggedTemplateExpression" => {
+            extract_template_literal(n.as_tagged_template_expression().template)
+        }
         "TemplateLiteral" => extract_template_literal(n),
         "ArrowFunctionExpression" | "FunctionExpression" => Value::function(),
         "LogicalExpression" => extract_logical(n),
@@ -793,7 +798,8 @@ fn extract_literal_from_container(expr: Option<P<Node>>) -> Value {
         }
         "ArrayExpression" => {
             let array = extract_array(n);
-            let items = array.items.into_iter().filter(|item| item.kind != ValueType::Null).collect();
+            let items =
+                array.items.into_iter().filter(|item| item.kind != ValueType::Null).collect();
             Value::array(items)
         }
         _ => Value::null(),
@@ -976,11 +982,7 @@ fn extract_logical(n: P<Node>) -> Value {
             }
         }
         Kind::QuestionQuestionToken => {
-            if matches!(left.kind, ValueType::Undefined | ValueType::Null) {
-                right
-            } else {
-                left
-            }
+            if matches!(left.kind, ValueType::Undefined | ValueType::Null) { right } else { left }
         }
         _ => {
             if left.truthy() {
@@ -1097,11 +1099,8 @@ fn extract_object(n: P<Node>) -> Value {
 /// comma expression is flattened (`typescript-estree`).
 fn sequence_expressions(n: P<Node>) -> Vec<P<Node>> {
     let b = n.as_binary_expression();
-    let mut out = if is_sequence_expression(b.left) {
-        sequence_expressions(b.left)
-    } else {
-        vec![b.left]
-    };
+    let mut out =
+        if is_sequence_expression(b.left) { sequence_expressions(b.left) } else { vec![b.left] };
     out.push(b.right());
     out
 }
@@ -1171,9 +1170,9 @@ fn binary_operation(op: Kind, l: &Value, r: &Value) -> Value {
         Kind::GreaterThanToken => Value::bool(less_than(r, l).unwrap_or(false)),
         Kind::LessThanEqualsToken => Value::bool(less_than(r, l) == Some(false)),
         Kind::GreaterThanEqualsToken => Value::bool(less_than(l, r) == Some(false)),
-        Kind::LessThanLessThanToken => Value::number(
-            jsnum::Number(to_number(l)).left_shift(jsnum::Number(to_number(r))).0,
-        ),
+        Kind::LessThanLessThanToken => {
+            Value::number(jsnum::Number(to_number(l)).left_shift(jsnum::Number(to_number(r))).0)
+        }
         Kind::GreaterThanGreaterThanToken => Value::number(
             jsnum::Number(to_number(l)).signed_right_shift(jsnum::Number(to_number(r))).0,
         ),
@@ -1192,15 +1191,15 @@ fn binary_operation(op: Kind, l: &Value, r: &Value) -> Value {
         Kind::AsteriskToken => Value::number(to_number(l) * to_number(r)),
         Kind::SlashToken => Value::number(to_number(l) / to_number(r)),
         Kind::PercentToken => Value::number(to_number(l) % to_number(r)),
-        Kind::BarToken => Value::number(
-            jsnum::Number(to_number(l)).bitwise_or(jsnum::Number(to_number(r))).0,
-        ),
-        Kind::CaretToken => Value::number(
-            jsnum::Number(to_number(l)).bitwise_xor(jsnum::Number(to_number(r))).0,
-        ),
-        Kind::AmpersandToken => Value::number(
-            jsnum::Number(to_number(l)).bitwise_and(jsnum::Number(to_number(r))).0,
-        ),
+        Kind::BarToken => {
+            Value::number(jsnum::Number(to_number(l)).bitwise_or(jsnum::Number(to_number(r))).0)
+        }
+        Kind::CaretToken => {
+            Value::number(jsnum::Number(to_number(l)).bitwise_xor(jsnum::Number(to_number(r))).0)
+        }
+        Kind::AmpersandToken => {
+            Value::number(jsnum::Number(to_number(l)).bitwise_and(jsnum::Number(to_number(r))).0)
+        }
         Kind::InKeyword => {
             let key = to_primitive(l).to_js_string();
             match r.kind {

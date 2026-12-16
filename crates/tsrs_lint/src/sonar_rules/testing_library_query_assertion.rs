@@ -239,8 +239,7 @@ impl Rule for TestingLibraryQueryAssertion {
         let Some(receiver) = sonar::member_object(callee) else {
             return;
         };
-        if receiver.kind() == Kind::SuperKeyword
-            || !is_direct_testing_library_screen(ctx, receiver)
+        if receiver.kind() == Kind::SuperKeyword || !is_direct_testing_library_screen(ctx, receiver)
         {
             return;
         }

@@ -125,10 +125,14 @@ fn replace_unescaped_digit_class(pattern: &str) -> String {
 
 fn load_exclusions() -> LoadedExclusions {
     let parsed = json::unmarshal(EXCLUSIONS_JSON).unwrap_or_else(|err| {
-        panic!("no_clear_text_protocols: invalid embedded cleartext-protocol-exclusions.json: {err}")
+        panic!(
+            "no_clear_text_protocols: invalid embedded cleartext-protocol-exclusions.json: {err}"
+        )
     });
     let Value::Object(root) = parsed else {
-        panic!("no_clear_text_protocols: embedded cleartext-protocol-exclusions.json is not an object");
+        panic!(
+            "no_clear_text_protocols: embedded cleartext-protocol-exclusions.json is not an object"
+        );
     };
 
     let match_obj = json_obj_field(&root, "match");
@@ -201,8 +205,8 @@ fn load_exclusions() -> LoadedExclusions {
         r"(?i)^(?:{})://(?:[^@\t\n\x0B\f\r /?#]*@)?([^\t\n\x0B\f\r /?#]+)",
         escaped_protocols.join("|")
     );
-    let cleartext_authority = Regex::new(&authority_pattern)
-        .expect("valid cleartextAuthority regex");
+    let cleartext_authority =
+        Regex::new(&authority_pattern).expect("valid cleartextAuthority regex");
 
     LoadedExclusions {
         match_semantics,

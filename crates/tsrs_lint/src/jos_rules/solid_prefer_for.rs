@@ -121,10 +121,7 @@ impl Rule for SolidPreferFor {
                         range: Range { pos: boundary.pos, end: array.pos },
                         text: "<For each={".into(),
                     },
-                    Fix {
-                        range: Range { pos: array.end, end: map_range.pos },
-                        text: "}>{".into(),
-                    },
+                    Fix { range: Range { pos: array.end, end: map_range.pos }, text: "}>{".into() },
                     Fix {
                         range: Range { pos: map_range.end, end: boundary.end },
                         text: "}</For>".into(),
@@ -173,7 +170,9 @@ fn in_optional_chain(mut node: P<Node>) -> bool {
 /// whose key is a static string, as in `["map"]`, ``[`map`]`` or `["m" + "ap"]`.
 fn is_member_named(node: P<Node>, name: &str) -> bool {
     match node.kind() {
-        Kind::PropertyAccessExpression => node.as_property_access_expression().name().text() == name,
+        Kind::PropertyAccessExpression => {
+            node.as_property_access_expression().name().text() == name
+        }
         Kind::ElementAccessExpression => {
             solid_shared::static_string(node.as_element_access_expression().argument_expression)
                 .is_some_and(|key| key == name)

@@ -184,8 +184,7 @@ fn rule_id_range(text: &str, comment: Range, rule_id: &str) -> Option<Range> {
     let raw = &text[comment.pos as usize..comment.end as usize];
     let body_start = comment.pos as usize + 2;
     let body = raw.strip_prefix("/*")?.strip_suffix("*/").unwrap_or(&raw[2..]);
-    let pattern =
-        Regex::new(&format!(r"([\s,]|^){}(?:[\s,]|$)", regex::escape(rule_id))).ok()?;
+    let pattern = Regex::new(&format!(r"([\s,]|^){}(?:[\s,]|$)", regex::escape(rule_id))).ok()?;
 
     let breaks: Vec<(usize, usize)> =
         rule_id_line_break().find_iter(body).map(|m| (m.start(), m.end())).collect();

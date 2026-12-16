@@ -167,10 +167,7 @@ fn solid_no_destructure_matches_go_tests() {
         reported("let Component = ({ a: A, ...rest }) => <div a={A} />", None),
         reported("let Component = ({ 'a': A, ...rest }) => <div a={A} />", None),
         reported("let Component = ({ ['a' + '']: A, ...rest }) => <div a={A} />", None),
-        reported(
-            "let Component = ({ ['a' + '']: A, ...rest }) => <div a={A} b={rest.b} />",
-            None,
-        ),
+        reported("let Component = ({ ['a' + '']: A, ...rest }) => <div a={A} b={rest.b} />", None),
         reported(
             "let Component = ({ a = 5, ...rest }) => { 
         return <div a={a} b={rest.b} />; 
@@ -613,7 +610,9 @@ export const Btn = (_props) => {
         (
             "export const Neg = ({ show }: {show:boolean}) => <div>{!show && \"x\"}</div>;",
             None,
-            Some("export const Neg = (props: {show:boolean}) => <div>{!props.show && \"x\"}</div>;"),
+            Some(
+                "export const Neg = (props: {show:boolean}) => <div>{!props.show && \"x\"}</div>;",
+            ),
         ),
         (
             "export const Neg2 = ({ a }: {a:number}) => <div>{-a}</div>;",
@@ -666,10 +665,8 @@ export const Btn = (_props) => {
         let Value::Object(obj) = body else { panic!("expected object") };
         let Value::String(path) = &obj["file_path"] else { panic!("missing file_path") };
         let Value::Object(diag_range) = &obj["range"] else { panic!("missing range") };
-        ranges_by_file.insert(
-            path.clone(),
-            (json_usize(&diag_range["pos"]), json_usize(&diag_range["end"])),
-        );
+        ranges_by_file
+            .insert(path.clone(), (json_usize(&diag_range["pos"]), json_usize(&diag_range["end"])));
         if let Some(Value::Array(arr)) = obj.get("fixes") {
             let entry = fixes_by_file.entry(path.clone()).or_default();
             for item in arr {

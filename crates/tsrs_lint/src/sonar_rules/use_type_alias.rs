@@ -85,10 +85,8 @@ impl Rule for UseTypeAlias {
                 if is_nullable_type(node) {
                     return;
                 }
-                let mut texts: Vec<&str> = types
-                    .iter()
-                    .map(|&t| node_text(ctx, ast::skip_type_parentheses(t)))
-                    .collect();
+                let mut texts: Vec<&str> =
+                    types.iter().map(|&t| node_text(ctx, ast::skip_type_parentheses(t))).collect();
                 texts.sort_unstable();
                 let key = texts.join("|");
                 if let Some(occurrences) = self.usage.get_mut(&key) {
@@ -117,7 +115,12 @@ impl Rule for UseTypeAlias {
                                 )
                             })
                             .collect();
-                        sonar::report_node(ctx, first, build_message(is_union), &secondary_locations);
+                        sonar::report_node(
+                            ctx,
+                            first,
+                            build_message(is_union),
+                            &secondary_locations,
+                        );
                     }
                 }
             }

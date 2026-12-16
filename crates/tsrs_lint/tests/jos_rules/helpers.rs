@@ -198,10 +198,7 @@ fn make_virtual_path(fixture_dir: &Path, file_name: &str, index: usize, preserve
     if preserve {
         return format!("{base}/{file_name}");
     }
-    let ext = Path::new(file_name)
-        .extension()
-        .and_then(|e| e.to_str())
-        .unwrap_or("ts");
+    let ext = Path::new(file_name).extension().and_then(|e| e.to_str()).unwrap_or("ts");
     format!("{base}/__case_{index:04}.{ext}")
 }
 

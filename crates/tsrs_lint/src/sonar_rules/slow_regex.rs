@@ -5,9 +5,7 @@ use tsrs_core::P;
 
 use crate::protocol::RuleMessage;
 use crate::rule::{Listener, Rule, RuleContext};
-use crate::sonar_rules::shared::regex::{
-    self, NodeId, RegExpVisitor, RegexAst, RegexRuleContext,
-};
+use crate::sonar_rules::shared::regex::{self, NodeId, RegExpVisitor, RegexAst, RegexRuleContext};
 use crate::sonar_rules::shared::scslre::{self, AnalysisOptions};
 
 const MESSAGE: &str = "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.";

@@ -5,9 +5,7 @@ use tsrs_core::P;
 
 use crate::protocol::RuleMessage;
 use crate::rule::{Listener, Rule, RuleContext};
-use crate::sonar_rules::shared::regex::{
-    self, NodeId, RegExpVisitor, RegexAst, RegexRuleContext,
-};
+use crate::sonar_rules::shared::regex::{self, NodeId, RegExpVisitor, RegexAst, RegexRuleContext};
 
 pub struct NoEmptyGroup;
 

@@ -162,7 +162,9 @@ fn is_exception(ip: &str) -> bool {
     }
     for &prefix in ACCEPTED_IP_V4_STARTS {
         if ip.starts_with(prefix)
-            || ip.strip_prefix(IP_V4_MAPPED_TO_V6_PREFIX).is_some_and(|rest| rest.starts_with(prefix))
+            || ip
+                .strip_prefix(IP_V4_MAPPED_TO_V6_PREFIX)
+                .is_some_and(|rest| rest.starts_with(prefix))
         {
             return true;
         }

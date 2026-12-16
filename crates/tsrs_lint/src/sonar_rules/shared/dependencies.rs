@@ -121,8 +121,7 @@ fn is_path_under_or_equal(path: &str, ancestor: &str, case_sensitive: bool) -> b
     if equal_path(path, ancestor, case_sensitive) {
         return true;
     }
-    let prefix =
-        if ancestor.ends_with('/') { ancestor.to_owned() } else { format!("{ancestor}/") };
+    let prefix = if ancestor.ends_with('/') { ancestor.to_owned() } else { format!("{ancestor}/") };
     path.len() > prefix.len()
         && path.is_char_boundary(prefix.len())
         && equal_path(&path[..prefix.len()], &prefix, case_sensitive)
@@ -204,10 +203,8 @@ fn build_dependency_names(content: &str) -> Vec<String> {
         let Some(Value::Object(deps)) = pkg.get(field) else {
             continue;
         };
-        let mut keys: Vec<&str> = deps
-            .iter()
-            .filter_map(|(k, v)| matches!(v, Value::String(_)).then_some(k))
-            .collect();
+        let mut keys: Vec<&str> =
+            deps.iter().filter_map(|(k, v)| matches!(v, Value::String(_)).then_some(k)).collect();
         keys.sort_unstable();
         for key in keys {
             add_name(key);

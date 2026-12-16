@@ -8,7 +8,10 @@ use tsrs_core::json::{self, Value};
 use tsrs_lint::headless;
 use tsrs_lint::protocol::{self, MessageType};
 
-fn run_binary_headless(payload: &Value, flags: &[&str]) -> (i32, Vec<(MessageType, Value)>, String) {
+fn run_binary_headless(
+    payload: &Value,
+    flags: &[&str],
+) -> (i32, Vec<(MessageType, Value)>, String) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_tsrs-lint"))
         .arg("headless")
         .args(flags)
@@ -17,12 +20,7 @@ fn run_binary_headless(payload: &Value, flags: &[&str]) -> (i32, Vec<(MessageTyp
         .stderr(Stdio::piped())
         .spawn()
         .expect("spawn tsrs-lint");
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(json::marshal(payload).unwrap().as_bytes())
-        .unwrap();
+    child.stdin.take().unwrap().write_all(json::marshal(payload).unwrap().as_bytes()).unwrap();
     let output = child.wait_with_output().unwrap();
     let code = output.status.code().unwrap();
     let frames = headless::decode_frames(&output.stdout).expect("valid headless frames");

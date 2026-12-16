@@ -181,7 +181,8 @@ fn rendered_child_positions(e: Enode) -> Vec<Enode> {
         Kind::BinaryExpression if is_logical_expression(node) => exclusive_branches_of(e),
         Kind::SwitchStatement => {
             let mut out = Vec::new();
-            for &switch_case in node.as_switch_statement().case_block.as_case_block().clauses.nodes()
+            for &switch_case in
+                node.as_switch_statement().case_block.as_case_block().clauses.nodes()
             {
                 out.extend(views_of(switch_case.statements()));
             }
@@ -330,7 +331,8 @@ pub fn is_jsx_identifier_named(name: Option<P<Node>>, values: &[&str]) -> bool {
 /// `isJsxElementNamed(node, ...tagNames)`: a `JSXElement` whose tag is a plain identifier,
 /// optionally one of `tag_names`.
 pub fn is_jsx_element_named(node: P<Node>, tag_names: &[&str]) -> bool {
-    is_jsx_element(node) && is_jsx_identifier_named(Some(opening_element(node).tag_name()), tag_names)
+    is_jsx_element(node)
+        && is_jsx_identifier_named(Some(opening_element(node).tag_name()), tag_names)
 }
 
 /// `getStaticText(value)`: a JSX attribute's static string value, treating a non-string literal or

@@ -20,20 +20,26 @@ fn test_stateful_regex() {
                 r"declare const condition: boolean, input: string; while (condition) {/foo/g.exec(input);}",
             ),
             ValidCase::ts(r"declare const input: string; while (() => /foo/g.exec(input)) {}"),
-            ValidCase::ts(r"declare const input: string; const re = /foo/g; while (re.exec(input)) {}"),
+            ValidCase::ts(
+                r"declare const input: string; const re = /foo/g; while (re.exec(input)) {}",
+            ),
             ValidCase::ts(r"declare const input: string; while (/foo/u.exec(input)) {}"),
             ValidCase::ts(r"declare const input: string; while (RegExp('foo').exec(input)) {}"),
             ValidCase::ts("const re = /foo/;\nre.test('foo');\nre.test('bar');"),
             ValidCase::ts("const re = /foo/;\nre.exec('foo');\nre.exec('bar');"),
             ValidCase::ts("const re = /foo/g;\nre.test('foo');"),
-            ValidCase::ts("declare const input: string;\nconst re = /foo/g;\nre.test(input);\nre.test(input);"),
+            ValidCase::ts(
+                "declare const input: string;\nconst re = /foo/g;\nre.test(input);\nre.test(input);",
+            ),
             ValidCase::ts(
                 "declare const input1: string, input2: string;\nconst re = /foo/g;\nre.test(input1);\nre.lastIndex = 0;\nre.test(input2);",
             ),
             ValidCase::ts(
                 "const re = /foo/g;\nre.test('foo');\nre.test('');\nre.test('bar');\nconst re2 = /foo/g;\nre2.test('foo');\nre2.test(\"\");\nre2.test('bar');",
             ),
-            ValidCase::ts(r"declare const input: string; while ((RegExp?.('foo', 'g')).exec(input)) {}"),
+            ValidCase::ts(
+                r"declare const input: string; while ((RegExp?.('foo', 'g')).exec(input)) {}",
+            ),
         ],
         &[
             InvalidCase::ts(r"/globalsticky/gy;", vec![ExpectedError::at("globalShadowed", 1, 1)]),

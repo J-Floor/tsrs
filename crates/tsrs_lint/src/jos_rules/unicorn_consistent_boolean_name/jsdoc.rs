@@ -361,16 +361,16 @@ fn line_tags(text: &str) -> Vec<JsdocTagLine> {
     let mut tags = Vec::new();
     let mut line_start = 0usize;
     while line_start < text.len() {
-        let line_end = text[line_start..]
-            .find('\n')
-            .map_or(text.len(), |rel| line_start + rel);
+        let line_end = text[line_start..].find('\n').map_or(text.len(), |rel| line_start + rel);
         let line = &text[line_start..line_end];
         if let Some(captures) = JS_TAG_LINE_RE.captures(line)
             && let Some(full) = captures.get(0)
             && let Some(tag_group) = captures.get(1)
         {
             let after = line_start + full.end();
-            if after == line_end || is_js_space(char_at(text, after)) || char_at(text, after) == b'{'
+            if after == line_end
+                || is_js_space(char_at(text, after))
+                || char_at(text, after) == b'{'
             {
                 let raw_tag = &line[tag_group.start() + 1..tag_group.end()];
                 let name = raw_tag.to_lowercase().trim_end_matches('!').to_owned();
@@ -538,10 +538,8 @@ impl Runner<'_, '_> {
             let mut last: Option<CommentRange> = None;
             for comment in comments_before(file, node) {
                 let body = &text[comment.pos() as usize..comment.end() as usize];
-                let stripped = body
-                    .strip_prefix("//")
-                    .or_else(|| body.strip_prefix("/*"))
-                    .unwrap_or(body);
+                let stripped =
+                    body.strip_prefix("//").or_else(|| body.strip_prefix("/*")).unwrap_or(body);
                 if is_directive_comment(stripped) {
                     continue;
                 }

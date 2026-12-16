@@ -13,7 +13,12 @@ fn pkg_files(dir: &str, json: &str) -> BTreeMap<String, String> {
     BTreeMap::from([(format!("{dir}/package.json"), json.to_owned())])
 }
 
-fn apply_suggestion_output(code: &str, file_name: &str, extra_files: BTreeMap<String, String>, diag_idx: usize) -> String {
+fn apply_suggestion_output(
+    code: &str,
+    file_name: &str,
+    extra_files: BTreeMap<String, String>,
+    diag_idx: usize,
+) -> String {
     let dir = minimal_fixture_dir();
     let cwd = dir.to_string_lossy().replace('\\', "/");
     let base = cwd.trim_end_matches('/');
@@ -26,10 +31,7 @@ fn apply_suggestion_output(code: &str, file_name: &str, extra_files: BTreeMap<St
     let payload = Payload {
         configs: vec![Config {
             file_paths: vec![path],
-            rules: vec![ConfiguredRule {
-                name: "explicit-test-skip".into(),
-                options: Value::Null,
-            }],
+            rules: vec![ConfiguredRule { name: "explicit-test-skip".into(), options: Value::Null }],
         }],
         source_overrides: overrides,
         report_syntactic: false,
@@ -69,13 +71,21 @@ fn apply_suggestion_output(code: &str, file_name: &str, extra_files: BTreeMap<St
             let Some(Value::Object(range)) = fo.get("range") else {
                 panic!("expected fix range");
             };
-            #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "JSON byte offset")]
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "JSON byte offset"
+            )]
             let pos = match range.get("pos") {
                 Some(Value::Integer(n)) => *n as usize,
                 Some(Value::Number(n)) => *n as usize,
                 _ => panic!("expected range.pos"),
             };
-            #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "JSON byte offset")]
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "JSON byte offset"
+            )]
             let end = match range.get("end") {
                 Some(Value::Integer(n)) => *n as usize,
                 Some(Value::Number(n)) => *n as usize,
@@ -180,7 +190,9 @@ test('checkout', async ({ page }) => {
 });
 ",
                 "ets_jest_playwright/checkout.spec.ts",
-                vec![ExpectedError::id("playwright").with_suggestions(vec!["suggestPlaywrightSkip"])],
+                vec![
+                    ExpectedError::id("playwright").with_suggestions(vec!["suggestPlaywrightSkip"]),
+                ],
             )
             .preserve_filename()
             .with_extra_files(pkg_files("ets_jest_playwright", jest_and_playwright_pkg)),
@@ -223,7 +235,9 @@ test('reorders columns', async ({ page }) => {
   await page.click('#reorder');
 });
 ",
-                vec![ExpectedError::id("playwright").with_suggestions(vec!["suggestPlaywrightSkip"])],
+                vec![
+                    ExpectedError::id("playwright").with_suggestions(vec!["suggestPlaywrightSkip"]),
+                ],
             ),
             InvalidCase::ts(
                 r"
@@ -235,7 +249,9 @@ t('reorders columns', async ({ page }) => {
   await page.click('#reorder');
 });
 ",
-                vec![ExpectedError::id("playwright").with_suggestions(vec!["suggestPlaywrightSkip"])],
+                vec![
+                    ExpectedError::id("playwright").with_suggestions(vec!["suggestPlaywrightSkip"]),
+                ],
             ),
             InvalidCase::ts(
                 r"
@@ -412,8 +428,10 @@ test('reorders columns', { skip: readOnlyMode }, t => {
 });
 ",
                 vec![
-                    ExpectedError::line("nodeTest", 6).with_suggestions(vec!["suggestNodeTestSkip"]),
-                    ExpectedError::line("nodeTest", 14).with_suggestions(vec!["suggestNodeTestSkip"]),
+                    ExpectedError::line("nodeTest", 6)
+                        .with_suggestions(vec!["suggestNodeTestSkip"]),
+                    ExpectedError::line("nodeTest", 14)
+                        .with_suggestions(vec!["suggestNodeTestSkip"]),
                 ],
             ),
             // playwright fixture
@@ -451,9 +469,12 @@ pwTest.only('reorders columns and focuses on this one', async ({ page }) => {
 });
 ",
                 vec![
-                    ExpectedError::line("playwright", 5).with_suggestions(vec!["suggestPlaywrightSkip"]),
-                    ExpectedError::line("playwright", 19).with_suggestions(vec!["suggestPlaywrightSkip"]),
-                    ExpectedError::line("playwright", 27).with_suggestions(vec!["suggestPlaywrightSkip"]),
+                    ExpectedError::line("playwright", 5)
+                        .with_suggestions(vec!["suggestPlaywrightSkip"]),
+                    ExpectedError::line("playwright", 19)
+                        .with_suggestions(vec!["suggestPlaywrightSkip"]),
+                    ExpectedError::line("playwright", 27)
+                        .with_suggestions(vec!["suggestPlaywrightSkip"]),
                 ],
             ),
             // vitest fixture
@@ -662,7 +683,10 @@ it.skipIf(readOnlyMode)('reorders columns', () => {
 fn test_explicit_test_skip_suggestion_outputs() {
     let bun_in = "\nimport { test } from 'bun:test';\ntest('reorders columns', () => {\n  if (readOnlyMode) {\n    return;\n  }\n  db.reorderColumns();\n});\n";
     let bun_expected = "\nimport { test } from 'bun:test';\ntest.skipIf(readOnlyMode)('reorders columns', () => {\n  db.reorderColumns();\n});\n";
-    assert_eq!(apply_suggestion_output(bun_in, "ets_sugg_bun.ts", BTreeMap::new(), 0), bun_expected);
+    assert_eq!(
+        apply_suggestion_output(bun_in, "ets_sugg_bun.ts", BTreeMap::new(), 0),
+        bun_expected
+    );
 
     let pw_in = "\nimport { test as t } from '@playwright/test';\nt('reorders columns', async ({ page }) => {\n  if (readOnlyMode) {\n    return;\n  }\n  await page.click('#reorder');\n});\n";
     let pw_expected = "\nimport { test as t } from '@playwright/test';\nt('reorders columns', async ({ page }) => {\n  t.skip(readOnlyMode);\n  await page.click('#reorder');\n});\n";

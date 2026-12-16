@@ -165,7 +165,8 @@ impl RegexPartFinder<'_, '_> {
         } else if sonar::is_identifier(Some(node), &[]) {
             if !self.handled_identifiers.contains(&node) {
                 self.handled_identifiers.push(node);
-                if let Some(initializer) = sonar::get_unique_write_usage(self.ctx, node.text(), node)
+                if let Some(initializer) =
+                    sonar::get_unique_write_usage(self.ctx, node.text(), node)
                 {
                     self.find(initializer);
                 }

@@ -180,9 +180,8 @@ fn repeat_lines(lines: &[&str]) -> String {
 fn foo_values(cases: &[(&str, &str)], get: fn(Option<Attribute>) -> Value) {
     let lines: Vec<String> = cases.iter().map(|&(code, _)| format!("{code};")).collect();
     let code = format!("{}\n", lines.join("\n"));
-    let got = statement_elements(&code, |_ctx, opening| {
-        repr(&get(get_prop(attributes(opening), "foo")))
-    });
+    let got =
+        statement_elements(&code, |_ctx, opening| repr(&get(get_prop(attributes(opening), "foo"))));
     assert_eq!(got.len(), cases.len(), "got {} results {got:?}, want {}", got.len(), cases.len());
     for (idx, &(src, want)) in cases.iter().enumerate() {
         assert_eq!(got[idx], want, "{src}: got {}, want {want}", got[idx]);
@@ -386,7 +385,10 @@ fn test_get_hidden_state() {
         ("<div style={x}><a /></div>;", HiddenState::Visible),
         (r#"<div style="display: none"><a /></div>;"#, HiddenState::Visible),
         (r#"<div aria-hidden="true"><span><p><a /></p></span></div>;"#, HiddenState::Hidden),
-        (r#"<div aria-hidden="true"><span aria-hidden={x}><a /></span></div>;"#, HiddenState::Hidden),
+        (
+            r#"<div aria-hidden="true"><span aria-hidden={x}><a /></span></div>;"#,
+            HiddenState::Hidden,
+        ),
         ("<div aria-hidden={x}><span><a /></span></div>;", HiddenState::Unknown),
         ("<div aria-hidden={x}><span hidden><a /></span></div>;", HiddenState::Hidden),
         ("<div><a /></div>;", HiddenState::Visible),
@@ -661,7 +663,10 @@ fn test_get_prop_value_nested_fragments() {
     let got = statement_elements(code, |_ctx, opening| {
         get_prop_value(get_prop(attributes(opening), "foo")).to_js_string()
     });
-    assert_results(&got, &["<>\n    <div>Hello</div>\n    <>\n      <div>There</div>\n    </>\n  </>"]);
+    assert_results(
+        &got,
+        &["<>\n    <div>Hello</div>\n    <>\n      <div>There</div>\n    </>\n  </>"],
+    );
 }
 
 #[test]
@@ -684,7 +689,15 @@ fn test_element_type() {
     });
     assert_results(
         &got,
-        &["div", "Slider", "UX.Slider", "UX:Slider", "UX.Slider.Blue.Light", "this.Component", "Hello"],
+        &[
+            "div",
+            "Slider",
+            "UX.Slider",
+            "UX:Slider",
+            "UX.Slider.Blue.Light",
+            "this.Component",
+            "Hello",
+        ],
     );
 }
 
@@ -1205,7 +1218,11 @@ fn test_compute_grid() {
             false,
         ),
         (r#"<table><tr><td colSpan="2" /></tr></table>"#, "dd", false),
-        (r#"<table><tr><td colspan="2" /><td /></tr><tr><td /><td /><td /></tr></table>"#, "ddd/ddd", false),
+        (
+            r#"<table><tr><td colspan="2" /><td /></tr><tr><td /><td /><td /></tr></table>"#,
+            "ddd/ddd",
+            false,
+        ),
         (r#"<table><tr><th rowSpan="2" /><td /></tr><tr><td /></tr></table>"#, "Hd/Hd", false),
         (r#"<table><tr><td colSpan="3000" /></tr></table>"#, &thousand_d, false),
         (r#"<table><tr><td colSpan="0" /></tr></table>"#, "d", false),
@@ -1287,6 +1304,9 @@ fn test_is_html_element() {
         }
         Some(is_html_element(element).to_string())
     });
-    assert_results(&got, &["true", "false", "false", "false", "false", "true", "false", "true", "true"]);
+    assert_results(
+        &got,
+        &["true", "false", "false", "false", "false", "true", "false", "true", "true"],
+    );
     assert_eq!(HTML_TAG_NAMES.len(), 149);
 }

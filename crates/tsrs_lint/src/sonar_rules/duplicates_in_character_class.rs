@@ -23,7 +23,8 @@ impl Rule for DuplicatesInCharacterClass {
     fn visit(&mut self, listener: Listener, node: P<Node>, ctx: &mut RuleContext<'_>) {
         regex::dispatch_regexp_rule(listener, node, ctx, |target, regex_ast, ctx| {
             let mut re_ctx = RegexRuleContext { ctx, node: target, regex_ast };
-            let mut visitor = DuplicatesVisitor { re_ctx: &mut re_ctx, flags: FlagsData::default() };
+            let mut visitor =
+                DuplicatesVisitor { re_ctx: &mut re_ctx, flags: FlagsData::default() };
             regex::visit_regexp_ast(regex_ast, regex_ast.root, &mut visitor);
         });
     }

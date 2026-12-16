@@ -160,7 +160,9 @@ pub fn create_rule(config: &ConfiguredRule) -> Option<Result<Box<dyn Rule>, Stri
         "no-promise-reject" => Some(Ok(Box::new(no_promise_reject::NoPromiseReject))),
         "no-throw" => Some(Ok(Box::new(no_throw::NoThrow))),
         "no-try" => Some(Ok(Box::new(no_try::NoTry))),
-        "require-disable-reason" => Some(Ok(Box::new(require_disable_reason::RequireDisableReason))),
+        "require-disable-reason" => {
+            Some(Ok(Box::new(require_disable_reason::RequireDisableReason)))
+        }
         "solid-components-return-once" => {
             Some(Ok(Box::new(solid_components_return_once::SolidComponentsReturnOnce::default())))
         }
@@ -176,9 +178,7 @@ pub fn create_rule(config: &ConfiguredRule) -> Option<Result<Box<dyn Rule>, Stri
             solid_prefer_for::SolidPreferFor::new(&config.options)
                 .map(|rule| Box::new(rule) as Box<dyn Rule>),
         ),
-        "solid-prefer-show" => {
-            Some(Ok(Box::new(solid_prefer_show::SolidPreferShow)))
-        }
+        "solid-prefer-show" => Some(Ok(Box::new(solid_prefer_show::SolidPreferShow))),
         "solid-reactivity" => Some(
             solid_reactivity::SolidReactivity::new(&config.options)
                 .map(|rule| Box::new(rule) as Box<dyn Rule>),
