@@ -37,6 +37,10 @@ libc.workspace = true
 similar.workspace = true
 tsrs_contentmappertest.workspace = true
 
+[features]
+# Exit as TypeScript 7.0 does (tsrs_cli's feature of the name).
+typescript-7-0 = []
+
 [lib]
 test = false
 doctest = false

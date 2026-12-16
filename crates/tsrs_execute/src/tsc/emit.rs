@@ -104,7 +104,13 @@ pub fn emit_and_report_statistics(
         statistics = Some(stats);
     }
 
-    if result.emit_skipped && !result.diagnostics.is_empty() {
+    // TypeScript 7.0 ran the emitter on a --noEmit program, which skipped every file, so errors exited with
+    // DiagnosticsPresent_OutputsSkipped (1); 7.1's HandleNoEmitOptions reports the emit as not skipped (2).
+    #[cfg(feature = "typescript-7-0")]
+    let emit_skipped = result.emit_skipped || options.no_emit.is_true();
+    #[cfg(not(feature = "typescript-7-0"))]
+    let emit_skipped = result.emit_skipped;
+    if emit_skipped && !result.diagnostics.is_empty() {
         result.status = ExitStatus::DiagnosticsPresentOutputsSkipped;
     } else if !result.diagnostics.is_empty() {
         result.status = ExitStatus::DiagnosticsPresentOutputsGenerated;
