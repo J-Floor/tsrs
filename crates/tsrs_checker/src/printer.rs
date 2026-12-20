@@ -8,6 +8,10 @@ use tsrs_core::*;
 
 use crate::*;
 
+fn is_identifier_export_name(name: &str) -> bool {
+    tsrs_scanner::is_identifier_text(name, LanguageVariant::Standard)
+}
+
 // TODO: Memoize once per checker to retain threadsafety
 // printer.go:13
 fn create_printer_with_defaults(emit_context: P<EmitContext>) -> Printer {
@@ -1284,6 +1288,7 @@ impl Checker {
         let exports = self.get_exports_of_symbol(container);
         let quick = exports.and_then(|exports| exports.lookup(symbol.name()));
         if let Some(quick) = quick
+            && is_identifier_export_name(quick.name())
             && self.get_symbol_if_same_reference(quick, symbol).is_some()
         {
             return Some(quick);
@@ -1292,11 +1297,11 @@ impl Checker {
         if let Some(exports) = exports
             && !self.exports_by_target(exports, symbol, &mut candidates)
         {
-            candidates.extend(
-                exports.values().into_iter().filter(|&exported| {
-                    self.get_symbol_if_same_reference(exported, symbol).is_some()
-                }),
-            );
+            candidates.extend(exports.entries().into_iter().filter_map(|(name, exported)| {
+                (is_identifier_export_name(name)
+                    && self.get_symbol_if_same_reference(exported, symbol).is_some())
+                .then_some(exported)
+            }));
         }
         if !candidates.is_empty() {
             self.sort_symbols(&mut candidates); // _must_ sort exports for stable results - symbol table is randomly iterated
@@ -1395,9 +1400,21 @@ impl Checker {
     //   creates no type and reports nothing: the leaf's export table needs no `export *` merge (the only part of
     //   `getExportsOfModule` that reports), and the module export index entries it would add are keyed by the leaf's
     //   own symbols.
-    // The checker that checks the leaf asks it as before (`checking_file`).
+    // The checker that checks the leaf asks it as before (`checking_file`), and so does the one that runs its lint
+    // rules (`readable_leaf`). The first point does not hold for them: they name symbols declared in the leaf, the
+    // leaf is such a symbol's parent, and asking it then returns the symbol. A rule prints types without an enclosing
+    // declaration, which never runs these loops, but its type queries can report a relation error, and one whose two
+    // types print alike is printed again from each type's declaration (`get_type_names_for_error_display`), which
+    // does. Without the exception that answer, which is cached for the symbol, would lose the leaf. Reading the leaf
+    // is safe: the thread that runs its rules frees it only after them.
     fn is_unreadable_check_leaf(&self, file: P<SourceFile>) -> bool {
-        file.is_check_leaf() && self.checking_file != Some(file)
+        file.is_check_leaf() && self.checking_file != Some(file) && self.readable_leaf != Some(file)
+    }
+
+    /// tsrs-only: the check leaf whose tree this checker may read until the next call (`readable_leaf`): the linter
+    /// sets it around a leaf's rules and frees the leaf after them.
+    pub fn set_readable_leaf(&mut self, file: Option<P<SourceFile>>) {
+        self.readable_leaf = file;
     }
 
     // See modules_exporting; true when module `i` (symbol `sym`) is summarized.
@@ -1465,12 +1482,15 @@ impl Checker {
             }
             self.get_symbol_target_for_alias_lookup(symbol)
         } else {
-            let entries = exports.values();
+            let entries = exports.entries();
             let mut pairs: Vec<(P<Symbol>, P<Symbol>)> = Vec::with_capacity(entries.len());
             let mut target = None;
-            for (i, &exported) in entries.iter().enumerate() {
+            for (name, exported) in entries {
+                if !is_identifier_export_name(name) {
+                    continue;
+                }
                 let a = self.get_symbol_target_for_alias_lookup(exported);
-                if i == 0 {
+                if target.is_none() {
                     target = Some(self.get_symbol_target_for_alias_lookup(symbol));
                 }
                 pairs.push((a, exported));
@@ -1750,6 +1770,7 @@ impl Checker {
                     // While exports are generally considered to be in scope, export-specifier declared symbols are _not_
                     // See similar comment in `resolveName` for details
                     && (ignore_qualification || get_declarations_of_kind(symbol_from_symbol_table, Kind::ExportSpecifier).is_empty())
+                    && (!ignore_qualification || ctx.meaning.contains(SymbolFlags::Value) || is_identifier_export_name(symbol_from_symbol_table.name()))
             {
                 let resolved_imported_symbol = self.resolve_alias(symbol_from_symbol_table);
                 let candidate = self.get_candidate_list_for_symbol(ctx, symbol_from_symbol_table, resolved_imported_symbol, ignore_qualification);
