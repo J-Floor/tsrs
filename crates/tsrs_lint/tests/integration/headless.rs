@@ -7314,6 +7314,61 @@ fn type_check_uses_inferred_options_for_files_outside_referenced_configs() {
     }
 }
 
+// A listed file the program does not type-check (`skipLibCheck` for a declaration file, `noCheck`, `// @ts-nocheck`)
+// still reports its syntax errors but no semantic ones, as in tsgolint and `tsrs --noEmit`.
+#[test]
+fn type_check_skips_files_the_program_options_skip() {
+    for (case, option, expected) in [
+        ("skip-lib-check", r#""skipLibCheck":true"#, vec!["broken.d.ts TS1138", "index.ts TS2322"]),
+        (
+            "no-skip-lib-check",
+            r#""skipLibCheck":false"#,
+            vec!["broken.d.ts TS1138", "index.ts TS2322", "shim.d.ts TS2309"],
+        ),
+        ("no-check", r#""noCheck":true"#, vec!["broken.d.ts TS1138"]),
+    ] {
+        let fixture = format!("lint-type-check-skipped-{case}");
+        let root = std::env::current_dir().unwrap().join("target").join(&fixture);
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(
+            root.join("tsconfig.json"),
+            format!(
+                r#"{{"compilerOptions":{{"module":"commonjs","strict":true,"noEmit":true,"types":[],{option}}}}}"#
+            ),
+        )
+        .unwrap();
+        // TS2309: `export =` beside other exports.
+        std::fs::write(
+            root.join("shim.d.ts"),
+            "declare module \"some-lib\" {\n  export interface Options { retries?: number }\n  export default class \
+             Lock { constructor(options?: Options) }\n  export = Lock;\n}\n",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("broken.d.ts"),
+            "declare function f(a: number,, b: number): void;\n",
+        )
+        .unwrap();
+        std::fs::write(root.join("index.ts"), "export const n: number = \"one\";\n").unwrap();
+        std::fs::write(root.join("nocheck.ts"), "// @ts-nocheck\nexport const s: string = 1;\n")
+            .unwrap();
+        let file = |name: &str| Value::String(root.join(name).to_string_lossy().into_owned());
+        let input = type_check_payload(vec![
+            file("shim.d.ts"),
+            file("broken.d.ts"),
+            file("index.ts"),
+            file("nocheck.ts"),
+        ]);
+        for fast in ["0", "1"] {
+            assert_eq!(
+                reported_ids(&input, &[("TSRS_FAST", fast)], &fixture),
+                expected,
+                "case={case}, fast={fast}",
+            );
+        }
+    }
+}
+
 // With or without the fast preset, semantic reporting covers only the files the payload lists, including a listed
 // file outside every tsconfig, as tsgolint does.
 #[test]
@@ -7662,6 +7717,79 @@ fn a_content_mapper_that_cannot_be_initialized_is_reported_with_the_reason() {
 }
 
 #[test]
+fn type_directive_declarations_use_the_configured_program_without_capturing_loose_files() {
+    let fixture = "lint-type-directive-declarations";
+    let root = std::env::current_dir().unwrap().join("target").join(fixture);
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(
+        root.join("tsconfig.json"),
+        r#"{
+            "compilerOptions": {
+                "lib": ["ES2023"],
+                "types": ["./worker-configuration.d.ts", "./ambient"],
+                "skipLibCheck": true,
+                "noEmit": true
+            },
+            "include": ["src"]
+        }"#,
+    )
+    .unwrap();
+    std::fs::write(root.join("src/index.ts"), "export {};").unwrap();
+    std::fs::write(root.join("worker-configuration.d.ts"), "declare var onmessage: never;")
+        .unwrap();
+    std::fs::write(root.join("ambient.d.ts"), "declare var onerror: never;").unwrap();
+    std::fs::write(root.join("loose.d.ts"), "declare var onload: never;").unwrap();
+    let file = |name: &str| Value::String(root.join(name).to_string_lossy().into_owned());
+    let worker = file("worker-configuration.d.ts");
+    let alone = type_check_payload(vec![worker.clone()]);
+    let together = type_check_payload(vec![
+        worker,
+        file("src/index.ts"),
+        file("ambient.d.ts"),
+        file("loose.d.ts"),
+    ]);
+    for fast in ["0", "1"] {
+        let env = &[("TSRS_FAST", fast)];
+        assert_eq!(reported_ids(&alone, env, fixture), Vec::<String>::new());
+        assert_eq!(reported_ids(&together, env, fixture), vec!["loose.d.ts TS2403"]);
+    }
+}
+
+#[test]
+fn type_directives_follow_project_references_but_explicit_roots_take_precedence() {
+    let fixture = "lint-type-directive-references";
+    let root = std::env::current_dir().unwrap().join("target").join(fixture);
+    std::fs::create_dir_all(root.join("types")).unwrap();
+    std::fs::write(
+        root.join("tsconfig.json"),
+        r#"{"files":[],"references":[{"path":"./worker.json"},{"path":"./browser.json"}]}"#,
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("worker.json"),
+        r#"{
+            "compilerOptions": {
+                "lib": ["ES2023"],
+                "typeRoots": ["./types"],
+                "types": ["worker", "browser"],
+                "noEmit": true
+            },
+            "files": ["index.ts"]
+        }"#,
+    )
+    .unwrap();
+    std::fs::write(root.join("index.ts"), "export {};").unwrap();
+    std::fs::write(root.join("browser.json"), r#"{"files":["types/browser.d.ts"]}"#).unwrap();
+    for name in ["worker", "browser"] {
+        std::fs::write(root.join(format!("types/{name}.d.ts")), "export type Host = Window;")
+            .unwrap();
+    }
+    let file = |name: &str| Value::String(root.join(name).to_string_lossy().into_owned());
+    let input = type_check_payload(vec![file("types/worker.d.ts"), file("types/browser.d.ts")]);
+    assert_eq!(reported_ids(&input, &[], fixture), vec!["types/worker.d.ts TS2304"]);
+}
+
+#[test]
 fn extension_shadowed_imported_file_uses_configured_program_and_unimported_falls_back() {
     let root = std::env::current_dir().unwrap().join("target/lint-extension-shadowed-tsx");
     let _ = std::fs::remove_dir_all(&root);
@@ -7855,4 +7983,262 @@ fn extension_shadowed_unimported_file_falls_back_when_config_or_program_has_diag
     );
     assert!(both.iter().any(|entry| entry == "src/orphan.tsx TS2322"), "{both:?}");
     assert!(both.iter().any(|entry| entry.ends_with(" tsconfig-error")), "{both:?}");
+}
+
+#[test]
+fn content_mapper_diagnostics_use_the_mapper_diagnostic_source_prefix() {
+    let fixtures =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/contentmapper");
+    let collect_reported = |files: &[String]| {
+        let input = json::marshal(&protocol::object([
+            ("version", Value::Integer(2)),
+            (
+                "configs",
+                Value::Array(vec![protocol::object([
+                    (
+                        "file_paths",
+                        Value::Array(files.iter().cloned().map(Value::String).collect()),
+                    ),
+                    ("rules", Value::Array(Vec::new())),
+                ])]),
+            ),
+            ("report_syntactic", Value::Bool(true)),
+            ("report_semantic", Value::Bool(true)),
+        ]))
+        .unwrap();
+        let (status, frames) = run_raw(&input, &["--runExternalCode"]);
+        assert_eq!(status, 0, "{frames:?}");
+        frames
+            .into_iter()
+            .map(|(_, value)| {
+                let Value::Object(diagnostic) = value else { panic!("{value:?}") };
+                let Value::String(file_path) = &diagnostic["file_path"] else {
+                    panic!("{diagnostic:?}")
+                };
+                let Value::String(category) = &diagnostic["category"] else {
+                    panic!("{diagnostic:?}")
+                };
+                assert_eq!(category, "error", "{diagnostic:?}");
+                let Value::Object(message) = &diagnostic["message"] else {
+                    panic!("{diagnostic:?}")
+                };
+                let Value::String(id) = &message["id"] else { panic!("{diagnostic:?}") };
+                let Value::String(description) = &message["description"] else {
+                    panic!("{diagnostic:?}")
+                };
+                let Value::Object(range) = &diagnostic["range"] else { panic!("{diagnostic:?}") };
+                let [Value::Number(pos), Value::Number(end)] = [&range["pos"], &range["end"]]
+                else {
+                    panic!("{diagnostic:?}")
+                };
+                (file_path.clone(), id.clone(), description.clone(), (*pos as usize, *end as usize))
+            })
+            .collect::<Vec<_>>()
+    };
+    let span_in = |file: &str, needle: &str| {
+        let text = std::fs::read_to_string(file).unwrap();
+        let pos = text.find(needle).unwrap();
+        (pos, pos + needle.len())
+    };
+
+    // testdata/contentmapper/mapper-diagnostic (`expected.txt`: `src/a.vue(3,1): error header7: The mapper rejected this line.`).
+    let header_base =
+        std::env::current_dir().unwrap().join("target/lint-content-mapper-header-diagnostic");
+    let _ = std::fs::remove_dir_all(&header_base);
+    for (from, to) in [
+        ("mapper-diagnostic/tsconfig.json", "tsconfig.json"),
+        ("mapper-diagnostic/src/a.vue", "src/a.vue"),
+        ("mapper-diagnostic/src/index.ts", "src/index.ts"),
+        ("header-mapper/package.json", "node_modules/header-mapper/package.json"),
+        ("header-mapper/mapper.mjs", "node_modules/header-mapper/mapper.mjs"),
+    ] {
+        let to = header_base.join(to);
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(fixtures.join(from), to).unwrap();
+    }
+    let header_files = ["src/a.vue", "src/index.ts"].map(|file| {
+        tsrs_core::tspath::normalize_slashes(&header_base.join(file).to_string_lossy())
+    });
+    assert_eq!(
+        collect_reported(&header_files),
+        vec![
+            (
+                header_files[0].clone(),
+                "header7".into(),
+                "The mapper rejected this line.".into(),
+                span_in(&header_files[0], "//!mapper-error"),
+            ),
+            (
+                header_files[1].clone(),
+                "TS2322".into(),
+                "Type 'number' is not assignable to type 'string'.".into(),
+                span_in(&header_files[1], "total"),
+            ),
+        ],
+    );
+
+    // A mapper with `diagnosticSource: "reylo"` reporting both a transform diagnostic (`reylo6`) and an unused expect
+    // directive (`reylo2578`), beside TypeScript syntactic (`TS1109`) and semantic (`TS2322`) diagnostics.
+    let reylo_base =
+        std::env::current_dir().unwrap().join("target/lint-content-mapper-reylo-diagnostic");
+    let _ = std::fs::remove_dir_all(&reylo_base);
+    let reylo_mapper = r#"import process from 'node:process'
+
+const HEADER = '// synthesized by reylo-mapper\nexport {};\n'
+
+function respond(message) {
+  const body = Buffer.from(JSON.stringify({ jsonrpc: '2.0', ...message }))
+  process.stdout.write(`Content-Length: ${body.length}\r\n\r\n`)
+  process.stdout.write(body)
+}
+
+function transform(params) {
+  const content = params.content
+  const text = HEADER + content
+  const diagnostics = []
+  const errorMarker = '//!reylo-error'
+  const errorIndex = content.indexOf(errorMarker)
+  if (errorIndex !== -1) {
+    diagnostics.push({
+      messageText: 'Unknown attribute.',
+      start: errorIndex,
+      length: errorMarker.length,
+      code: 6,
+    })
+  }
+  let diagnosticDirectives
+  const expectMarker = '//!reylo-expect-error'
+  const expectIndex = content.indexOf(expectMarker)
+  if (expectIndex !== -1) {
+    diagnosticDirectives = {
+      unusedExpectDirectiveDiagnostics: [
+        { code: 2578, messageText: "Unused '@reylo-expect-error' directive." },
+      ],
+      directives: [
+        [
+          expectIndex,
+          expectMarker.length,
+          HEADER.length + expectIndex,
+          HEADER.length + expectIndex + expectMarker.length,
+          1,
+        ],
+      ],
+    }
+  }
+  return {
+    text,
+    extension: '.ts',
+    mappings: content.length ? [[HEADER.length, content.length, 0, content.length, 0]] : [],
+    diagnostics,
+    ...(diagnosticDirectives ? { diagnosticDirectives } : {}),
+  }
+}
+
+function handle(request) {
+  if (request.id === undefined) return
+  switch (request.method) {
+    case 'initialize':
+      respond({ id: request.id, result: { positionEncoding: 'utf-8', diagnosticSource: 'reylo' } })
+      break
+    case 'openProject':
+      respond({ id: request.id, result: {} })
+      break
+    case 'closeProject':
+      respond({ id: request.id, result: null })
+      break
+    case 'transform':
+      respond({ id: request.id, result: transform(request.params) })
+      break
+    default:
+      respond({ id: request.id, error: { code: -32601, message: `Unknown method: ${request.method}` } })
+  }
+}
+
+let pending = Buffer.alloc(0)
+process.stdin.on('data', (chunk) => {
+  pending = Buffer.concat([pending, chunk])
+  for (;;) {
+    const headerEnd = pending.indexOf('\r\n\r\n')
+    if (headerEnd === -1) return
+    const match = /Content-Length:\s*(\d+)/i.exec(pending.subarray(0, headerEnd).toString())
+    if (!match) throw new Error('missing Content-Length')
+    const length = Number(match[1])
+    const start = headerEnd + 4
+    if (pending.length < start + length) return
+    const body = pending.subarray(start, start + length).toString()
+    pending = pending.subarray(start + length)
+    handle(JSON.parse(body))
+  }
+})
+process.stdin.on('end', () => process.exit(0))
+"#;
+    for (to, text) in [
+        (
+            "tsconfig.json",
+            r#"{
+  "compilerOptions": { "strict": true, "noEmit": true, "module": "esnext", "target": "es2022", "types": [] },
+  "contentMappers": [{ "package": "reylo-mapper", "extensions": [".vue"] }],
+  "include": ["src"]
+}"#,
+        ),
+        (
+            "node_modules/reylo-mapper/package.json",
+            r#"{
+  "name": "reylo-mapper",
+  "version": "1.0.0",
+  "typescript": { "contentMapper": { "exec": ["node", "mapper.mjs"] } }
+}"#,
+        ),
+        ("node_modules/reylo-mapper/mapper.mjs", reylo_mapper),
+        (
+            "src/a.vue",
+            "export const count: string = 1\nexport const label = 'items'\n//!reylo-error\n//!reylo-expect-error\n",
+        ),
+        ("src/b.vue", "export const broken = ;\n"),
+        (
+            "src/index.ts",
+            "import { label } from './a.vue'\nconst total: number = label\nexport { total }\n",
+        ),
+    ] {
+        let to = reylo_base.join(to);
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::write(to, text).unwrap();
+    }
+    let reylo_files = ["src/a.vue", "src/b.vue", "src/index.ts"]
+        .map(|file| tsrs_core::tspath::normalize_slashes(&reylo_base.join(file).to_string_lossy()));
+    assert_eq!(
+        collect_reported(&reylo_files),
+        vec![
+            (
+                reylo_files[0].clone(),
+                "reylo6".into(),
+                "Unknown attribute.".into(),
+                span_in(&reylo_files[0], "//!reylo-error"),
+            ),
+            (
+                reylo_files[0].clone(),
+                "TS2322".into(),
+                "Type 'number' is not assignable to type 'string'.".into(),
+                span_in(&reylo_files[0], "count"),
+            ),
+            (
+                reylo_files[0].clone(),
+                "reylo2578".into(),
+                "Unused '@reylo-expect-error' directive.".into(),
+                span_in(&reylo_files[0], "//!reylo-expect-error"),
+            ),
+            (
+                reylo_files[1].clone(),
+                "TS1109".into(),
+                "Expression expected.".into(),
+                span_in(&reylo_files[1], ";"),
+            ),
+            (
+                reylo_files[2].clone(),
+                "TS2322".into(),
+                "Type 'string' is not assignable to type 'number'.".into(),
+                span_in(&reylo_files[2], "total"),
+            ),
+        ],
+    );
 }

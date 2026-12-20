@@ -1,11 +1,11 @@
 use std::sync::LazyLock;
 
-// Go defaults to `7.1.1-rc` and can override it with ldflags. tsrs can override it at build time with
+// Go defaults to `7.1.2` and can override it with ldflags. tsrs can override it at build time with
 // TSRS_TS_VERSION to match a tsgo binary's tsbuildinfo `version`; default builds keep Go's source default.
 #[cfg(not(feature = "typescript-7-0"))]
 const VERSION: &str = match option_env!("TSRS_TS_VERSION") {
     Some(v) => v,
-    None => "7.1.1-rc",
+    None => "7.1.2",
 };
 // `typescript-7-0`: the version of the TypeScript 7.0 release whose libraries the build embeds. A TSRS_TS_VERSION that
 // names another version fails the build rather than mixing the two.

@@ -485,11 +485,22 @@ saved. The upper bound is computed before loading files: one for `--singleThread
 value, or the default count (4, or the machine-based fast count). A later reduction for a small program does not enable freeing.
 Asking a program for one freed leaf's diagnostics after the pass panics (the tree is gone); the CLI never does.
 
-With `--incremental`, only a full check in Go's check history without `--fast`, content mapping, tracing or
-diagnostic statistics qualifies. The CLI must find no build info file and read no previous snapshot.
-The builder records references, versions and signatures before checking. Writing build info can still query
-syntactic and include diagnostics, so the checker keeps leaves with comment directives or diagnostics.
-Subsequent runs that find the build info file keep all trees, even if they reject the old snapshot.
+With `--incremental`, only a check in Go's check history without `--fast`, content mapping, tracing or
+diagnostic statistics qualifies. A cold run checks every file. A warm run checks the files that have no stored
+diagnostics, and frees the leaves among those; a leaf that keeps its stored diagnostics is not checked and stays.
+The builder records references, versions and signatures, and finishes its walk over the affected files, before
+checking. Writing build info can still query syntactic and include diagnostics, so the checker keeps leaves with
+comment directives or diagnostics.
+A warm run that checks little pays for the file regions without freeing much: no-edit runs peak up to 1.4% higher
+(16 KiB pages) for up to 0.8% more instructions.
+
+`tsrs --lint` and `tsrs-lint` free leaves in every program of a request. The checker upper bound is the request's
+thread count (`RAYON_NUM_THREADS`, else the available cores). A leaf is freed after its rules have run, the last
+pass over it, and the checker running them reads it until then (`Checker::set_readable_leaf`). A request that
+reports type errors for a project with declaration output keeps every tree, because the declaration pass reads them
+all. A file the request lists under two names is kept. The linter frees each program when it is done, so a program
+with loader regions keeps its file regions with them instead of in the process-wide table, whose entries would
+outlive the files they are keyed by.
 
 | variable | values | effect |
 | --- | --- | --- |
@@ -504,7 +515,10 @@ filled with `0xA5` and kept, so a read of a freed leaf crashes. The output must 
 -p tsrs_cli --test integration free_leaf_files` covers the checker's loop over every module
 (testdata/regressions/leaf-alternative-containers), the same loop inside an alias resolution
 (leaf-alias-resolution-scan) and a structurally identical instantiation after a freed leaf
-(leaf-structural-instantiation), in both modes.
+(leaf-structural-instantiation), in both modes. `cargo test -p tsrs_lint --test integration freeing_leaf_files`
+lints two tsconfig programs and a file outside both with poisoned arenas and compares the frames with a run that
+frees nothing. `shared_leaf_files` in the same binary lints two projects that both list a referenced project's built
+declaration file as a root: its source is shared by both programs and must outlive the first.
 
 ## Declaration-file member lists parsed on first use: `TSRS_LAZY_DTS`
 
@@ -626,13 +640,12 @@ overlay JSON that maps *both* the symlinked and the real path of the file to the
 ## How to fix
 
 - The Go source (`ts-ref/tsc/internal/…`) is the specification. Find the Go function behind the wrong behavior, read it
-  next to the Rust port (`// file.go:LINE` origin markers; `docs/sigs/checker.txt` maps names), and make the Rust do
-  what the Go does. Most bugs are small porting slips: a dropped branch, a swapped argument, `intersects` vs
+  next to the Rust port (`// file.go:LINE` origin markers; the Rust name is the Go name in snake_case), and make the
+  Rust do what the Go does. Most bugs are small porting slips: a dropped branch, a swapped argument, `intersects` vs
   `contains`, nil-vs-empty, an `unwrap()` where Go tolerates nil, evaluation order, a wrong flag constant.
 - Never special-case a test, never paper over a symptom, never "improve" on Go. If Go has a quirk, port the quirk.
 - Fix root causes in shared helpers rather than at one call site; then look for the same slip elsewhere
   (grep for the pattern) — sibling bugs are common because the same agent ported neighboring functions.
-- When a signature changes, run `node tools/sigs-from-rust.mjs` to refresh `docs/sigs/checker.txt`.
 - Keep a short log in `notes/fix-<agent-name>.md` (root causes found, patterns worth grepping for, things you could not
   resolve). It is committed with your work and read by the other agents.
 - Do not stop at the first fix. Work through your cluster until it is done or what remains is blocked on something
